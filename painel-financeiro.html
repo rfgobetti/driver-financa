@@ -24,7 +24,9 @@
 </style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Painel Financeiro do Motorista - Consolidado 2026/2027</title>
+<title>Painel Financeiro do Motorista - Consolidado</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <style>
 * {
     margin: 0;
@@ -67,7 +69,7 @@ body {
 .header {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
     color: white;
-    padding: 20px 0;
+    padding: 24px 0;
     box-shadow: 0 4px 20px rgba(30, 64, 175, 0.2);
     position: sticky;
     top: 0;
@@ -82,14 +84,7 @@ body {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
-}
-
-.header-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .header h1 {
@@ -100,57 +95,30 @@ body {
     gap: 10px;
 }
 
+.header-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
 .header-date {
     font-size: 0.875rem;
     opacity: 0.9;
 }
 
-.month-selector {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255,255,255,0.15);
-    padding: 8px 12px;
-    border-radius: 12px;
-    backdrop-filter: blur(10px);
-}
-
-.month-selector label {
-    font-size: 0.875rem;
-    font-weight: 600;
-}
-
-.month-select {
-    background: white;
-    border: none;
+.filter-select {
     padding: 8px 16px;
-    border-radius: 8px;
-    font-weight: 700;
-    color: var(--primary);
-    cursor: pointer;
-    font-size: 0.9rem;
-}
-
-.header-actions {
-    display: flex;
-    gap: 8px;
-}
-
-.btn-small {
-    background: rgba(255,255,255,0.2);
-    color: white;
-    padding: 8px 16px;
-    border: none;
     border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: white;
     font-weight: 600;
-    font-size: 0.875rem;
     cursor: pointer;
-    transition: all 0.2s ease;
 }
 
-.btn-small:hover {
-    background: rgba(255,255,255,0.3);
-    transform: translateY(-1px);
+.filter-select option {
+    color: #0f172a;
 }
 
 .tabs {
@@ -159,6 +127,7 @@ body {
     margin: 24px 0;
     overflow-x: auto;
     padding-bottom: 8px;
+    scroll-margin-top: 110px;
 }
 
 .tab-btn {
@@ -187,6 +156,16 @@ body {
     color: white;
     border-color: transparent;
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 20px 0 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .stats-grid {
@@ -224,6 +203,11 @@ body {
     transform: translate(30%, -30%);
 }
 
+.stat-card.gold {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-color: #f59e0b;
+}
+
 .stat-label {
     font-size: 0.875rem;
     color: var(--text-sec);
@@ -232,6 +216,10 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+.stat-card.gold .stat-label {
+    color: #78350f;
 }
 
 .stat-value {
@@ -244,33 +232,14 @@ body {
 .stat-value.positive { color: var(--green); }
 .stat-value.negative { color: var(--red); }
 .stat-value.neutral { color: var(--primary); }
+.stat-card.gold .stat-value { color: #92400e; }
 
 .stat-detail {
     font-size: 0.75rem;
     color: var(--text-sec);
 }
 
-.divergencia-box {
-    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-    border: 2px solid #f59e0b;
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 24px;
-}
-
-.divergencia-title {
-    font-weight: 700;
-    color: #92400e;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.divergencia-text {
-    font-size: 0.875rem;
-    color: #78350f;
-}
+.stat-card.gold .stat-detail { color: #78350f; }
 
 .card {
     background: var(--card);
@@ -281,10 +250,18 @@ body {
     margin-bottom: 24px;
 }
 
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 .card-title {
     font-size: 1.25rem;
     font-weight: 700;
-    margin-bottom: 20px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -357,6 +334,16 @@ body {
 .btn-danger:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: white;
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
 }
 
 .table-container {
@@ -492,42 +479,56 @@ tbody tr:hover {
 .hidden { display: none; }
 
 .delete-btn {
-    padding: 8px 14px;
+    padding: 6px 12px;
     background: #fee2e2;
     color: #dc2626;
     border: none;
     border-radius: 8px;
-    font-size: 1rem;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
 }
 
 .delete-btn:hover {
     background: #dc2626;
     color: white;
-    transform: scale(1.05);
 }
 
-.empty-state {
-    text-align: center;
-    padding: 40px;
+.caixinha-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.caixinha-item {
+    background: var(--bg);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.caixinha-label {
+    font-size: 0.75rem;
     color: var(--text-sec);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.caixinha-value {
+    font-size: 1.5rem;
+    font-weight: 800;
 }
 
 @media (max-width: 390px) {
     .header h1 { font-size: 1.1rem; }
-    .header-left { width: 100%; }
-    .month-selector { width: 100%; justify-content: space-between; }
     .stat-value { font-size: 1.5rem; }
     .card { padding: 16px; }
     .table-container { font-size: 0.8rem; }
     th, td { padding: 10px 8px; }
-    .header-actions { width: 100%; }
-    .btn-small { flex: 1; }
+    .caixinha-value { font-size: 1.25rem; }
+    .card-header { flex-direction: column; align-items: flex-start; }
 }
 </style>
 </head>
@@ -535,204 +536,8 @@ tbody tr:hover {
 <div id="app">
     <header class="header">
         <div class="header-content">
-            <div class="header-left">
-                <div>
-                    <h1>🚗 Painel Financeiro</h1>
-                    <p class="header-date" id="periodoAtual">Dezembro 2026</p>
-                </div>
-                <div class="month-selector">
-                    <label for="seletorMes">📅 Mês:</label>
-                    <select id="seletorMes" class="month-select" onchange="trocarMes()">
-                        <option value="2026-11">Nov/2026</option>
-                        <option value="2026-12" selected>Dez/2026</option>
-                        <option value="2027-01">Jan/2027</option>
-                    </select>
-                </div>
-            </div>
-            <div class="header-actions">
-                <button class="btn-small" onclick="resetarDados()">
-                    🔄 Resetar
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <div class="container">
-        <!-- Divergências Antigas -->
-        <div class="divergencia-box">
-            <div class="divergencia-title">⚠️ Divergências Históricas (Não incluídas no saldo)</div>
-            <div class="divergencia-text">
-                • Diferença Receitas: R$ 300,65<br>
-                • Diferença Despesas: R$ 150,67<br>
-                <small>Valores mantidos separados conforme solicitado. Não entram nos cálculos de saldo geral.</small>
-            </div>
-        </div>
-
-        <!-- Dashboard Summary -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">💰 Total Ganhos Mês</div>
-                <div class="stat-value positive" id="totalGanhos">R$ 0,00</div>
-                <div class="stat-detail" id="detalheGanhos">Corridas + Salário + Vale</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">📊 Total Despesas Mês</div>
-                <div class="stat-value negative" id="totalDespesas">R$ 0,00</div>
-                <div class="stat-detail" id="detalheDespesas">Todas categorias</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">🎯 Resultado Corridas</div>
-                <div class="stat-value" id="resultadoCorridas">R$ 0,00</div>
-                <div class="stat-detail">Apenas receitas - despesas corridas</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">💵 Saldo Mês</div>
-                <div class="stat-value" id="saldoGeral">R$ 0,00</div>
-                <div class="stat-detail" id="saldoDetalhe">Inclui todas entradas e saídas</div>
-            </div>
-        </div>
-
-        <!-- Tabs -->
-        <div class="tabs">
-            <button class="tab-btn active" onclick="mostrarTab('receitas')">💰 Receitas</button>
-            <button class="tab-btn" onclick="mostrarTab('despesas')">📊 Despesas</button>
-            <button class="tab-btn" onclick="mostrarTab('metas')">🎯 Caixinhas</button>
-            <button class="tab-btn" onclick="mostrarTab('relatorio')">📈 Relatório</button>
-        </div>
-
-        <!-- Tab: Receitas -->
-        <div id="tab-receitas" class="tab-content">
-            <div class="card">
-                <div class="card-title">💰 Adicionar Receita</div>
-                <div class="form-grid">
-                    <div class="input-group">
-                        <label>Tipo</label>
-                        <select id="tipoReceita" class="input-field">
-                            <option value="uber">Uber</option>
-                            <option value="99">99</option>
-                            <option value="salario">Salário</option>
-                            <option value="vale">Vale</option>
-                            <option value="outros">Outros</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Valor (R$)</label>
-                        <input type="number" id="valorReceita" step="0.01" class="input-field" placeholder="0,00">
-                    </div>
-                    <div class="input-group">
-                        <label>KM Rodados</label>
-                        <input type="number" id="kmReceita" step="0.1" class="input-field" placeholder="0">
-                    </div>
-                    <div class="input-group">
-                        <label>Data</label>
-                        <input type="date" id="dataReceita" class="input-field">
-                    </div>
-                    <div class="input-group">
-                        <label>Descrição</label>
-                        <input type="text" id="descReceita" class="input-field" placeholder="Ex: Corrida centro">
-                    </div>
-                </div>
-                <button class="btn btn-primary" onclick="adicionarReceita()">➕ Salvar Receita</button>
-            </div>
-
-            <div class="card">
-                <div class="card-title">📋 Receitas do Mês</div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Valor</th>
-                                <th>KM</th>
-                                <th>Descrição</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaReceitas"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tab: Despesas -->
-        <div id="tab-despesas" class="tab-content hidden">
-            <div class="card">
-                <div class="card-title">📊 Adicionar Despesa</div>
-                <div class="form-grid">
-                    <div class="input-group">
-                        <label>Categoria</label>
-                        <select id="categoriaDespesa" class="input-field">
-                            <option value="combustivel">⛽ Combustível</option>
-                            <option value="manutencao">🔧 Manutenção</option>
-                            <option value="alimentacao">🍔 Alimentação</option>
-                            <option value="pessoal">👤 Pessoal</option>
-                            <option value="contas">📄 Contas Fixas</option>
-                            <option value="lazer">🎮 Lazer</option>
-                            <option value="aditivo">🧪 Aditivo</option>
-                            <option value="lavagem">🚿 Lavagem</option>
-                            <option value="outros">📦 Outros</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Valor (R$)</label>
-                        <input type="number" id="valorDespesa" step="0.01" class="input-field" placeholder="0,00">
-                    </div>
-                    <div class="input-group">
-                        <label>Data</label>
-                        <input type="date" id="dataDespesa" class="input-field">
-                    </div>
-                    <div class="input-group">
-                        <label>Descrição</label>
-                        <input type="text" id="descDespesa" class="input-field" placeholder="Ex: Gasolina Shell">
-                    </div>
-                </div>
-                <button class="btn btn-danger" onclick="adicionarDespesa()">➕ Salvar Despesa</button>
-            </div>
-
-            <div class="card">
-                <div class="card-title">📋 Despesas do Mês</div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Categoria</th>
-                                <th>Valor</th>
-                                <th>Descrição</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaDespesas"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tab: Metas -->
-        <div id="tab-metas" class="tab-content hidden">
-            <div class="card">
-                <div class="card-title">🎯 Caixinhas - Mês Selecionado</div>
-                <p style="font-size: 0.875rem; color: var(--text-sec); margin-bottom: 24px;">
-                    Base cálculo: <strong id="baseSaldo">R$ 0,00</strong> (Saldo do mês selecionado)<br>
-                    <span style="color: #10b981; font-weight: 600;">✓ Celular quitado - não descontar</span>
-                </p>
-
-                <div class="meta-item">
-                    <div class="meta-header">
-                        <div class="meta-info">
-                            <div class="meta-icon" style="background: #fed7aa;">🔧</div>
-                            <div>
-                                <div style="font-weight: 700; font-size: 1.1rem;">Manutenção do Veículo</div>
-                                <div style="font-size: 0.875rem; color: var(--text-sec);">15% do saldo</div>
-                            </div>
-                        </div>
-                        <div class="meta-values">
-                            <div class="meta-percent" style="color: var(--orange);" id="metaManutencaoValor">R$ 0,00</div>
-                            <div class="meta-label" id="metaManutencaoPct">0%</div>
-                        </div>
-                    </div>
-                    <div classinel Financeiro Motorista</h1>
+            <div>
+                <h1>🚗 Painel Financeiro Motorista</h1>
                 <p class="header-date" id="periodoAtual">Consolidado Geral</p>
             </div>
             <div class="header-controls">
@@ -747,7 +552,7 @@ tbody tr:hover {
     </header>
 
     <div class="container">
-        <!-- CARD 1: SALDO GERAL ACUMULADO - NUNCA MUDA -->
+        <!-- CARD 1: SALDO GERAL ACUMULADO - FIXO, NUNCA MUDA COM FILTRO -->
         <div class="section-title">💎 Saldo Geral Acumulado - Todas as Datas</div>
         <div class="stats-grid" style="grid-template-columns: 1fr;">
             <div class="stat-card gold">
@@ -798,10 +603,10 @@ tbody tr:hover {
 
         <!-- Tabs -->
         <div class="tabs" id="tabsNav">
-            <button class="tab-btn active" onclick="mostrarTab('receitas')">💰 Receitas</button>
-            <button class="tab-btn" onclick="mostrarTab('despesas')">📊 Despesas</button>
-            <button class="tab-btn" onclick="mostrarTab('metas')">🎯 Metas</button>
-            <button class="tab-btn" onclick="mostrarTab('relatorio')">📈 Relatório</button>
+            <button class="tab-btn active" data-tab="receitas">💰 Receitas</button>
+            <button class="tab-btn" data-tab="despesas">📊 Despesas</button>
+            <button class="tab-btn" data-tab="metas">🎯 Metas</button>
+            <button class="tab-btn" data-tab="relatorio">📈 Relatório</button>
         </div>
 
         <!-- Tab: Receitas -->
@@ -918,753 +723,3 @@ tbody tr:hover {
             <div class="card">
                 <div class="card-title">🎯 Caixinhas - 100% do SALDO GERAL ACUMULADO</div>
                 <p style="font-size: 0.875rem; color: var(--text-sec); margin-bottom: 24px;">
-                    Base cálculo: <strong id="baseSaldo">R$ 0,00</strong> (Saldo de TODOS os meses - fixo)<br>
-                    <span style="color: #10b981; font-weight: 600;">✓ Celular quitado - não descontar</span>
-                </p>
-
-                <div class="meta-item">
-                    <div class="meta-header">
-                        <div class="meta-info">
-                            <div class="meta-icon" style="background: #fed7aa;">🔧</div>
-                            <div>
-                                <div style="font-weight: 700; font-size: 1.1rem;">Manutenç         </div>
-                <div class="month-selector">
-                    <label for="seletorMes">📅 Mês:</label>
-                    <select id="seletorMes" class="month-select" onchange="trocarMes()">
-                        <option value="2026-11">Nov/2026</option>
-                        <option value="2026-12" selected>Dez/2026</option>
-                        <option value="2027-01">Jan/2027</option>
-                    </select>
-                </div>
-            </div>
-            <div class="header-actions">
-                <button class="btn-small" onclick="resetarDados()">
-                    🔄 Resetar
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <div class="container">
-        <!-- Divergências Antigas -->
-        <div class="divergencia-box">
-            <div class="divergencia-title">⚠️ Divergências Históricas (Não incluídas no saldo)</div>
-            <div class="divergencia-text">
-                • Diferença Receitas: R$ 300,65<br>
-                • Diferença Despesas: R$ 150,67<br>
-                <small>Valores mantidos separados conforme solicitado. Não entram nos cálculos de saldo geral.</small>
-            </div>
-        </div>
-
-        <!-- Dashboard Summary -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">💰 Total Ganhos Mês</div>
-                <div class="stat-value positive" id="totalGanhos">R$ 0,00</div>
-                <div class="stat-detail" id="detalheGanhos">Corridas + Salário + Vale</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">📊 Total Despesas Mês</div>
-                <div class="stat-value negative" id="totalDespesas">R$ 0,00</div>
-                <div class="stat-detail" id="detalheDespesas">Todas categorias</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">🎯 Resultado Corridas</div>
-                <div class="stat-value" id="resultadoCorridas">R$ 0,00</div>
-                <div class="stat-detail">Apenas receitas - despesas corridas</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">💵 Saldo Mês</div>
-                <div class="stat-value" id="saldoGeral">R$ 0,00</div>
-                <div class="stat-detail" id="saldoDetalhe">Inclui todas entradas e saídas</div>
-            </div>
-        </div>
-
-        <!-- Tabs -->
-        <div class="tabs">
-            <button class="tab-btn active" onclick="mostrarTab('receitas')">💰 Receitas</button>
-            <button class="tab-btn" onclick="mostrarTab('despesas')">📊 Despesas</button>
-            <button class="tab-btn" onclick="mostrarTab('metas')">🎯 Caixinhas</button>
-            <button class="tab-btn" onclick="mostrarTab('relatorio')">📈 Relatório</button>
-        </div>
-
-        <!-- Tab: Receitas -->
-        <div id="tab-receitas" class="tab-content">
-            <div class="card">
-                <div class="card-title">💰 Adicionar Receita</div>
-                <div class="form-grid">
-                    <div class="input-group">
-                        <label>Tipo</label>
-                        <select id="tipoReceita" class="input-field">
-                            <option value="uber">Uber</option>
-                            <option value="99">99</option>
-                            <option value="salario">Salário</option>
-                            <option value="vale">Vale</option>
-                            <option value="outros">Outros</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Valor (R$)</label>
-                        <input type="number" id="valorReceita" step="0.01" class="input-field" placeholder="0,00">
-                    </div>
-                    <div class="input-group">
-                        <label>KM Rodados</label>
-                        <input type="number" id="kmReceita" step="0.1" class="input-field" placeholder="0">
-                    </div>
-                    <div class="input-group">
-                        <label>Data</label>
-                        <input type="date" id="dataReceita" class="input-field">
-                    </div>
-                    <div class="input-group">
-                        <label>Descrição</label>
-                        <input type="text" id="descReceita" class="input-field" placeholder="Ex: Corrida centro">
-                    </div>
-                </div>
-                <button class="btn btn-primary" onclick="adicionarReceita()">➕ Salvar Receita</button>
-            </div>
-
-            <div class="card">
-                <div class="card-title">📋 Receitas do Mês</div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Valor</th>
-                                <th>KM</th>
-                                <th>Descrição</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaReceitas"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tab: Despesas -->
-        <div id="tab-despesas" class="tab-content hidden">
-            <div class="card">
-                <div class="card-title">📊 Adicionar Despesa</div>
-                <div class="form-grid">
-                    <div class="input-group">
-                        <label>Categoria</label>
-                        <select id="categoriaDespesa" class="input-field">
-                            <option value="combustivel">⛽ Combustível</option>
-                            <option value="manutencao">🔧 Manutenção</option>
-                            <option value="alimentacao">🍔 Alimentação</option>
-                            <option value="pessoal">👤 Pessoal</option>
-                            <option value="contas">📄 Contas Fixas</option>
-                            <option value="lazer">🎮 Lazer</option>
-                            <option value="aditivo">🧪 Aditivo</option>
-                            <option value="lavagem">🚿 Lavagem</option>
-                            <option value="outros">📦 Outros</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Valor (R$)</label>
-                        <input type="number" id="valorDespesa" step="0.01" class="input-field" placeholder="0,00">
-                    </div>
-                    <div class="input-group">
-                        <label>Data</label>
-                        <input type="date" id="dataDespesa" class="input-field">
-                    </div>
-                    <div class="input-group">
-                        <label>Descrição</label>
-                        <input type="text" id="descDespesa" class="input-field" placeholder="Ex: Gasolina Shell">
-                    </div>
-                </div>
-                <button class="btn btn-danger" onclick="adicionarDespesa()">➕ Salvar Despesa</button>
-            </div>
-
-            <div class="card">
-                <div class="card-title">📋 Despesas do Mês</div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Categoria</th>
-                                <th>Valor</th>
-                                <th>Descrição</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaDespesas"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tab: Metas -->
-        <div id="tab-metas" class="tab-content hidden">
-            <div class="card">
-                <div class="card-title">🎯 Caixinhas - Mês Selecionado</div>
-                <p style="font-size: 0.875rem; color: var(--text-sec); margin-bottom: 24px;">
-                    Base cálculo: <strong id="baseSaldo">R$ 0,00</strong> (Saldo do mês selecionado)<br>
-                    <span style="color: #10b981; font-weight: 600;">✓ Celular quitado - não descontar</span>
-                </p>
-
-                <div class="meta-item">
-                    <div class="meta-header">
-                        <div class="meta-info">
-                            <div class="meta-icon" style="background: #fed7aa;">🔧</div>
-                            <div>
-                                <div style="font-weight: 700; font-size: 1.1rem;">Manutenção do Veículo</div>
-                                <div style="font-size: 0.875rem; color: var(--text-sec);">15% do saldo</div>
-                            </div>
-                        </div>
-                        <div class="meta-values">
-                            <div class="meta-percent" style="color: var(--orange);" id="metaManutencaoValor">R$ 0,00</div>
-                            <div class="meta-label" id="metaManutencaoPct">0%</div>
-                        </div>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="metaManutencaoBar" style="width: 15%; background: linear-gradient(90deg, #fb923c, #f97316);"></div>
-                    </div>
-                </div>
-
-                <div class="meta-item">
-                    <div class="meta-header">
-                        <div class="meta-info">
-                            <div class="meta-icon" style="background: #bbf7d0;">📈</div>
-                            <div>
-                                <div style="font-weight: 700; font-size: 1.1rem;">Investimentos</div>
-                                <div style="font-size: 0.875rem; color: var(--text-sec);">30% do saldo</div>
-                            </div>
-                        </div>
-                        <div class="meta-values">
-                            <div class="meta-percent" style="color: var(--green);" id="metaInvestimentoValor">R$ 0,00</div>
-                            <div class="meta-label" id="metaInvestimentoPct">0%</div>
-                        </div>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="metaInvestimentoBar" style="width: 30%; background: linear-gradient(90deg, #34d399, #10b981);"></div>
-                    </div>
-                </div>
-
-                <div class="meta-item">
-                    <div class="meta-header">
-                        <div class="meta-info">
-                            <div class="meta-icon" style="background: #dbeafe;">🚗</div>
-                            <div>
-                                <div style="font-weight: 700; font-size: 1.1rem;">Troca de Carro</div>
-                                <div style="font-size: 0.875rem; color: var(--text-sec);">55% do saldo</div>
-                            </div>
-                        </div>
-                        <div class="meta-values">
-                            <div class="meta-percent" style="color: var(--primary);" id="metaCarroValor">R$ 0,00</div>
-                            <div class="meta-label" id="metaCarroPct">0%</div>
-                        </div>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="metaCarroBar" style="width: 55%; background: linear-gradient(90deg, #60a5fa, #3b82f6);"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Tab: Relatório -->
-        <div id="tab-relatorio" class="tab-content hidden">
-            <div class="card">
-                <div class="card-title" id="tituloRelatorio">📈 Relatório Dia a Dia</div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Receitas</th>
-                                <th>KM</th>
-                                <th>Despesas</th>
-                                <th>Resultado</th>
-                                <th>Observações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaRelatorio"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="card" id="cardNovembro" style="display: none;">
-                <div class="card-title">📊 Consolidado Novembro 25-30/11/2026</div>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-label">Ganhos Totais</div>
-                        <div class="stat-value positive">R$ 692,50</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Despesas Totais</div>
-                        <div class="stat-value negative">R$ 213,56</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Resultado</div>
-                        <div class="stat-value positive">R$ 478,94</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-// DADOS CONFIRMADOS - DEZEMBRO 2026
-const DADOS_DEZEMBRO_2026 = {
-    receitas: [
-        {id: 1, data: '2026-12-02', tipo: 'uber', valor: 403.73, km: 213, descricao: 'Corridas do dia'},
-        {id: 2, data: '2026-12-03', tipo: 'uber', valor: 440.00, km: 228, descricao: 'Corridas do dia'},
-        {id: 3, data: '2026-12-03', tipo: 'salario', valor: 1450.00, km: 0, descricao: 'Salário mensal'},
-        {id: 4, data: '2026-12-07', tipo: 'uber', valor: 426.37, km: 255.6, descricao: 'Corridas do dia'},
-        {id: 5, data: '2026-12-08', tipo: 'uber', valor: 326.01, km: 174.7, descricao: 'Corridas do dia'},
-        {id: 6, data: '2026-12-09', tipo: 'uber', valor: 324.68, km: 166.9, descricao: 'Corridas do dia'},
-        {id: 7, data: '2026-12-10', tipo: 'uber', valor: 157.05, km: 189.2, descricao: 'Uber'},
-        {id: 8, data: '2026-12-10', tipo: '99', valor: 161.00, km: 0, descricao: '99'},
-        {id: 9, data: '2026-12-14', tipo: '99', valor: 265.75, km: 141, descricao: 'Corridas do dia'},
-        {id: 10, data: '2026-12-16', tipo: 'uber', valor: 331.66, km: 180, descricao: 'Corridas do dia'},
-        {id: 11, data: '2026-12-17', tipo: 'uber', valor: 379.52, km: 189, descricao: 'Corridas do dia'},
-        {id: 12, data: '2026-12-18', tipo: '99', valor: 70.10, km: 38, descricao: 'Corridas do dia'},
-        {id: 13, data: '2026-12-18', tipo: 'vale', valor: 1500.00, km: 0, descricao: 'Vale'}
-    ],
-    despesas: [
-        {id: 1, data: '2026-12-01', categoria: 'pessoal', valor: 60.00, descricao: 'Chip'},
-        {id: 2, data: '2026-12-01', categoria: 'lazer', valor: 44.00, descricao: 'Cinema'},
-        {id: 3, data: '2026-12-02', categoria: 'combustivel', valor: 70.00, descricao: 'Combustível'},
-        {id: 4, data: '2026-12-02', categoria: 'contas', valor: 58.00, descricao: 'Passe'},
-        {id: 5, data: '2026-12-02', categoria: 'alimentacao', valor: 3.50, descricao: 'Água'},
-        {id: 6, data: '2026-12-03', categoria: 'combustivel', valor: 70.00, descricao: 'Combustível'},
-        {id: 7, data: '2026-12-03', categoria: 'contas', valor: 58.00, descricao: 'Passe'},
-        {id: 8, data: '2026-12-03', categoria: 'alimentacao', valor: 7.00, descricao: 'Refri'},
-        {id: 9, data: '2026-12-04', categoria: 'combustivel', valor: 70.00, descricao: 'Combustível'},
-        {id: 10, data: '2026-12-04', categoria: 'alimentacao', valor: 65.00, descricao: 'Lanche'},
-        {id: 11, data: '2026-12-04', categoria: 'contas', valor: 237.00, descricao: 'Energia'},
-        {id: 12, data: '2026-12-04', categoria: 'contas', valor: 220.00, descricao: 'PicPay'},
-        {id: 13, data: '2026-12-04', categoria: 'contas', valor: 493.00, descricao: 'Nômade'},
-        {id: 14, data: '2026-12-04', categoria: 'contas', valor: 500.00, descricao: 'Itaú'},
-        {id: 15, data: '2026-12-04', categoria: 'contas', valor: 38.25, descricao: 'MercadoPago'},
-        {id: 16, data: '2026-12-07', categoria: 'combustivel', valor: 70.00, descricao: 'Combustível'},
-        {id: 17, data: '2026-12-07', categoria: 'contas', valor: 58.00, descricao: 'Passe'},
-        {id: 18, data: '2026-12-07', categoria: 'alimentacao', valor: 7.50, descricao: 'Refri'},
-        {id: 19, data: '2026-12-08', categoria: 'combustivel', valor: 70.00, descricao: 'Combustível'},
-        {id: 20, data: '2026-12-08', categoria: 'contas', valor: 58.00, descricao: 'Passe'},
-        {id: 21, data: '2026-12-08', categoria: 'alimentacao', valor: 5.00, descricao: 'Refri'},
-        {id: 22, data: '2026-12-09', categoria: 'combustivel', valor: 70.00, descricao: 'Combustível'},
-        {id: 23, data: '2026-12-09', categoria: 'contas', valor: 58.00, descricao: 'Passe'},
-        {id: 24, data: '2026-12-10', categoria: 'combustivel', valor: 178.00, descricao: 'Combustível'},
-        {id: 25, data: '2026-12-10', categoria: 'aditivo', valor: 30.00, descricao: 'Aditivo'},
-        {id: 26, data: '2026-12-10', categoria: 'contas', valor: 58.00, descricao: 'Passe'},
-        {id: 27, data: '2026-12-12', categoria: 'outros', valor: 10.00, descricao: 'Rifa'},
-        {id: 28, data: '2026-12-14', categoria: 'combustivel', valor: 96.81, descricao: 'Combustível'},
-        {id: 29, data: '2026-12-14', categoria: 'lavagem', valor: 70.00, descricao: 'Lavagem'},
-        {id: 30, data: '2026-12-14', categoria: 'contas', valor: 1190.00, descricao: 'Celular quitado'},
-        {id: 31, data: '2026-12-15', categoria: 'alimentacao', valor: 62.00, descricao: 'Pastel'},
-        {id: 32, data: '2026-12-15', categoria: 'manutencao', valor: 340.00, descricao: 'Troca óleo'},
-        {id: 33, data: '2026-12-16', categoria: 'combustivel', valor: 108.57, descricao: 'Combustível'},
-        {id: 34, data: '2026-12-16', categoria: 'alimentacao', valor: 6.00, descricao: 'Refri'},
-        {id: 35, data: '2026-12-17', categoria: 'combustivel', valor: 66.31, descricao: 'Combustível'},
-        {id: 36, data: '2026-12-17', categoria: 'alimentacao', valor: 8.00, descricao: 'Refri'},
-        {id: 37, data: '2026-12-18', categoria: 'combustivel', valor: 90.00, descricao: 'Combustível'},
-        {id: 38, data: '2026-12-18', categoria: 'alimentacao', valor: 61.50, descricao: 'Lanche'},
-        {id: 39, data: '2026-12-18', categoria: 'contas', valor: 1353.93, descricao: 'Nubank'},
-        {id: 40, data: '2026-12-18', categoria: 'contas', valor: 79.90, descricao: 'Internet'},
-        {id: 41, data: '2026-12-19', categoria: 'outros', valor: 9.00, descricao: 'Rifa'}
-    ]
-};
-
-// NOVEMBRO 2026 - CONSOLIDADO
-const DADOS_NOVEMBRO_2026 = {
-    ganhos: 692.50,
-    despesas: 213.56,
-    resultado: 478.94
-};
-
-// ESTRUTURA DE DADOS PRINCIPAL
-let dados = {
-    allReceitas: [],
-    allDespesas: [],
-    novembro: DADOS_NOVEMBRO_2026,
-    divergencias: {
-        receitas: 300.65,
-        despesas: 150.67
-    }
-};
-
-let mesSelecionado = '2026-12';
-
-// INICIALIZAÇÃO
-function inicializar() {
-    const dadosSalvos = localStorage.getItem('painelMotorista2026v2');
-    
-    if (!dadosSalvos) {
-        if (confirm('Deseja carregar os dados confirmados de Dezembro 2026?')) {
-            dados.allReceitas = [...DADOS_DEZEMBRO_2026.receitas];
-            dados.allDespesas = [...DADOS_DEZEMBRO_2026.despesas];
-            salvarDados();
-        }
-    } else {
-        const carregados = JSON.parse(dadosSalvos);
-        dados = { ...dados, ...carregados };
-    }
-    
-    document.getElementById('seletorMes').value = mesSelecionado;
-    trocarMes();
-}
-
-// SALVAR DADOS
-function salvarDados() {
-    localStorage.setItem('painelMotorista2026v2', JSON.stringify(dados));
-}
-
-// RESETAR
-function resetarDados() {
-    if (confirm('Tem certeza que deseja apagar TODOS os dados e recarregar os valores iniciais?')) {
-        localStorage.removeItem('painelMotorista2026v2');
-        location.reload();
-    }
-}
-
-// TROCAR MÊS
-function trocarMes() {
-    mesSelecionado = document.getElementById('seletorMes').value;
-    const [ano, mes] = mesSelecionado.split('-');
-    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-    const nomeMes = meses[parseInt(mes) - 1];
-    
-    document.getElementById('periodoAtual').textContent = `${nomeMes} ${ano}`;
-    document.getElementById('tituloRelatorio').textContent = `📈 Relatório Dia a Dia - ${nomeMes} ${ano}`;
-    
-    // Atualizar campo de data nos formulários
-    const ultimoDia = new Date(ano, mes, 0).getDate();
-    document.getElementById('dataReceita').value = `${ano}-${mes.padStart(2,'0')}-${ultimoDia}`;
-    document.getElementById('dataReceita').min = `${ano}-${mes.padStart(2,'0')}-01`;
-    document.getElementById('dataReceita').max = `${ano}-${mes.padStart(2,'0')}-${ultimoDia}`;
-    document.getElementById('dataDespesa').value = `${ano}-${mes.padStart(2,'0')}-${ultimoDia}`;
-    document.getElementById('dataDespesa').min = `${ano}-${mes.padStart(2,'0')}-01`;
-    document.getElementById('dataDespesa').max = `${ano}-${mes.padStart(2,'0')}-${ultimoDia}`;
-    
-    // Mostrar/ocultar card novembro
-    document.getElementById('cardNovembro').style.display = mesSelecionado === '2026-11' ? 'block' : 'none';
-    
-    atualizarTudo();
-}
-
-// FILTRAR DADOS DO MÊS
-function filtrarMes() {
-    const [ano, mes] = mesSelecionado.split('-');
-    const prefixo = `${ano}-${mes.padStart(2,'0')}`;
-    
-    const receitasMes = dados.allReceitas.filter(r => r.data.startsWith(prefixo));
-    const despesasMes = dados.allDespesas.filter(d => d.data.startsWith(prefixo));
-    
-    return { receitasMes, despesasMes };
-}
-
-// MOSTRAR TAB
-function mostrarTab(tab, event) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    
-    document.getElementById(`tab-${tab}`).classList.remove('hidden');
-    if (event) event.target.classList.add('active');
-    else document.querySelector(`.tab-btn[onclick*="${tab}"]`).classList.add('active');
-    
-    if (tab === 'relatorio') {
-        gerarRelatorio();
-    }
-    
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-// ADICIONAR RECEITA
-function adicionarReceita() {
-    const receita = {
-        id: Date.now(),
-        tipo: document.getElementById('tipoReceita').value,
-        valor: parseFloat(document.getElementById('valorReceita').value) || 0,
-        km: parseFloat(document.getElementById('kmReceita').value) || 0,
-        data: document.getElementById('dataReceita').value,
-        descricao: document.getElementById('descReceita').value
-    };
-    
-    if (receita.valor <= 0 || !receita.data) {
-        alert('Preencha valor e data corretamente!');
-        return;
-    }
-    
-    dados.allReceitas.push(receita);
-    salvarDados();
-    atualizarTudo();
-    
-    document.getElementById('valorReceita').value = '';
-    document.getElementById('kmReceita').value = '';
-    document.getElementById('descReceita').value = '';
-}
-
-// ADICIONAR DESPESA
-function adicionarDespesa() {
-    const despesa = {
-        id: Date.now(),
-        categoria: document.getElementById('categoriaDespesa').value,
-        valor: parseFloat(document.getElementById('valorDespesa').value) || 0,
-        data: document.getElementById('dataDespesa').value,
-        descricao: document.getElementById('descDespesa').value
-    };
-    
-    if (despesa.valor <= 0 || !despesa.data) {
-        alert('Preencha valor e data corretamente!');
-        return;
-    }
-    
-    dados.allDespesas.push(despesa);
-    salvarDados();
-    atualizarTudo();
-    
-    document.getElementById('valorDespesa').value = '';
-    document.getElementById('descDespesa').value = '';
-}
-
-// REMOVER RECEITA COM CONFIRMAÇÃO
-function removerReceita(id) {
-    const receita = dados.allReceitas.find(r => r.id === id);
-    if (!receita) return;
-    
-    const confirmacao = confirm(`Deletar este lançamento?\n\n${receita.tipo.toUpperCase()} - ${formatarMoeda(receita.valor)}\nData: ${formatarData(receita.data)}\n${receita.descricao || ''}`);
-    
-    if (confirmacao) {
-        dados.allReceitas = dados.allReceitas.filter(r => r.id !== id);
-        salvarDados();
-        atualizarTudo();
-    }
-}
-
-// REMOVER DESPESA COM CONFIRMAÇÃO
-function removerDespesa(id) {
-    const despesa = dados.allDespesas.find(d => d.id === id);
-    if (!despesa) return;
-    
-    const confirmacao = confirm(`Deletar este lançamento?\n\n${despesa.categoria.toUpperCase()} - ${formatarMoeda(despesa.valor)}\nData: ${formatarData(despesa.data)}\n${despesa.descricao || ''}`);
-    
-    if (confirmacao) {
-        dados.allDespesas = dados.allDespesas.filter(d => d.id !== id);
-        salvarDados();
-        atualizarTudo();
-    }
-}
-
-// CALCULAR TOTAIS
-function calcularTotais() {
-    const { receitasMes, despesasMes } = filtrarMes();
-    
-    const totalReceitas = receitasMes.reduce((sum, r) => sum + r.valor, 0);
-    const totalDespesas = despesasMes.reduce((sum, d) => sum + d.valor, 0);
-    
-    const receitasCorridas = receitasMes
-        .filter(r => ['uber', '99'].includes(r.tipo))
-        .reduce((sum, r) => sum + r.valor, 0);
-    
-    const despesasCorridas = despesasMes
-        .filter(d => ['combustivel', 'manutencao', 'lavagem', 'aditivo'].includes(d.categoria))
-        .reduce((sum, d) => sum + d.valor, 0);
-    
-    const resultadoCorridas = receitasCorridas - despesasCorridas;
-    
-    // Novembro sempre mostra o consolidado fixo
-    let saldoGeral = totalReceitas - totalDespesas;
-    if (mesSelecionado === '2026-11') {
-        saldoGeral = dados.novembro.resultado;
-    }
-    
-    return {
-        totalReceitas,
-        totalDespesas,
-        receitasCorridas,
-        despesasCorridas,
-        resultadoCorridas,
-        saldoGeral,
-        receitasMes,
-        despesasMes
-    };
-}
-
-// ATUALIZAR TUDO
-function atualizarTudo() {
-    const totais = calcularTotais();
-    
-    // Novembro mostra consolidado
-    if (mesSelecionado === '2026-11') {
-        document.getElementById('totalGanhos').textContent = formatarMoeda(dados.novembro.ganhos);
-        document.getElementById('totalDespesas').textContent = formatarMoeda(dados.novembro.despesas);
-        document.getElementById('resultadoCorridas').textContent = '-';
-        document.getElementById('saldoGeral').textContent = formatarMoeda(dados.novembro.resultado);
-        totais.saldoGeral = dados.novembro.resultado;
-    } else {
-        document.getElementById('totalGanhos').textContent = formatarMoeda(totais.totalReceitas);
-        document.getElementById('totalDespesas').textContent = formatarMoeda(totais.totalDespesas);
-        
-        const resultadoEl = document.getElementById('resultadoCorridas');
-        resultadoEl.textContent = formatarMoeda(totais.resultadoCorridas);
-        resultadoEl.className = 'stat-value ' + (totais.resultadoCorridas >= 0 ? 'positive' : 'negative');
-        
-        const saldoEl = document.getElementById('saldoGeral');
-        saldoEl.textContent = formatarMoeda(totais.saldoGeral);
-        saldoEl.className = 'stat-value ' + (totais.saldoGeral >= 0 ? 'positive' : 'negative');
-    }
-    
-    document.getElementById('baseSaldo').textContent = formatarMoeda(totais.saldoGeral);
-    document.getElementById('saldoDetalhe').textContent = mesSelecionado === '2026-11' ? 'Consolidado histórico' : 'Inclui todas entradas e saídas';
-    
-    atualizarMetas(totais.saldoGeral);
-    atualizarTabelaReceitas();
-    atualizarTabelaDespesas();
-    gerarRelatorio();
-}
-
-// ATUALIZAR METAS
-function atualizarMetas(saldo) {
-    const metaManutencao = saldo * 0.15;
-    const metaInvestimento = saldo * 0.30;
-    const metaCarro = saldo * 0.55;
-    
-    document.getElementById('metaManutencaoValor').textContent = formatarMoeda(metaManutencao);
-    document.getElementById('metaInvestimentoValor').textContent = formatarMoeda(metaInvestimento);
-    document.getElementById('metaCarroValor').textContent = formatarMoeda(metaCarro);
-    
-    document.getElementById('metaManutencaoPct').textContent = '15%';
-    document.getElementById('metaInvestimentoPct').textContent = '30%';
-    document.getElementById('metaCarroPct').textContent = '55%';
-}
-
-// ATUALIZAR TABELA RECEITAS
-function atualizarTabelaReceitas() {
-    const tbody = document.getElementById('tabelaReceitas');
-    const { receitasMes } = filtrarMes();
-    const receitas = [...receitasMes].sort((a, b) => new Date(b.data) - new Date(a.data));
-    
-    if (receitas.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">📭<br>Nenhuma receita cadastrada neste mês</div></td></tr>';
-        return;
-    }
-    
-    tbody.innerHTML = receitas.map(r => `
-        <tr>
-            <td>${formatarData(r.data)}</td>
-            <td><span class="badge badge-success">${r.tipo.toUpperCase()}</span></td>
-            <td style="font-weight: 700; color: var(--green);">${formatarMoeda(r.valor)}</td>
-            <td>${r.km > 0 ? r.km + ' km' : '-'}</td>
-            <td>${r.descricao || '-'}</td>
-            <td><button class="delete-btn" onclick="removerReceita(${r.id})">🗑️</button></td>
-        </tr>
-    `).join('');
-}
-
-// ATUALIZAR TABELA DESPESAS
-function atualizarTabelaDespesas() {
-    const tbody = document.getElementById('tabelaDespesas');
-    const { despesasMes } = filtrarMes();
-    const despesas = [...despesasMes].sort((a, b) => new Date(b.data) - new Date(a.data));
-    
-    if (despesas.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">📭<br>Nenhuma despesa cadastrada neste mês</div></td></tr>';
-        return;
-    }
-    
-    const categorias = {
-        combustivel: '⛽ Combustível',
-        manutencao: '🔧 Manutenção',
-        alimentacao: '🍔 Alimentação',
-        pessoal: '👤 Pessoal',
-        contas: '📄 Contas',
-        lazer: '🎮 Lazer',
-        aditivo: '🧪 Aditivo',
-        lavagem: '🚿 Lavagem',
-        outros: '📦 Outros'
-    };
-    
-    tbody.innerHTML = despesas.map(d => `
-        <tr>
-            <td>${formatarData(d.data)}</td>
-            <td><span class="badge badge-danger">${categorias[d.categoria] || d.categoria}</span></td>
-            <td style="font-weight: 700; color: var(--red);">${formatarMoeda(d.valor)}</td>
-            <td>${d.descricao || '-'}</td>
-            <td><button class="delete-btn" onclick="removerDespesa(${d.id})">🗑️</button></td>
-        </tr>
-    `).join('');
-}
-
-// GERAR RELATÓRIO
-function gerarRelatorio() {
-    const tbody = document.getElementById('tabelaRelatorio');
-    
-    if (mesSelecionado === '2026-11') {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6"><div class="empty-state">📊<br>Novembro 2026 é consolidado (25-30/11)<br>Veja o card abaixo para detalhes</div></td>
-            </tr>
-        `;
-        return;
-    }
-    
-    const { receitasMes, despesasMes } = filtrarMes();
-    const dias = {};
-    
-    receitasMes.forEach(r => {
-        if (!dias[r.data]) dias[r.data] = { receitas: 0, km: 0, despesas: 0 };
-        dias[r.data].receitas += r.valor;
-        dias[r.data].km += r.km;
-    });
-    
-    despesasMes.forEach(d => {
-        if (!dias[d.data]) dias[d.data] = { receitas: 0, km: 0, despesas: 0 };
-        dias[d.data].despesas += d.valor;
-    });
-    
-    const diasOrdenados = Object.keys(dias).sort();
-    
-    if (diasOrdenados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">📭<br>Nenhum lançamento neste mês</div></td></tr>';
-        return;
-    }
-    
-    let html = '';
-    diasOrdenados.forEach(data => {
-        const dia = dias[data];
-        const resultado = dia.receitas - dia.despesas;
-        let observacao = '';
-        
-        if (dia.receitas === 0 && dia.despesas > 0) {
-            observacao = '<span class="badge badge-info">SEM CORRIDAS</span>';
-        } else if (dia.receitas === 0 && dia.despesas === 0) {
-            observacao = '<span class="badge badge-warning">SEM MOVIMENTO</span>';
-        }
-        
-        html += `
-            <tr>
-                <td style="font-weight: 600;">${formatarData(data)}</td>
-                <td style="color: var(--green); font-weight: 600;">${dia.receitas > 0 ? formatarMoeda(dia.receitas) : '-'}</td>
-                <td>${dia.km > 0 ? dia.km.toFixed(1) + ' km' : '-'}</td>
-                <td style="color: var(--red); font-weight: 600;">${dia.despesas > 0 ? formatarMoeda(dia.despesas) : '-'}</td>
-                <td style="font-weight: 700; color: ${resultado >= 0 ? 'var(--green)' : 'var(--red)'};">${formatarMoeda(resultado)}</td>
-                <td>${observacao}</td>
-            </tr>
-        `;
-    });
-    
-    tbody.innerHTML = html;
-}
-
-// FORMATAR MOEDA
-function formatarMoeda(valor) {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
-}
-
-// FORMATAR DATA
-function formatarData(data) {
-    const [ano, mes, dia] = data.split('-');
-    return `${dia}/${mes}/${ano}`;
-}
-
-// INICIAR
-window.onload = inicializar;
-</script>
-<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
-</body>
-</html>
