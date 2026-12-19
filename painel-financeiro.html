@@ -24,9 +24,7 @@
 </style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Painel Financeiro do Motorista - Consolidado</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<title>Painel Financeiro do Motorista - Consolidado 2026</title>
 <style>
 * {
     margin: 0;
@@ -250,18 +248,10 @@ body {
     margin-bottom: 24px;
 }
 
-.card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
 .card-title {
     font-size: 1.25rem;
     font-weight: 700;
+    margin-bottom: 20px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -331,19 +321,14 @@ body {
     color: white;
 }
 
-.btn-danger:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
-}
-
 .btn-success {
     background: linear-gradient(135deg, #059669 0%, #10b981 100%);
     color: white;
 }
 
-.btn-success:hover {
+.btn-danger:hover, .btn-success:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
 }
 
 .table-container {
@@ -411,6 +396,8 @@ tbody tr:hover {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .meta-info {
@@ -511,6 +498,232 @@ tbody tr:hover {
 
 .caixinha-label {
     font-size: 0.75rem;
+    color: var(--text-sec);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.caixinha-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.report-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 390px) {
+    .header h1 { font-size: 1.1rem; }
+    .stat-value { font-size: 1.5rem; }
+    .card { padding: 16px; }
+    .table-container { font-size: 0.8rem; }
+    th, td { padding: 10px 8px; }
+    .caixinha-value { font-size: 1.25rem; }
+    .tabs { justify-content: flex-start; }
+}
+
+@media print {
+    .header-controls, .tabs, .btn, .delete-btn, .report-actions { display: none !important; }
+    .tab-content { display: block !important; }
+    .card { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+    <header class="header">
+        <div class="header-content">
+            <div>
+                <h1>🚗 Painel Financeiro Motorista</h1>
+                <p class="header-date" id="periodoAtual">Consolidado Geral</p>
+            </div>
+            <div class="header-controls">
+                <select class="filter-select" id="filtroMes" onchange="trocarPeriodo()">
+                    <option value="todos">Todos os Períodos</option>
+                </select>
+                <button class="btn" style="background: rgba(255,255,255,0.2); color: white;" onclick="resetarDados()">
+                    🔄 Resetar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- CARD 1: SALDO GERAL ACUMULADO - NUNCA MUDA -->
+        <div class="section-title">💎 Saldo Geral Acumulado - Todas as Datas</div>
+        <div class="stats-grid" style="grid-template-columns: 1fr;">
+            <div class="stat-card gold">
+                <div class="stat-label">💰 SALDO GERAL ACUMULADO</div>
+                <div class="stat-value" id="saldoGeralTotal">R$ 1.110,55</div>
+                <div class="stat-detail">Saldo inicial consolidado + lançamentos futuros</div>
+                <div class="caixinha-grid">
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">🔧 Manutenção 15%</div>
+                        <div class="caixinha-value" style="color: var(--orange);" id="caixinhaManutencao">R$ 166,58</div>
+                    </div>
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">📈 Investimentos 30%</div>
+                        <div class="caixinha-value" style="color: var(--green);" id="caixinhaInvestimento">R$ 333,16</div>
+                    </div>
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">🚗 Troca de Carro 55%</div>
+                        <div class="caixinha-value" style="color: var(--primary);" id="caixinhaCarro">R$ 610,80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 2: RESUMO DO MÊS SELECIONADO - MUDA COM FILTRO -->
+        <div class="section-title">📅 Resumo do Período: <span id="labelPeriodo">Todos</span></div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">💰 Total Ganhos</div>
+                <div class="stat-value positive" id="totalGanhos">R$ 0,00</div>
+                <div class="stat-detail" id="detalheGanhos">Corridas + Salário + Vale</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📊 Total Despesas</div>
+                <div class="stat-value negative" id="totalDespesas">R$ 0,00</div>
+                <div class="stat-detail" id="detalheDespesas">Todas categorias</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🎯 Resultado Corridas</div>
+                <div class="stat-value" id="resultadoCorridas">R$ 0,00</div>
+                <div class="stat-detail">Apenas receitas - despesas corridas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">💵 Saldo do Período</div>
+                <div class="stat-value" id="saldoPeriodo">R$ 0,00</div>
+                <div class="stat-detail">Apenas do período selecionado</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" id="tabsNav">
+            <button class="tab-btn active" onclick="mostrarTab('receitas', this)">💰 Receitas</button>
+            <button class="tab-btn" onclick="mostrarTab('despesas', this)">📊 Despesas</button>
+            <button class="tab-btn" onclick="mostrarTab('metas', this)">🎯 Metas</button>
+            <button class="tab-btn" onclick="mostrarTab('relatorio', this)">📈 Relatório</button>
+        </div>
+
+        <!-- Tab: Receitas -->
+        <div id="tab-receitas" class="tab-content">
+            <div class="card">
+                <div class="card-title">💰 Adicionar Receita</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Tipo</label>
+                        <select id="tipoReceita" class="input-field">
+                            <option value="uber">Uber</option>
+                            <option value="99">99</option>
+                            <option value="salario">Salário</option>
+                            <option value="vale">Vale</option>
+                            <option value="saldo_inicial">Saldo Inicial</option>
+                            <option value="outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="valorReceita" step="0.01" class="input-field" placeholder="0,00">
+                    </div>
+                    <div class="input-group">
+                        <label>KM Rodados</label>
+                        <input type="number" id="kmReceita" step="0.1" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Data</label>
+                        <input type="date" id="dataReceita" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Descrição</label>
+                        <input type="text" id="descReceita" class="input-field" placeholder="Ex: Corrida centro">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="adicionarReceita()">➕ Salvar Receita</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Receitas Cadastradas - <span id="labelTabelaReceita">Todos os Períodos</span></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Valor</th>
+                                <th>KM</th>
+                                <th>Descrição</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaReceitas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Despesas -->
+        <div id="tab-despesas" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title">📊 Adicionar Despesa</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Categoria</label>
+                        <select id="categoriaDespesa" class="input-field">
+                            <option value="combustivel">⛽ Combustível</option>
+                            <option value="manutencao">🔧 Manutenção</option>
+                            <option value="alimentacao">🍔 Alimentação</option>
+                            <option value="pessoal">👤 Pessoal</option>
+                            <option value="contas">📄 Contas Fixas</option>
+                            <option value="lazer">🎮 Lazer</option>
+                            <option value="aditivo">🧪 Aditivo</option>
+                            <option value="lavagem">🚿 Lavagem</option>
+                            <option value="outros">📦 Outros</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="valorDespesa" step="0.01" class="input-field" placeholder="0,00">
+                    </div>
+                    <div class="input-group">
+                        <label>Data</label>
+                        <input type="date" id="dataDespesa" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Descrição</label>
+                        <input type="text" id="descDespesa" class="input-field" placeholder="Ex: Gasolina Shell">
+                    </div>
+                </div>
+                <button class="btn btn-danger" onclick="adicionarDespesa()">➕ Salvar Despesa</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Despesas Cadastradas - <span id="labelTabelaDespesa">Todos os Períodos</span></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Descrição</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaDespesas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Metas -->
+        <div id="tab-metas" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title">🎯 Caixinhas - 100% do SALDO GERAL ACUMULADO</div>
+                <p style="font-size: 0.875rem; color: var(--text-5rem;
     color: var(--text-sec);
     font-weight: 600;
     margin-bottom: 6px;
