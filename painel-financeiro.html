@@ -24,489 +24,611 @@
 </style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Driver Finanças - Painel do Motorista</title>
+<title>Painel Financeiro do Motorista - Consolidado 2026</title>
 <style>
-:root {
-    --blue-900: #0F172A;
-    --blue-800: #1e40af;
-    --blue-600: #2563eb;
-    --blue-500: #3b82f6;
-    --green-600: #059669;
-    --green-500: #10B981;
-    --red-600: #dc2626;
-    --red-500: #EF4444;
-    --orange-600: #ea580c;
-    --orange-500: #f97316;
-    --slate-50: #f8fafc;
-    --slate-100: #f1f5f9;
-    --slate-200: #e2e8f0;
-    --slate-300: #cbd5e1;
-    --slate-400: #94a3b8;
-    --slate-500: #64748b;
-    --slate-600: #475569;
-    --slate-700: #334155;
-    --slate-900: #0f172a;
-}
-
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-html {
-    scroll-behavior: smooth;
+:root {
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-sec: #64748b;
+    --border: #e2e8f0;
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --purple: #8b5cf6;
+    --shadow: rgba(0, 0, 0, 0.08);
 }
 
-body {
-    background: var(--slate-50);
-    color: var(--slate-900);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 16px;
 }
 
 .header {
-    background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 100%);
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
     color: white;
+    padding: 24px 0;
+    box-shadow: 0 4px 20px rgba(30, 64, 175, 0.2);
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
 }
 
 .header-content {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 1rem 1.5rem;
-}
-
-.header-top {
+    padding: 0 16px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.logo {
-    display: flex;
     align-items: center;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
-.logo-icon {
-    background: rgba(255,255,255,0.2);
-    padding: 0.75rem;
-    border-radius: 12px;
-    font-size: 1.5rem;
-    backdrop-filter: blur(10px);
-}
-
-.logo-text h1 {
+.header h1 {
     font-size: 1.5rem;
     font-weight: 800;
-    letter-spacing: -0.5px;
-}
-
-.logo-text p {
-    font-size: 0.875rem;
-    color: rgba(255,255,255,0.8);
-    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .header-controls {
     display: flex;
-    gap: 0.75rem;
+    gap: 12px;
     align-items: center;
     flex-wrap: wrap;
 }
 
-.period-select {
-    background: rgba(255,255,255,0.15);
+.header-date { font-size: 0.875rem; opacity: 0.9; }
+
+.filter-select {
+    padding: 8px 16px;
+    border-radius: 10px;
     border: 2px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
     color: white;
-    padding: 0.625rem 1rem;
-    border-radius: 12px;
     font-weight: 600;
-    font-size: 0.875rem;
     cursor: pointer;
-    backdrop-filter: blur(10px);
-    min-width: 180px;
 }
 
-.period-select option {
-    background: var(--blue-900);
-    color: white;
-}
+.filter-select option { color: #0f172a; }
 
-.nav-menu {
+.tabs {
     display: flex;
-    gap: 0.5rem;
+    gap: 8px;
+    margin: 24px 0;
     overflow-x: auto;
-    padding-bottom: 0.25rem;
-    scrollbar-width: none;
+    padding-bottom: 8px;
+    scroll-margin-top: 110px;
 }
 
-.nav-menu::-webkit-scrollbar {
-    display: none;
-}
-
-.nav-btn {
-    background: rgba(255,255,255,0.15);
-    border: 2px solid rgba(255,255,255,0.2);
-    color: white;
-    padding: 0.75rem 1.25rem;
+.tab-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--text-sec);
+    padding: 12px 24px;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     white-space: nowrap;
+    transition: all 0.3s ease;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
 }
 
-.nav-btn:hover {
-    background: rgba(255,255,255,0.25);
+.tab-btn:hover {
+    border-color: var(--primary-light);
     transform: translateY(-2px);
 }
 
-.nav-btn.active {
-    background: white;
-    color: var(--blue-800);
-    border-color: white;
-}
-
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
-}
-
-.tab-content {
-    display: none;
-}
-
-.tab-content.active {
-    display: block;
-    animation: fadeIn 0.3s ease-in;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.saldo-geral-card {
-    background: linear-gradient(135deg, var(--green-600) 0%, var(--green-500) 100%);
+.tab-btn.active {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
     color: white;
-    border-radius: 20px;
-    padding: 2rem;
-    margin-bottom: 2rem;
-    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
-.saldo-geral-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    opacity: 0.9;
-    margin-bottom: 0.5rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.saldo-geral-value {
-    font-size: 3rem;
-    font-weight: 800;
-    letter-spacing: -1px;
-    line-height: 1;
-}
-
-.saldo-geral-info {
-    margin-top: 0.75rem;
-    font-size: 0.875rem;
-    opacity: 0.85;
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 20px 0 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
 }
 
 .stat-card {
-    background: white;
+    background: var(--card);
     border-radius: 20px;
-    border: 1px solid var(--slate-200);
-    padding: 1.75rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    padding: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px var(--shadow);
+}
+
+.stat-card.gold {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-color: #f59e0b;
 }
 
 .stat-label {
     font-size: 0.875rem;
+    color: var(--text-sec);
     font-weight: 600;
-    color: var(--slate-600);
-    margin-bottom: 0.5rem;
+    margin-bottom: 8px;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 6px;
 }
 
+.stat-card.gold .stat-label { color: #78350f; }
 .stat-value {
-    font-size: 2rem;
+    font-size: 1.875rem;
     font-weight: 800;
     line-height: 1.2;
+    margin-bottom: 4px;
 }
 
-.stat-value.green { color: var(--green-600); }
-.stat-value.red { color: var(--red-600); }
-.stat-value.blue { color: var(--blue-600); }
+.stat-value.positive { color: var(--green); }
+.stat-value.negative { color: var(--red); }
+.stat-value.neutral { color: var(--primary); }
+.stat-card.gold .stat-value { color: #92400e; }
+.stat-detail { font-size: 0.75rem; color: var(--text-sec); }
+.stat-card.gold .stat-detail { color: #78350f; }
 
 .card {
-    background: white;
+    background: var(--card);
     border-radius: 20px;
-    border: 1px solid var(--slate-200);
-    padding: 2rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(15,23,42,0.06);
-    margin-bottom: 1.5rem;
+    padding: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px var(--shadow);
+    margin-bottom: 24px;
 }
 
-.section-title {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--slate-900);
-    margin-bottom: 1.5rem;
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 20px;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 10px;
 }
 
 .form-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 16px;
+    margin-bottom: 16px;
 }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+.input-group label { font-size: 0.875rem; font-weight: 600; color: var(--text-sec); }
 
-.form-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--slate-700);
-}
-
-.form-input,
-.form-select {
-    padding: 0.875rem 1rem;
-    border: 2px solid var(--slate-200);
+.input-field {
+    padding: 12px 16px;
+    border: 2px solid var(--border);
     border-radius: 12px;
     font-size: 1rem;
-    transition: all 0.2s;
-    background: white;
+    transition: all 0.2s ease;
+    background: var(--card);
+    color: var(--text);
 }
 
-.form-input:focus,
-.form-select:focus {
+.input-field:focus {
     outline: none;
-    border-color: var(--blue-500);
+    border-color: var(--primary-light);
     box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
 .btn {
-    padding: 1rem 2rem;
+    padding: 14px 28px;
     border: none;
     border-radius: 12px;
     font-weight: 700;
     font-size: 1rem;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 48px;
-}
-
-.btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px -8px rgba(0,0,0,0.3);
-}
-
-.btn:active {
-    transform: translateY(0);
+    gap: 8px;
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, var(--blue-800) 0%, var(--blue-500) 100%);
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
     color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
 }
 
 .btn-danger {
-    background: linear-gradient(135deg, var(--red-600) 0%, var(--red-500) 100%);
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
     color: white;
 }
 
-.btn-secondary {
-    background: var(--slate-100);
-    color: var(--slate-700);
-    border: 2px solid var(--slate-300);
+.btn-success {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: white;
 }
 
-.table-wrapper {
+.btn-danger:hover, .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+}
+
+.table-container {
     overflow-x: auto;
     border-radius: 12px;
-    border: 1px solid var(--slate-200);
+    border: 1px solid var(--border);
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
-
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+thead { background: #f8fafc; position: sticky; top: 0; }
 th {
-    background: var(--slate-50);
-    padding: 1rem;
+    padding: 14px 12px;
     text-align: left;
     font-weight: 700;
-    font-size: 0.875rem;
-    color: var(--slate-700);
-    border-bottom: 2px solid var(--slate-200);
+    color: var(--text-sec);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
-td {
-    padding: 1rem;
-    border-bottom: 1px solid var(--slate-100);
-}
-
-tr:hover {
-    background: var(--slate-50);
-}
-
-.delete-btn {
-    background: transparent;
-    border: none;
-    color: var(--red-600);
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 8px;
-    transition: all 0.2s;
-    font-size: 1.25rem;
-}
-
-.delete-btn:hover {
-    background: rgba(239, 68, 68, 0.1);
-}
-
-.empty-state {
-    text-align: center;
-    padding: 3rem 1rem;
-    color: var(--slate-500);
-}
-
-.empty-icon {
-    font-size: 4rem;
-    margin-bottom: 1rem;
-    opacity: 0.5;
-}
+td { padding: 14px 12px; border-top: 1px solid var(--border); }
+tbody tr { transition: all 0.2s ease; }
+tbody tr:hover { background: rgba(59, 130, 246, 0.04); }
 
 .badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: 8px;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 6px;
     font-size: 0.75rem;
     font-weight: 600;
 }
 
-.meta-card {
-    background: white;
-    border-radius: 16px;
-    border: 2px solid var(--slate-200);
-    padding: 1.5rem;
-    margin-bottom: 1rem;
-}
+.badge-success { background: #dcfce7; color: #166534; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-info { background: #dbeafe; color: #1e40af; }
 
+.meta-item { margin-bottom: 24px; }
 .meta-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
-.meta-title {
+.meta-info { display: flex; align-items: center; gap: 12px; }
+.meta-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    font-weight: 700;
-    font-size: 1.125rem;
-}
-
-.meta-value {
+    justify-content: center;
     font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--slate-900);
 }
 
-.meta-desc {
-    font-size: 0.875rem;
-    color: var(--slate-600);
-    margin-top: 0.25rem;
-}
+.meta-values { text-align: right; }
+.meta-percent { font-size: 1.5rem; font-weight: 800; }
+.meta-label { font-size: 0.75rem; color: var(--text-sec); }
 
-.progress-bar-bg {
+.progress-bar {
     width: 100%;
     height: 12px;
-    background: var(--slate-200);
-    border-radius: 999px;
+    background: #e2e8f0;
+    border-radius: 10px;
     overflow: hidden;
 }
 
-.progress-bar {
+.progress-fill {
     height: 100%;
-    border-radius: 999px;
-    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 10px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.hidden { display: none; }
+
+.delete-btn {
+    padding: 6px 12px;
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.delete-btn:hover { background: #dc2626; color: white; }
+
+.caixinha-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.caixinha-item {
+    background: var(--bg);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.caixinha-label {
+    font-size: 0.75rem;
+    color: var(--text-sec);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.caixinha-value { font-size: 1.5rem; font-weight: 800; }
+.report-actions { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+
+@media (max-width: 390px) {
+    .header h1 { font-size: 1.1rem; }
+    .stat-value { font-size: 1.5rem; }
+    .card { padding: 16px; }
+    .table-container { font-size: 0.8rem; }
+    th, td { padding: 10px 8px; }
+    .caixinha-value { font-size: 1.25rem; }
+    .tabs { justify-content: flex-start; }
 }
 
 @media print {
-    .header, .nav-menu, .btn, .delete-btn, form {
-        display: none !important;
-    }
-    body {
-        background: white;
-    }
-    .card {
-        box-shadow: none;
-        border: 1px solid #ddd;
-        page-break-inside: avoid;
-    }
-}
-
-@media (max-width: 390px) {
-    .container { padding: 1.5rem 1rem; }
-    .card { padding: 1.25rem; border-radius: 16px; }
-    .stats-grid { grid-template-columns: 1fr; gap: 1rem; }
-    .stat-value { font-size: 1.75rem; }
-    .saldo-geral-value { font-size: 2.25rem; }
-    .nav-btn { padding: 0.625rem 1rem; font-size: 0.8rem; }
-    .logo-text h1 { font-size: 1.25rem; }
-    .header-content { padding: 1rem; }
-    th, td { padding: 0.75rem 0.5rem; font-size: 0.8rem; }
+    .header-controls, .tabs, .btn, .delete-btn, .report-actions { display: none !important; }
+    .tab-content { display: block !important; }
+    .card { page-break-inside: avoid; }
 }
 </style>
 </head>
 <body>
-<div class="header">
+<div id="app">
+    <header class="header">
+        <div class="header-content">
+            <div>
+                <h1>🚗 Painel Financeiro Motorista</h1>
+                <p class="header-date" id="periodoAtual">Todos os Períodos</p>
+            </div>
+            <div class="header-controls">
+                <select class="filter-select" id="filtroMes" onchange="trocarPeriodo()">
+                    <option value="todos" selected>Todos os Períodos</option>
+                    <option value="2026-11">Nov/2026</option>
+                    <option value="2026-12">Dez/2026</option>
+                    <option value="2027-01">Jan/2027</option>
+                </select>
+                <button class="btn" style="background: rgba(255,255,255,0.2); color: white;" onclick="resetarDados()">
+                    🔄 Resetar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- CARD 1: SALDO GERAL ACUMULADO - NUNCA MUDA -->
+        <div class="section-title">💎 Saldo Geral Acumulado - Todas as Datas</div>
+        <div class="stats-grid" style="grid-template-columns: 1fr;">
+            <div class="stat-card gold">
+                <div class="stat-label">💰 SALDO GERAL ACUMULADO</div>
+                <div class="stat-value" id="saldoGeralTotal">R$ 1.110,55</div>
+                <div class="stat-detail">Saldo inicial consolidado + lançamentos futuros</div>
+                <div class="caixinha-grid">
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">🔧 Manutenção 15%</div>
+                        <div class="caixinha-value" style="color: var(--orange);" id="caixinhaManutencao">R$ 166,58</div>
+                    </div>
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">📈 Investimentos 30%</div>
+                        <div class="caixinha-value" style="color: var(--green);" id="caixinhaInvestimento">R$ 333,16</div>
+                    </div>
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">🚗 Troca de Carro 55%</div>
+                        <div class="caixinha-value" style="color: var(--primary);" id="caixinhaCarro">R$ 610,80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 2: RESUMO DO MÊS SELECIONADO - MUDA COM FILTRO -->
+        <div class="section-title">📅 Resumo do Período: <span id="labelPeriodo">Todos</span></div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">💰 Total Ganhos</div>
+                <div class="stat-value positive" id="totalGanhos">R$ 0,00</div>
+                <div class="stat-detail" id="detalheGanhos">Corridas + Salário + Vale + Saldo Inicial</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📊 Total Despesas</div>
+                <div class="stat-value negative" id="totalDespesas">R$ 0,00</div>
+                <div class="stat-detail" id="detalheDespesas">Todas categorias</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🎯 Resultado Corridas</div>
+                <div class="stat-value" id="resultadoCorridas">R$ 0,00</div>
+                <div class="stat-detail">Apenas receitas - despesas corridas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">💵 Saldo do Período</div>
+                <div class="stat-value" id="saldoPeriodo">R$ 0,00</div>
+                <div class="stat-detail">Apenas do período selecionado</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" id="tabsNav">
+            <button class="tab-btn active" onclick="mostrarTab('receitas', this)">💰 Receitas</button>
+            <button class="tab-btn" onclick="mostrarTab('despesas', this)">📊 Despesas</button>
+            <button class="tab-btn" onclick="mostrarTab('metas', this)">🎯 Metas</button>
+            <button class="tab-btn" onclick="mostrarTab('relatorio', this)">📈 Relatório</button>
+        </div>
+
+        <!-- Tab: Receitas -->
+        <div id="tab-receitas" class="tab-content">
+            <div class="card">
+                <div class="card-title">💰 Adicionar Receita</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Tipo</label>
+                        <select id="tipoReceita" class="input-field">
+                            <option value="uber">Uber</option>
+                            <option value="99">99</option>
+                            <option value="salario">Salário</option>
+                            <option value="vale">Vale</option>
+                            <option value="saldo_inicial">Saldo Inicial</option>
+                            <option value="outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="valorReceita" step="0.01" class="input-field" placeholder="0,00">
+                    </div>
+                    <div class="input-group">
+                        <label>KM Rodados</label>
+                        <input type="number" id="kmReceita" step="0.1" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Data</label>
+                        <input type="date" id="dataReceita" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Descrição</label>
+                        <input type="text" id="descReceita" class="input-field" placeholder="Ex: Corrida centro">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="adicionarReceita()">➕ Salvar Receita</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Receitas Cadastradas - <span id="labelTabelaReceita">Todos os Períodos</span></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Valor</th>
+                                <th>KM</th>
+                                <th>Descrição</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaReceitas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Despesas -->
+        <div id="tab-despesas" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title">📊 Adicionar Despesa</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Categoria</label>
+                        <select id="categoriaDespesa" class="input-field">
+                            <option value="combustivel">⛽ Combustível</option>
+                            <option value="manutencao">🔧 Manutenção</option>
+                            <option value="alimentacao">🍔 Alimentação</option>
+                            <option value="pessoal">👤 Pessoal</option>
+                            <option value="contas">📄 Contas Fixas</option>
+                            <option value="lazer">🎮 Lazer</option>
+                            <option value="aditivo">🧪 Aditivo</option>
+                            <option value="lavagem">🚿 Lavagem</option>
+                            <option value="outros">📦 Outros</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="valorDespesa" step="0.01" class="input-field" placeholder="0,00">
+                    </div>
+                    <div class="input-group">
+                        <label>Data</label>
+                        <input type="date" id="dataDespesa" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Descrição</label>
+                        <input type="text" id="descDespesa" class="input-field" placeholder="Ex: Gasolina Shell">
+                    </div>
+                </div>
+                <button class="btn btn-danger" onclick="adicionarDespesa()">➕ Salvar Despesa</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Despesas Cadastradas - <span id="labelTabelaDespesa">Todos os Períodos</span></div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Descrição</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaDespesas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Metas -->
+        <div id="tab-metas" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title">🎯 Caixinhas - 100% do SALDO GERAL ACUMULADO</div>
+                <p style="font-size: 0.875rem; color: var(--text-sec); margin-bottom: 24px;">
+                    Base cálculo: <strong id="baseSaldo">R$ 1.110,55</strong> (Saldo inicial consolidado)<br>
+                    <span style="color: #10b981; font-weight: 600;">✓ Valores iniciais: Uber/99 R$ 599 + Banco R$ 263,55 + Caixinhas R$ 248</span>
+                </p>
+
+                <div class="meta-item">
+                    <div class="meta-header">
+                        <div class="meta-info">
+                            <div class="meta-icon" style="background: #fed7aa;">🔧</div>
+                            <div>
+                                <div style="font-weight: 700; font-size: 1.1rem;">Manutenção do Veículo</div>lass="header">
     <div class="header-content">
         <div class="header-top">
             <div class="logo">
