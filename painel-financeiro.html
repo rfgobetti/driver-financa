@@ -1,441 +1,951 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#101827" name="theme-color"/>
+  <meta content="Organize receitas, despesas, ganhos de Uber e 99, quilometragem e metas financeiras em um painel simples e personalizado." name="description"/>
+  <meta content="index, follow" name="robots"/>
+  <link href="https://rfgobetti.github.io/driver-financa/painel-financeiro.html" rel="canonical"/>
+  <meta content="website" property="og:type"/>
+  <meta content="pt_BR" property="og:locale"/>
+  <meta content="Meu Painel Financeiro | Controle de ganhos e despesas" property="og:title"/>
+  <meta content="Acompanhe ganhos de corridas, despesas, saldo e objetivos financeiros em um só lugar." property="og:description"/>
+  <meta content="https://rfgobetti.github.io/driver-financa/painel-financeiro.html" property="og:url"/>
+  <title>
+   Meu Painel Financeiro | Controle de Ganhos, Despesas e Metas
+  </title>
+  <style>
+   :root {
+  --bg:#f3f6fb;
+  --surface:#fff;
+  --ink:#172033;
+  --muted:#6b778c;
+  --line:#e4eaf2;
+  --navy:#101827;
+  --blue:#315efb;
+  --green:#0b9b72;
+  --red:#dc4c5a;
+  --amber:#d68a16;
+  --shadow:0 8px 28px #1720330b
 }
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Painel Financeiro do Motorista - Consolidado 2026</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<style>
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  box-sizing:border-box
 }
-
-:root {
-    --bg: #f0f4f8;
-    --card: #ffffff;
-    --text: #0f172a;
-    --text-sec: #64748b;
-    --border: #e2e8f0;
-    --primary: #1e40af;
-    --primary-light: #3b82f6;
-    --green: #10b981;
-    --red: #ef4444;
-    --orange: #f97316;
-    --gold: #f59e0b;
-    --shadow: rgba(0, 0, 0, 0.08);
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif
 }
-
-html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--text); line-height: 1.6; }
-
-.container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 16px;
+.top {
+  background:linear-gradient(120deg,#101827,#1c376b);
+  color:white;
+  padding:22px max(18px,calc((100% - 1180px)/2));
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap
 }
-
-.header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
-    color: white;
-    padding: 24px 0;
-    box-shadow: 0 4px 20px rgba(30, 64, 175, 0.2);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+.brand {
+  margin:0;
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:-.4px
 }
-
-.header-content {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+.sub {
+  font-size:12px;
+  color:#c4d0e5
 }
-
-.header h1 {
-    font-size: 1.5rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.top select {
+  background:#263958;
+  color:white;
+  border:1px solid #536584;
+  border-radius:10px;
+  padding:10px
 }
-
-.header-controls {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
+.wrap {
+  max-width:1180px;
+  margin:auto;
+  padding:22px 16px 50px
 }
-
-.filter-select {
-    padding: 10px 16px;
-    border-radius: 10px;
-    border: 2px solid rgba(255,255,255,0.3);
-    background: rgba(255,255,255,0.15);
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 0.95rem;
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:22px 0 12px
 }
-
-.filter-select option { color: #0f172a; background: white; }
-
-.tabs {
-    display: flex;
-    gap: 8px;
-    margin: 24px 0;
-    overflow-x: auto;
-    padding-bottom: 8px;
+.section-head h2 {
+  font-size:17px;
+  margin:0
 }
-
-.nav-btn {
-    background: var(--card);
-    border: 2px solid var(--border);
-    color: var(--text-sec);
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.muted {
+  color:var(--muted);
+  font-size:13px
 }
-
-.nav-btn:hover {
-    border-color: var(--primary-light);
-    transform: translateY(-2px);
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px
 }
-
-.nav-btn.active {
-    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-    color: white;
-    border-color: transparent;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+.card,.stat {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:17px;
+  box-shadow:var(--shadow)
 }
-
-.section-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    margin: 20px 0 16px;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.stat {
+  padding:17px
 }
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+.stat .label {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700
 }
-
-.stat-card {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 24px;
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 8px var(--shadow);
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s ease;
+.stat .value {
+  font-size:25px;
+  font-weight:850;
+  letter-spacing:-.7px;
+  margin:5px 0
 }
-
-.stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px var(--shadow);
+.positive {
+  color:var(--green)
 }
-
-.stat-card.gold {
-    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-    border: 2px solid var(--gold);
+.negative {
+  color:var(--red)
 }
-
-.stat-label {
-    font-size: 0.875rem;
-    color: var(--text-sec);
-    font-weight: 600;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.blue {
+  color:var(--blue)
 }
-
-.stat-card.gold .stat-label { color: #78350f; }
-
-.stat-value {
-    font-size: 1.875rem;
-    font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 4px;
-}
-
-.stat-value.positive { color: var(--green); }
-.stat-value.negative { color: var(--red); }
-.stat-value.neutral { color: var(--primary); }
-.stat-card.gold .stat-value { color: #92400e; }
-.stat-detail { font-size: 0.75rem; color: var(--text-sec); }
-.stat-card.gold .stat-detail { color: #78350f; }
-
 .card {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 24px;
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 8px var(--shadow);
-    margin-bottom: 24px;
+  padding:19px;
+  margin:14px 0
 }
-
-.card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.card h3 {
+  margin:0 0 15px;
+  font-size:16px
 }
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 16px;
+.hero {
+  background:linear-gradient(135deg,#fff,#f4f7ff);
+  border-color:#dce5ff
 }
-
-.input-group { display: flex; flex-direction: column; gap: 6px; }
-.input-group label { font-size: 0.875rem; font-weight: 600; color: var(--text-sec); }
-
-.input-field {
-    padding: 12px 16px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    font-size: 1rem;
-    transition: all 0.2s ease;
-    background: var(--card);
-    color: var(--text);
+.hero .value {
+  font-size:32px
 }
-
-.input-field:focus {
-    outline: none;
-    border-color: var(--primary-light);
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+.split {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+  align-items:center
 }
-
+.tabs {
+  display:flex;
+  gap:8px;
+  overflow:auto;
+  padding:4px 0 12px;
+  margin-top:22px
+}
+.tab {
+  border:1px solid var(--line);
+  background:white;
+  color:var(--muted);
+  font-weight:700;
+  border-radius:11px;
+  padding:11px 16px;
+  white-space:nowrap;
+  cursor:pointer
+}
+.tab.active {
+  background:var(--navy);
+  color:white;
+  border-color:var(--navy)
+}
+.panel {
+  display:none
+}
+.panel.active {
+  display:block
+}
+.formgrid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px
+}
+.field {
+  display:flex;
+  flex-direction:column;
+  gap:5px
+}
+.field label {
+  font-size:12px;
+  color:var(--muted);
+  font-weight:700
+}
+.field input,.field select {
+  width:100%;
+  border:1px solid var(--line);
+  background:white;
+  border-radius:10px;
+  padding:11px 12px;
+  color:var(--ink);
+  font:inherit;
+  min-width:0
+}
 .btn {
-    padding: 14px 28px;
-    border: none;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+  border:0;
+  border-radius:10px;
+  padding:11px 15px;
+  font-weight:750;
+  cursor:pointer;
+  background:var(--blue);
+  color:white
 }
-
-.btn-primary {
-    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-    color: white;
+.btn:hover {
+  filter:brightness(.96)
 }
-
-.btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+.btn.secondary {
+  background:#edf2ff;
+  color:#294ed1
 }
-
-.btn-danger {
-    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-    color: white;
+.btn.danger {
+  background:#fff0f1;
+  color:#b52e3c
 }
-
-.btn-success {
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-    color: white;
+.btn.dark {
+  background:var(--navy)
 }
-
-.table-container {
-    overflow-x: auto;
-    border-radius: 12px;
-    border: 1px solid var(--border);
+.actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:14px
 }
-
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-thead { background: #f8fafc; position: sticky; top: 0; }
+.tablewrap {
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:12px
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px
+}
+th,td {
+  text-align:left;
+  padding:11px 12px;
+  border-bottom:1px solid var(--line);
+  font-size:13px
+}
 th {
-    padding: 14px 12px;
-    text-align: left;
-    font-weight: 700;
-    color: var(--text-sec);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+  background:#f7f9fc;
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.4px
 }
-
-td { padding: 14px 12px; border-top: 1px solid var(--border); }
-tbody tr:hover { background: rgba(59, 130, 246, 0.04); }
-
-.badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
+tr:last-child td {
+  border-bottom:0
 }
-
-.badge-success { background: #dcfce7; color: #166534; }
-.badge-danger { background: #fee2e2; color: #991b1b; }
-.badge-info { background: #dbeafe; color: #1e40af; }
-.badge-warning { background: #fef3c7; color: #92400e; }
-
-.meta-item { margin-bottom: 24px; }
-.meta-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-    gap: 12px;
+.tag {
+  display:inline-block;
+  border-radius:30px;
+  padding:3px 8px;
+  background:#edf2ff;
+  color:#3154bc;
+  font-size:11px;
+  font-weight:750
 }
-
-.meta-info { display: flex; align-items: center; gap: 12px; }
-.meta-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
+.tag.work {
+  background:#e7f8f1;
+  color:#087c59
 }
-
-.meta-values { text-align: right; }
-.meta-percent { font-size: 1.75rem; font-weight: 800; }
-.meta-label { font-size: 0.75rem; color: var(--text-sec); }
-
-.progress-bar {
-    width: 100%;
-    height: 12px;
-    background: #e2e8f0;
-    border-radius: 10px;
-    overflow: hidden;
+.tag.personal {
+  background:#fff3df;
+  color:#9b640c
 }
-
-.progress-fill {
-    height: 100%;
-    border-radius: 10px;
-    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+.goal {
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:14px;
+  margin:10px 0
 }
-
-.hidden { display: none !important; }
-
-.caixinha-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 12px;
-    margin-top: 16px;
+.goalhead {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center
 }
-
-.caixinha-item {
-    background: rgba(0,0,0,0.03);
-    padding: 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(0,0,0,0.05);
+.bar {
+  height:9px;
+  background:#edf0f5;
+  border-radius:10px;
+  overflow:hidden;
+  margin:10px 0
 }
-
-.caixinha-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    margin-bottom: 6px;
-    opacity: 0.8;
+.bar span {
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#315efb,#0b9b72);
+  border-radius:10px
 }
-
-.caixinha-value { font-size: 1.5rem; font-weight: 800; }
-
-.report-actions { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-
-.delete-btn {
-    padding: 6px 12px;
-    background: #fee2e2;
-    color: #dc2626;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
+.goal-form {
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr auto;
+  gap:8px;
+  align-items:end
 }
-
-.delete-btn:hover { background: #dc2626; color: white; }
-
-.empty-state {
-    text-align: center;
-    padding: 40px;
-    color: var(--text-sec);
+.hint {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:8px
 }
-
-@media (max-width: 390px) {
-    .header h1 { font-size: 1.1rem; }
-    .stat-value { font-size: 1.5rem; }
-    .card { padding: 16px; }
-    th, td { padding: 10px 8px; font-size: 0.8rem; }
-    .caixinha-value { font-size: 1.25rem; }
-    .stats-grid { grid-template-columns: 1fr; }
+.empty {
+  text-align:center;
+  padding:25px;
+  color:var(--muted)
 }
-
+.notice {
+  padding:12px 14px;
+  border-radius:11px;
+  background:#fff8e8;
+  color:#80540e;
+  font-size:13px;
+  margin:10px 0
+}
+.check {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  font-size:13px;
+  color:var(--muted)
+}
+.check input {
+  width:auto
+}
+.hidden {
+  display:none!important
+}
+@media(max-width:760px) {
+  .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .formgrid {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .goal-form {
+    grid-template-columns:1fr 1fr
+  }
+  .goal-form .wide {
+    grid-column:1/-1
+  }
+  .top {
+    padding:18px
+  }
+  .wrap {
+    padding:14px 12px 36px
+  }
+  .stat .value {
+    font-size:21px
+  }
+  .hero .value {
+    font-size:28px
+  }
+}
+@media(max-width:420px) {
+  .grid {
+    grid-template-columns:1fr 1fr
+  }
+  .formgrid {
+    grid-template-columns:1fr
+  }
+  .stat {
+    padding:13px
+  }
+  .stat .value {
+    font-size:19px
+  }
+  .card {
+    padding:15px
+  }
+}
 @media print {
-    .header-controls, .tabs, .btn, .delete-btn, .report-actions, .form-grid { display: none !important; }
-    .tab-content { display: block !important; }
-    .card { page-break-inside: avoid; box-shadow: none; }
+  body {
+    background:#fff;
+    color:#111
+  }
+  .top,.tabs,.no-print,.actions,.btn {
+    display:none!important
+  }
+  .wrap {
+    max-width:none;
+    padding:0
+  }
+  .panel {
+    display:none!important
+  }
+  #relatorio.panel {
+    display:block!important
+  }
+  .card,.stat {
+    box-shadow:none;
+    border:1px solid #ddd;
+    break-inside:avoid
+  }
+  .tablewrap {
+    overflow:visible
+  }
+  table {
+    min-width:0
+  }
+  th,td {
+    font-size:10px;
+    padding:6px
+  }
+  .section-head {
+    margin:8px 0
+  }
+  .print-title {
+    display:block!important
+  }
 }
-</style>
-</head>
-<body>
-<div id="app">
-    <header class="header">
-        <div class="header-content">
-            <div>
-                <h1>🚗 Painel Financeiro Motorista</h1>
-                <p style="font-size: 0.875rem; opacity: 0.9;" id="periodoAtual">Todos os Períodos</p>
-            </div>
-            <div class="header-controls">
-                <select class="filter-select" id="filtroMes" onchange="filtrarMes(this.value)">
-                    <option value="todos" selected>Todos os Períodos</option>
-                    <option value="2026-11">Nov/2026</option>
-                    <option value="2026-12">Dez/2026</option>
+.print-title {
+  display:none
+}
+.site-footer {
+  padding:0 16px 18px;
+  text-align:center
+}
+.site-footer .wrap {
+  padding-top:0;
+  padding-bottom:0
+}
+button:focus-visible,input:focus-visible,select:focus-visible {
+  outline:3px solid #8ba7ff;
+  outline-offset:2px
+}
+  </style>
+ </head>
+ <body>
+  <header class="top">
+   <div>
+    <h1 class="brand">
+     🚘 Meu Painel Financeiro
+    </h1>
+    <div class="sub">
+     Controle de corridas, despesas e objetivos
+    </div>
+   </div>
+   <div>
+    <label class="sub" for="period">
+     Período
+    </label>
+    <select id="period">
+     <option value="todos">
+      Todo o histórico
+     </option>
+    </select>
+   </div>
+  </header>
+  <main class="wrap">
+   <section aria-labelledby="overview-title" class="overview">
+    <div class="section-head">
+     <h2 id="overview-title">
+      Visão geral
+     </h2>
+     <span class="muted" id="periodLabel">
+      Todo o histórico
+     </span>
+    </div>
+    <div class="grid">
+     <div class="stat hero">
+      <div class="label">
+       SALDO GERAL
+      </div>
+      <div class="value blue" id="generalBalance">
+       R$ 0,00
+      </div>
+      <div class="muted">
+       Todas as receitas menos todas as despesas
+      </div>
+     </div>
+     <div class="stat">
+      <div class="label">
+       RESULTADO UBER + 99
+      </div>
+      <div class="value positive" id="rideResult">
+       R$ 0,00
+      </div>
+      <div class="muted">
+       Corridas menos despesas marcadas como trabalho
+      </div>
+     </div>
+     <div class="stat">
+      <div class="label">
+       RECEITAS DO PERÍODO
+      </div>
+      <div class="value positive" id="incomeTotal">
+       R$ 0,00
+      </div>
+      <div class="muted">
+       Todas as entradas
+      </div>
+     </div>
+     <div class="stat">
+      <div class="label">
+       DESPESAS DO PERÍODO
+      </div>
+      <div class="value negative" id="expenseTotal">
+       R$ 0,00
+      </div>
+      <div class="muted">
+       Todas as saídas registradas
+      </div>
+     </div>
+    </div>
+    <div class="grid" style="margin-top:13px">
+     <div class="stat">
+      <div class="label">
+       KM REGISTRADOS
+      </div>
+      <div class="value" id="kmTotal">
+       0 km
+      </div>
+      <div class="muted">
+       Somente KM informados nas receitas
+      </div>
+     </div>
+     <div class="stat">
+      <div class="label">
+       GANHO POR KM
+      </div>
+      <div class="value" id="perKm">
+       R$ 0,00
+      </div>
+      <div class="muted">
+       Receita Uber/99 ÷ KM
+      </div>
+     </div>
+     <div class="stat">
+      <div class="label">
+       RECEITAS DE CORRIDAS
+      </div>
+      <div class="value" id="rideIncome">
+       R$ 0,00
+      </div>
+      <div class="muted">
+       Uber e 99
+      </div>
+     </div>
+     <div class="stat">
+      <div class="label">
+       OUTRAS RECEITAS
+      </div>
+      <div class="value" id="otherIncome">
+       R$ 0,00
+      </div>
+      <div class="muted">
+       Salário, vale e demais entradas
+      </div>
+     </div>
+    </div>
+    <section aria-labelledby="goals-overview-title" class="goals-overview">
+     <div class="section-head">
+      <h2 id="goals-overview-title">
+       Objetivos e caixinhas
+      </h2>
+      <button class="btn secondary no-print" onclick="showTab('metas')">
+       Configurar metas
+      </button>
+     </div>
+     <div class="card">
+      <div class="split">
+       <div>
+        <b id="goalBasisTitle">
+         Base de cálculo
+        </b>
+        <div class="muted" id="goalBasisDesc">
+         Escolha se as metas usam o resultado das corridas ou o saldo geral.
+        </div>
+       </div>
+       <div class="tag" id="goalBasisValue">
+        Saldo geral
+       </div>
+      </div>
+      <div id="goalSummary">
+      </div>
+     </div>
+    </section>
+   </section>
+   <nav aria-label="Navegação principal do painel" class="tabs no-print">
+    <button class="tab active" data-tab="inicio" onclick="showTab('inicio')">
+     Resumo
+    </button>
+    <button class="tab" data-tab="receitas" onclick="showTab('receitas')">
+     ＋ Receitas
+    </button>
+    <button class="tab" data-tab="despesas" onclick="showTab('despesas')">
+     － Despesas
+    </button>
+    <button class="tab" data-tab="metas" onclick="showTab('metas')">
+     ◎ Metas
+    </button>
+    <button class="tab" data-tab="relatorio" onclick="showTab('relatorio')">
+     ▤ Relatórios
+    </button>
+   </nav>
+   <section aria-labelledby="recent-title" class="panel active" id="inicio">
+    <article class="card">
+     <h2 id="recent-title">
+      Últimos lançamentos
+     </h2>
+     <div aria-live="polite" id="recentList">
+     </div>
+    </article>
+   </section>
+   <section class="panel" id="receitas">
+    <div class="card">
+     <h2 id="incomeFormTitle">
+      Adicionar receita
+     </h2>
+     <div class="formgrid">
+      <div class="field">
+       <label for="incomeType">
+        Tipo de receita
+       </label>
+       <select id="incomeType">
+        <option value="uber">
+         Uber
+        </option>
+        <option value="99">
+         99
+        </option>
+        <option value="salario">
+         Salário
+        </option>
+        <option value="vale">
+         Vale
+        </option>
+        <option value="extra">
+         Renda extra
+        </option>
+        <option value="outros">
+         Outros
+        </option>
+        <option value="saldo_inicial">
+         Saldo inicial
+        </option>
+       </select>
+      </div>
+      <div class="field">
+       <label for="incomeValue">
+        Valor (R$)
+       </label>
+       <input id="incomeValue" min="0.01" placeholder="0,00" step="0.01" type="number"/>
+      </div>
+      <div class="field">
+       <label for="incomeDate">
+        Data
+       </label>
+       <input id="incomeDate" type="date"/>
+      </div>
+      <div class="field">
+       <label for="incomeKm">
+        Quilômetros rodados
+       </label>
+       <input id="incomeKm" min="0" placeholder="Opcional" step="0.1" type="number"/>
+      </div>
+      <div class="field" style="grid-column:span 2">
+       <label for="incomeDesc">
+        Descrição
+       </label>
+       <input id="incomeDesc" maxlength="120" placeholder="Ex.: fechamento do dia"/>
+      </div>
+     </div>
+     <div class="actions">
+      <button class="btn" onclick="saveIncome()">
+       Salvar receita
+      </button>
+      <button class="btn secondary hidden" id="cancelIncome" onclick="cancelEdit('income')">
+       Cancelar edição
+      </button>
+     </div>
+    </div>
+    <div class="card">
+     <h2>
+      Receitas cadastradas
+     </h2>
+     <div class="tablewrap">
+      <table>
+       <thead>
+        <tr>
+         <th>
+          Data
+         </th>
+         <th>
+          Tipo
+         </th>
+         <th>
+          Valor
+         </th>
+         <th>
+          KM
+         </th>
+         <th>
+          Descrição
+         </th>
+         <th>
+          Ações
+         </th>
+        </tr>
+       </thead>
+       <tbody id="incomeRows">
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </section>
+   <section class="panel" id="despesas">
+    <div class="card">
+     <h2 id="expenseFormTitle">
+      Adicionar despesa
+     </h2>
+     <div class="formgrid">
+      <div class="field">
+       <label for="expenseCategory">
+        Categoria
+       </label>
+       <select id="expenseCategory">
+        <option value="combustivel">
+         Combustível
+        </option>
+        <option value="manutencao">
+         Manutenção
+        </option>
+        <option value="alimentacao">
+         Alimentação
+        </option>
+        <option value="contas">
+         Contas fixas
+        </option>
+        <option value="cartao">
+         Pagamento de cartão
+        </option>
+        <option value="lazer">
+         Lazer
+        </option>
+        <option value="pessoal">
+         Pessoal
+        </option>
+        <option value="outros">
+         Outros
+        </option>
+       </select>
+      </div>
+      <div class="field">
+       <label for="expenseValue">
+        Valor (R$)
+       </label>
+       <input id="expenseValue" min="0.01" placeholder="0,00" step="0.01" type="number"/>
+      </div>
+      <div class="field">
+       <label for="expenseDate">
+        Data
+       </label>
+       <input id="expenseDate" type="date"/>
+      </div>
+      <div class="field" style="grid-column:span 2">
+       <label for="expenseDesc">
+        Descrição
+       </label>
+       <input id="expenseDesc" maxlength="120" placeholder="Ex.: abastecimento"/>
+      </div>
+      <div class="field">
+       <label for="expenseGroup">
+        Classificação
+       </label>
+       <select id="expenseGroup">
+        <option value="corrida">
+         Despesa das corridas
+        </option>
+        <option selected="" value="geral">
+         Pessoal / geral
+        </option>
+       </select>
+      </div>
+     </div>
+     <div class="hint">
+      Somente despesas classificadas como “das corridas” diminuem o resultado Uber/99 e a base de metas de renda extra.
+     </div>
+     <div class="actions">
+      <button class="btn" onclick="saveExpense()">
+       Salvar despesa
+      </button>
+      <button class="btn secondary hidden" id="cancelExpense" onclick="cancelEdit('expense')">
+       Cancelar edição
+      </button>
+     </div>
+    </div>
+    <div class="card">
+     <h2>
+      Despesas cadastradas
+     </h2>
+     <div class="tablewrap">
+      <table>
+       <thead>
+        <tr>
+         <th>
+          Data
+         </th>
+         <th>
+          Categoria
+         </th>
+         <th>
+          Valor
+         </th>
+         <th>
+          Classificação
+         </th>
+         <th>
+          Descrição
+         </th>
+         <th>
+          Ações
+         </th>
+        </tr>
+       </thead>
+       <tbody id="expenseRows">
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </section>
+   <section class="panel" id="metas">
+    <div class="card">
+     <h2>
+      Configurar suas metas
+     </h2>
+     <p class="muted">
+      Você escolhe de onde vem o dinheiro usado para calcular as metas. Também pode criar, renomear, alterar percentuais e definir um valor-alvo para cada objetivo.
+     </p>
+     <div class="field" style="max-width:520px;margin:14px 0">
+      <label for="goalBasis">
+       Qual saldo será usado como base?
+      </label>
+      <select id="goalBasis" onchange="saveSettings(false)">
+       <option value="corridas">
+        Somente resultado líquido Uber/99
+       </option>
+       <option value="geral">
+        Saldo geral (inclui salário, vales e todas as despesas)
+       </option>
+      </select>
+     </div>
+     <div class="notice" id="basisNotice">
+     </div>
+     <h2 style="margin-top:20px">
+      Suas metas
+     </h2>
+     <div id="goalEditor">
+     </div>
+     <div class="actions">
+      <button class="btn secondary" onclick="addGoal()">
+       ＋ Adicionar meta
+      </button>
+      <button class="btn" onclick="saveSettings(true)">
+       Salvar configurações
+      </button>
+     </div>
+     <p class="hint">
+      A soma dos percentuais pode ser menor que 100%, mas não pode ultrapassar 100%. As metas são uma divisão planejada da base escolhida, não uma movimentação bancária real.
+     </p>
+    </div>
+   </section>
+   <section class="panel" id="relatorio">
+    <div class="print-title">
+     <h2>
+      Relatório financeiro
+     </h2>
+     <p id="printPeriod">
+     </p>
+    </div>
+    <div class="card">
+     <div class="split">
+      <div>
+       <h2>
+        Relatório do período
+       </h2>
+       <div class="muted">
+        Use o filtro no topo para selecionar o período.
+       </div>
+      </div>
+      <div class="actions no-print" style="margin:0">
+       <button class="btn" onclick="exportPDF()">
+        Exportar PDF
+       </button>
+       <button class="btn secondary" onclick="window.print()">
+        Imprimir
+       </button>
+      </div>
+     </div>
+     <div class="grid" style="margin:15px 0">
+      <div class="stat">
+       <div class="label">
+        Receitas
+       </div>
+       <div class="value positive" id="reportIncome">
+        R$ 0,00
+       </div>
+      </div>
+      <div class="stat">
+       <div class="label">
+        Despesas
+       </div>
+       <div class="value negative" id="reportExpense">
+        R$ 0,00
+       </div>
+      </div>
+      <div class="stat">
+       <div class="label">
+        Saldo do período
+       </div>
+       <div class="value" id="reportNet">
+        R$ 0,00
+       </div>
+      </div>
+      <div class="stat">
+       <div class="label">
+        KM
+       </div>
+       <div class="value" id="reportKm">
+        0 km
+       </div>
+      </div>
+     </div>
+     <div class="tablewrap">
+      <table>
+       <thead>
+        <tr>
+         <th>
+          Data
+         </th>
+         <th>
+          Receitas
+         </th>
+         <th>
+          KM
+         </th>
+         <th>
+          Despesas
+         </th>
+         <th>
+          Resultado
+         </th>
+        </tr>
+       </thead>
+                  <option value="2026-12">Dez/2026</option>
                     <option value="2027-01">Jan/2027</option>
                 </select>
             </div>
