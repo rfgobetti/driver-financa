@@ -1,684 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<meta name="description" content="Painel financeiro para motoristas de aplicativo. Controle receitas, despesas, quilometragem e metas.">
-<title>Painel Financeiro | Motorista</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Painel financeiro pessoal para motoristas de aplicativo: registre receitas Uber e 99, despesas, quilometragem, metas e acompanhe seu resultado financeiro.">
+  <meta name="robots" content="index,follow">
+  <meta name="author" content="Meu Painel Financeiro">
+  <link rel="canonical" href="https://rfgobetti.github.io/driver-financa/painel-financeiro.html">
 
-<style>
-:root{
-  --bg:#101827;
-  --panel:#192438;
-  --panel2:#202e44;
-  --text:#f3f6fb;
-  --muted:#9eacc1;
-  --green:#29c785;
-  --red:#ff6474;
-  --blue:#63a7ff;
-  --border:#30415a;
-  --radius:14px;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-  font-size:15px;
-}
-.container{max-width:1150px;margin:auto;padding:20px}
-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:20px;
-}
-h1{font-size:23px;margin:0}
-h2{font-size:18px;margin:0 0 15px}
-h3{font-size:15px;margin:0 0 10px}
-.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
-nav{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-bottom:20px;
-}
-button,.button{
-  border:0;
-  border-radius:9px;
-  padding:11px 15px;
-  font-weight:bold;
-  cursor:pointer;
-  background:var(--blue);
-  color:#081321;
-  font-size:13px;
-}
-button.secondary{background:var(--panel2);color:var(--text)}
-button.danger{background:#682d3a;color:#fff}
-button.success{background:#176b4b;color:#fff}
-button.active{background:var(--green);color:#062b1c}
-button:hover{filter:brightness(1.1)}
-button:focus,input:focus,select:focus,textarea:focus{
-  outline:2px solid var(--blue);
-  outline-offset:2px;
-}
-.panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:18px;
-  margin-bottom:18px;
-}
-.cards{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:12px;
-  margin-bottom:18px;
-}
-.metric{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:17px;
-  min-width:0;
-}
-.metric small{color:var(--muted);display:block;margin-bottom:9px}
-.metric strong{font-size:23px;overflow-wrap:anywhere}
-.positive{color:var(--green)}
-.negative{color:var(--red)}
-.muted{color:var(--muted)}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-  gap:14px;
-}
-label{
-  display:block;
-  color:var(--muted);
-  font-size:13px;
-  margin-bottom:6px;
-}
-input,select,textarea{
-  width:100%;
-  padding:11px;
-  border-radius:8px;
-  border:1px solid var(--border);
-  background:#111c2c;
-  color:var(--text);
-  font-size:14px;
-}
-textarea{min-height:75px;resize:vertical}
-.field{margin-bottom:13px}
-.form-actions{display:flex;gap:8px;flex-wrap:wrap}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{
-  padding:12px 9px;
-  border-bottom:1px solid var(--border);
-  text-align:left;
-  font-size:13px;
-}
-th{color:var(--muted);font-weight:600}
-td button{padding:7px 9px;margin:2px}
-.empty{text-align:center;color:var(--muted);padding:25px}
-.section{display:none}
-.section.active{display:block}
-.goal{
-  background:var(--panel2);
-  padding:13px;
-  border-radius:10px;
-  margin-bottom:10px;
-}
-.progress{
-  height:9px;
-  background:#101827;
-  border-radius:20px;
-  overflow:hidden;
-  margin-top:9px;
-}
-.progress span{
-  display:block;
-  height:100%;
-  background:var(--green);
-  width:0;
-}
-.goal-line{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-}
-.notice{
-  background:#25354c;
-  border-left:3px solid var(--blue);
-  padding:12px;
-  border-radius:7px;
-  color:#dce8f7;
-  font-size:13px;
-  margin-bottom:15px;
-}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-footer{
-  color:var(--muted);
-  text-align:center;
-  font-size:12px;
-  padding:20px 0;
-}
-@media(max-width:600px){
-  .container{padding:13px}
-  h1{font-size:20px}
-  .metric strong{font-size:20px}
-  nav button{flex:1}
-}
-@media print{
-  body{background:white;color:black}
-  nav,header button,.no-print,footer{display:none!important}
-  .container{max-width:100%;padding:0}
-  .panel,.metric{background:white;color:black;border:1px solid #ccc}
-  .muted,small,label,th{color:#555}
-  .section{display:none!important}
-  #relatorios{display:block!important}
-  input,select{display:none}
-  table{min-width:0}
-  th,td{color:black}
-}
-</style>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Meu Painel Financeiro">
+  <meta property="og:title" content="Meu Painel Financeiro | Controle de Uber e 99">
+  <meta property="og:description" content="Organize receitas, despesas, quilometragem e metas em um painel financeiro para motoristas de aplicativo.">
+  <meta property="og:url" content="https://rfgobetti.github.io/driver-financa/painel-financeiro.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Meu Painel Financeiro | Controle de Uber e 99">
+  <meta name="twitter:description" content="Controle suas receitas, despesas, quilometragem e metas em um só lugar.">
+
+  <title>Meu Painel Financeiro | Controle de Uber, 99 e Despesas</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Meu Painel Financeiro",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "pt-BR",
+    "description": "Painel pessoal para registrar receitas, despesas, quilometragem e metas financeiras de motorista de aplicativo.",
+    "url": "https://rfgobetti.github.io/driver-financa/painel-financeiro.html",
+    "browserRequirements": "Requer navegador moderno com suporte a JavaScript e armazenamento local."
+  }
+  </script>
 </head>
-
 <body>
-<div class="container">
-
-<header>
-  <div>
-    <h1>Meu Painel Financeiro</h1>
-    <div class="subtitle">Controle de ganhos, despesas e metas</div>
-  </div>
-  <button class="secondary" id="exportBtn">Exportar dados</button>
-</header>
-
-<nav class="no-print">
-  <button class="active" data-tab="inicio">Início</button>
-  <button data-tab="receitas">Receitas</button>
-  <button data-tab="despesas">Despesas</button>
-  <button data-tab="metas">Metas</button>
-  <button data-tab="relatorios">Relatórios</button>
-  <button data-tab="configuracoes">Configurações</button>
-</nav>
-
-<!-- INÍCIO -->
-<section id="inicio" class="section active">
-  <div class="cards">
-    <div class="metric">
-      <small>Saldo geral</small>
-      <strong id="saldoGeral">R$ 0,00</strong>
-    </div>
-    <div class="metric">
-      <small>Resultado Uber + 99</small>
-      <strong id="resultadoApps">R$ 0,00</strong>
-    </div>
-    <div class="metric">
-      <small>Total de receitas</small>
-      <strong id="totalReceitas">R$ 0,00</strong>
-    </div>
-    <div class="metric">
-      <small>Total de despesas</small>
-      <strong id="totalDespesas">R$ 0,00</strong>
-    </div>
-    <div class="metric">
-      <small>Quilômetros rodados</small>
-      <strong id="totalKm">0 km</strong>
-    </div>
-    <div class="metric">
-      <small>Ganho por quilômetro</small>
-      <strong id="ganhoKm">R$ 0,00</strong>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>Resumo financeiro</h2>
-    <div id="resumoInicio" class="muted">Nenhuma movimentação cadastrada.</div>
-  </div>
-
-  <div class="panel">
-    <h2>Minhas metas</h2>
-    <div id="metasResumo" class="muted">Configure suas metas na aba Metas.</div>
-  </div>
-
-  <div class="panel">
-    <h2>Últimas movimentações</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th></tr>
-        </thead>
-        <tbody id="ultimasMovimentacoes"></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- RECEITAS -->
-<section id="receitas" class="section">
-  <div class="panel">
-    <h2 id="incomeTitle">Cadastrar receita</h2>
-    <form id="incomeForm">
-      <input type="hidden" id="incomeId">
-
-      <div class="grid">
-        <div class="field">
-          <label for="incomeDate">Data</label>
-          <input type="date" id="incomeDate" required>
-        </div>
-        <div class="field">
-          <label for="incomeType">Origem da receita</label>
-          <select id="incomeType" required>
-            <option value="Uber">Uber</option>
-            <option value="99">99</option>
-            <option value="Salário">Salário</option>
-            <option value="Vale">Vale</option>
-            <option value="Renda extra">Renda extra</option>
-            <option value="Saldo inicial">Saldo inicial</option>
-            <option value="Outros">Outros</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="incomeValue">Valor (R$)</label>
-          <input type="number" id="incomeValue" min="0.01" step="0.01" placeholder="0,00" required>
-        </div>
-        <div class="field">
-          <label for="incomeKm">Quilômetros rodados</label>
-          <input type="number" id="incomeKm" min="0" step="0.1" placeholder="Opcional">
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="incomeDescription">Descrição</label>
-        <input type="text" id="incomeDescription" placeholder="Ex.: Ganhos do dia">
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" id="incomeSubmit">Salvar receita</button>
-        <button type="button" class="secondary" id="incomeCancel">Cancelar edição</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="panel">
-    <h2>Receitas cadastradas</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Data</th><th>Origem</th><th>Descrição</th><th>Valor</th><th>KM</th><th>Ações</th></tr>
-        </thead>
-        <tbody id="incomeRows"></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- DESPESAS -->
-<section id="despesas" class="section">
-  <div class="panel">
-    <h2 id="expenseTitle">Cadastrar despesa</h2>
-    <form id="expenseForm">
-      <input type="hidden" id="expenseId">
-
-      <div class="grid">
-        <div class="field">
-          <label for="expenseDate">Data</label>
-          <input type="date" id="expenseDate" required>
-        </div>
-        <div class="field">
-          <label for="expenseCategory">Categoria</label>
-          <select id="expenseCategory" required>
-            <option value="Combustível">Combustível</option>
-            <option value="Manutenção">Manutenção</option>
-            <option value="Alimentação">Alimentação</option>
-            <option value="Pedágio">Pedágio</option>
-            <option value="Estacionamento">Estacionamento</option>
-            <option value="Cartão">Cartão</option>
-            <option value="Moradia">Moradia</option>
-            <option value="Contas">Contas</option>
-            <option value="Compras">Compras</option>
-            <option value="Outros">Outros</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="expenseValue">Valor (R$)</label>
-          <input type="number" id="expenseValue" min="0.01" step="0.01" placeholder="0,00" required>
-        </div>
-        <div class="field">
-          <label for="expenseClass">Classificação</label>
-          <select id="expenseClass" required>
-            <option value="corrida">Despesa das corridas</option>
-            <option value="geral">Pessoal / Geral</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="expenseDescription">Descrição</label>
-        <input type="text" id="expenseDescription" placeholder="Ex.: Abastecimento">
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" id="expenseSubmit">Salvar despesa</button>
-        <button type="button" class="secondary" id="expenseCancel">Cancelar edição</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="panel">
-    <h2>Despesas cadastradas</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Classificação</th><th>Ações</th></tr>
-        </thead>
-        <tbody id="expenseRows"></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- METAS -->
-<section id="metas" class="section">
-  <div class="panel">
-    <h2>Configurar metas</h2>
-    <div class="notice">
-      Escolha de onde virá o dinheiro destinado às suas metas. As porcentagens são aplicadas sobre a base escolhida.
-    </div>
-
-    <div class="field">
-      <label for="goalBasis">Base de cálculo das metas</label>
-      <select id="goalBasis">
-        <option value="apps">Resultado líquido Uber + 99</option>
-        <option value="general">Saldo geral</option>
-      </select>
-    </div>
-
-    <div id="goalEditor"></div>
-
-    <div class="form-actions">
-      <button type="button" id="addGoalBtn">Adicionar meta</button>
-      <button type="button" id="saveGoalsBtn" class="success">Salvar metas</button>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>Distribuição atual</h2>
-    <div id="goalResults"></div>
-  </div>
-</section>
-
-<!-- RELATÓRIOS -->
-<section id="relatorios" class="section">
-  <div class="panel no-print">
-    <h2>Consultar período</h2>
-    <div class="grid">
-      <div class="field">
-        <label for="reportStart">Data inicial</label>
-        <input type="date" id="reportStart">
-      </div>
-      <div class="field">
-        <label for="reportEnd">Data final</label>
-        <input type="date" id="reportEnd">
-      </div>
-    </div>
-    <div class="form-actions">
-      <button type="button" id="filterReport">Filtrar</button>
-      <button type="button" class="secondary" id="clearReport">Limpar período</button>
-      <button type="button" class="success" id="printReport">Imprimir / Salvar PDF</button>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>Resultado do período</h2>
-    <div class="cards">
-      <div class="metric"><small>Receitas</small><strong id="reportIncome">R$ 0,00</strong></div>
-      <div class="metric"><small>Despesas</small><strong id="reportExpense">R$ 0,00</strong></div>
-      <div class="metric"><small>Resultado</small><strong id="reportResult">R$ 0,00</strong></div>
-      <div class="metric"><small>Quilômetros</small><strong id="reportKm">0 km</strong></div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>Movimentações do período</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Data</th><th>Receitas</th><th>KM</th><th>Despesas</th><th>Resultado diário</th></tr>
-        </thead>
-        <tbody id="reportRows"></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- CONFIGURAÇÕES -->
-<section id="configuracoes" class="section">
-  <div class="panel">
-    <h2>Configurações</h2>
-    <div class="notice">
-      Os dados ficam salvos neste navegador e neste aparelho. Limpar os dados do navegador pode apagar seu histórico. Faça exportações de segurança.
-    </div>
-
-    <h3>Saldo inicial</h3>
-    <div class="field">
-      <label for="initialBalance">Saldo inicial (R$)</label>
-      <input type="number" id="initialBalance" step="0.01" placeholder="0,00">
-    </div>
-    <button type="button" id="saveSettings">Salvar configurações</button>
-  </div>
-
-  <div class="panel">
-    <h2>Backup e restauração</h2>
-    <p class="muted">Exporte seus dados para guardar uma cópia ou importe um backup anterior.</p>
-    <div class="form-actions">
-      <button type="button" id="backupBtn">Baixar backup</button>
-      <label class="button secondary" for="restoreFile">Importar backup</label>
-      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>Apagar dados</h2>
-    <p class="muted">Apaga receitas, despesas, metas e configurações salvas neste navegador.</p>
-    <button type="button" class="danger" id="resetBtn">Apagar todos os dados</button>
-  </div>
-</section>
-
-<footer>
-  Painel Financeiro • Seus dados ficam armazenados localmente no navegador.
-</footer>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="top" role="banner"><div><h1 class="brand">🚘 Meu Painel Financeiro</h1><div class="sub">Controle de corridas, despesas e objetivos</div></div>
+<div><label class="sub" for="period">Período</label><select id="period"><option value="todos">Todo o histórico</option></select></div></header>
+<main class="wrap" id="conteudo">
+<section aria-labelledby="overview-title">
+<div class="section-head"><h2 id="overview-title">Visão geral</h2><span class="muted" id="periodLabel">Todo o histórico</span></div>
+<div class="grid">
+<div class="stat hero"><div class="label">SALDO GERAL</div><div class="value blue" id="generalBalance">R$ 0,00</div><div class="muted">Todas as receitas menos todas as despesas</div></div>
+<div class="stat"><div class="label">RESULTADO UBER + 99</div><div class="value positive" id="rideResult">R$ 0,00</div><div class="muted">Corridas menos despesas de trabalho</div></div>
+<div class="stat"><div class="label">RECEITAS DO PERÍODO</div><div class="value positive" id="incomeTotal">R$ 0,00</div><div class="muted">Todas as entradas</div></div>
+<div class="stat"><div class="label">DESPESAS DO PERÍODO</div><div class="value negative" id="expenseTotal">R$ 0,00</div><div class="muted">Todas as saídas</div></div>
+<div class="stat"><div class="label">KM REGISTRADOS</div><div class="value" id="kmTotal">0 km</div><div class="muted">KM informados nas receitas Uber/99</div></div>
+<div class="stat"><div class="label">GANHO POR KM</div><div class="value" id="perKm">R$ 0,00</div><div class="muted">Receita Uber/99 ÷ KM</div></div>
+<div class="stat"><div class="label">RECEITAS DE CORRIDAS</div><div class="value" id="rideIncome">R$ 0,00</div><div class="muted">Uber e 99</div></div>
+<div class="stat"><div class="label">OUTRAS RECEITAS</div><div class="value" id="otherIncome">R$ 0,00</div><div class="muted">Salário, vale e demais entradas</div></div>
 </div>
-
+<div class="section-head"><h2>Objetivos e caixinhas</h2><button class="btn secondary" data-tab="metas">Configurar metas</button></div>
+<div class="card"><div class="split"><div><b id="goalBasisTitle">Base de cálculo</b><div class="muted" id="goalBasisDesc">Escolha a base para suas metas.</div></div><span class="tag" id="goalBasisValue">Resultado Uber/99</span></div><div id="goalSummary"></div></div>
+</section>
+<nav class="tabs no-print" aria-label="Navegação principal">
+<button class="tab active" data-tab="inicio">Resumo</button><button class="tab" data-tab="receitas">＋ Receitas</button><button class="tab" data-tab="despesas">－ Despesas</button><button class="tab" data-tab="metas">◎ Metas</button><button class="tab" data-tab="relatorio">▤ Relatórios</button>
+</nav>
+<section class="panel active" id="inicio" aria-labelledby="tab-inicio-title"><article class="card"><h2 id="tab-inicio-title">Últimos lançamentos</h2><div id="recentList" aria-live="polite"><div class="empty">Nenhum lançamento cadastrado.</div></div></article></section>
+<section class="panel" id="receitas" aria-labelledby="incomeFormTitle"><div class="card">
+<h2 id="incomeFormTitle">Adicionar receita</h2><div class="formgrid">
+<div class="field"><label for="incomeType">Tipo de receita</label><select id="incomeType"><option value="uber">Uber</option><option value="99">99</option><option value="salario">Salário</option><option value="vale">Vale</option><option value="extra">Renda extra</option><option value="outros">Outros</option></select></div>
+<div class="field"><label for="incomeValue">Valor (R$)</label><input id="incomeValue" type="number" min="0.01" step="0.01" placeholder="0,00"></div>
+<div class="field"><label for="incomeDate">Data</label><input id="incomeDate" type="date"></div>
+<div class="field"><label for="incomeKm">Quilômetros rodados</label><input id="incomeKm" type="number" min="0" step="0.1" placeholder="Opcional"></div>
+<div class="field wide"><label for="incomeDesc">Descrição</label><input id="incomeDesc" maxlength="120" placeholder="Ex.: fechamento do dia"></div></div>
+<div class="actions"><button class="btn" id="saveIncome">Salvar receita</button><button class="btn secondary hidden" id="cancelIncome">Cancelar edição</button></div></div>
+<div class="card"><h2>Receitas cadastradas</h2><div class="tablewrap"><table><caption class="hint">Receitas cadastradas</caption><thead><tr><th>Data</th><th>Tipo</th><th>Valor</th><th>KM</th><th>Descrição</th><th>Ações</th></tr></thead><tbody id="incomeRows"></tbody></table></div></div></section>
+<section class="panel" id="despesas" aria-labelledby="expenseFormTitle"><div class="card">
+<h2 id="expenseFormTitle">Adicionar despesa</h2><div class="formgrid">
+<div class="field"><label for="expenseCategory">Categoria</label><select id="expenseCategory"><option value="combustivel">Combustível</option><option value="manutencao">Manutenção</option><option value="alimentacao">Alimentação</option><option value="contas">Contas fixas</option><option value="cartao">Pagamento de cartão</option><option value="lazer">Lazer</option><option value="pessoal">Pessoal</option><option value="outros">Outros</option></select></div>
+<div class="field"><label for="expenseValue">Valor (R$)</label><input id="expenseValue" type="number" min="0.01" step="0.01" placeholder="0,00"></div>
+<div class="field"><label for="expenseDate">Data</label><input id="expenseDate" type="date"></div>
+<div class="field wide"><label for="expenseDesc">Descrição</label><input id="expenseDesc" maxlength="120" placeholder="Ex.: abastecimento"></div>
+<div class="field"><label for="expenseGroup">Classificação</label><select id="expenseGroup"><option value="corrida">Despesa das corridas</option><option value="geral" selected>Pessoal / geral</option></select></div></div>
+<p class="hint">Somente despesas classificadas como “das corridas” diminuem o resultado Uber/99.</p>
+<div class="actions"><button class="btn" id="saveExpense">Salvar despesa</button><button class="btn secondary hidden" id="cancelExpense">Cancelar edição</button></div></div>
+<div class="card"><h2>Despesas cadastradas</h2><div class="tablewrap"><table><caption class="hint">Despesas cadastradas</caption><thead><tr><th>Data</th><th>Categoria</th><th>Valor</th><th>Classificação</th><th>Descrição</th><th>Ações</th></tr></thead><tbody id="expenseRows"></tbody></table></div></div></section>
+<section class="panel" id="metas" aria-labelledby="goals-title"><div class="card"><h2 id="goals-title">Configurar suas metas</h2><p class="muted">Escolha a base de cálculo e personalize seus objetivos.</p>
+<div class="field" style="max-width:520px;margin:14px 0"><label for="goalBasis">Qual saldo será usado como base?</label><select id="goalBasis"><option value="corridas">Somente resultado líquido Uber/99</option><option value="geral">Saldo geral (salário, vales e todas as despesas)</option></select></div>
+<div class="notice" id="basisNotice"></div><h2>Suas metas</h2><div id="goalEditor"></div>
+<div class="actions"><button class="btn secondary" id="addGoal">＋ Adicionar meta</button><button class="btn" id="saveSettings">Salvar configurações</button></div>
+<p class="hint">A soma dos percentuais pode ser menor que 100%, mas não pode ultrapassar 100%. As metas são uma divisão planejada, não uma movimentação bancária real.</p></div></section>
+<section class="panel" id="relatorio" aria-labelledby="report-title"><div class="print-title"><h2>Relatório financeiro</h2><p id="printPeriod"></p></div><div class="card">
+<div class="split"><div><h2 id="report-title">Relatório do período</h2><div class="muted">Use o filtro no topo para selecionar o período.</div></div><div class="actions no-print" style="margin:0"><button class="btn" id="exportPDF">Exportar PDF</button><button class="btn secondary" id="printReport">Imprimir</button></div></div>
+<div class="grid" style="margin:15px 0"><div class="stat"><div class="label">Receitas</div><div class="value positive" id="reportIncome">R$ 0,00</div></div><div class="stat"><div class="label">Despesas</div><div class="value negative" id="reportExpense">R$ 0,00</div></div><div class="stat"><div class="label">Saldo do período</div><div class="value" id="reportNet">R$ 0,00</div></div><div class="stat"><div class="label">KM</div><div class="value" id="reportKm">0 km</div></div></div>
+<div class="tablewrap"><table><caption class="hint">Resumo diário de receitas e despesas</caption><thead><tr><th>Data</th><th>Receitas</th><th>KM</th><th>Despesas</th><th>Resultado</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
+</main><footer class="site-footer" role="contentinfo"><p class="muted">Meu Painel Financeiro · Seus dados ficam salvos neste navegador.</p></footer>
+<!-- Aplicação: armazenamento, cálculos, interface e eventos -->
 <script>
 'use strict';
 
-const STORAGE_KEY = 'painelFinanceiroMotorista_v1';
-
-const $ = id => document.getElementById(id);
-
-const money = value =>
-  Number(value || 0).toLocaleString('pt-BR',{
-    style:'currency',
-    currency:'BRL'
-  });
-
-const number = value => Number(value || 0);
-
-const today = () => {
-  const d = new Date();
-  const offset = d.getTimezoneOffset();
-  return new Date(d.getTime() - offset * 60000)
-    .toISOString().slice(0,10);
-};
-
-const dateBR = date => {
-  if(!date) return '-';
-  const parts = date.split('-');
-  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : date;
-};
-
-function defaultData(){
-  return {
-    incomes:[],
-    expenses:[],
-    goals:[
-      {id:1,name:'Manutenção',percent:15,target:0},
-      {id:2,name:'Investimentos',percent:30,target:0},
-      {id:3,name:'Carro',percent:55,target:0}
-    ],
-    goalBasis:'apps',
-    initialBalance:0
-  };
-}
-
-function loadData(){
-  try{
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if(!saved) return defaultData();
-
-    const parsed = JSON.parse(saved);
-    const base = defaultData();
-
-    return {
-      ...base,
-      ...parsed,
-      incomes:Array.isArray(parsed.incomes)?parsed.incomes:[],
-      expenses:Array.isArray(parsed.expenses)?parsed.expenses:[],
-      goals:Array.isArray(parsed.goals)?parsed.goals:base.goals
-    };
-  }catch(error){
-    console.error('Erro ao carregar dados:',error);
-    return defaultData();
-  }
-}
-
-let data = loadData();
-
-function saveData(){
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-}
-
-function getTotals(){
-  const income = data.incomes.reduce((sum,item)=>sum+number(item.value),0);
-  const expense = data.expenses.reduce((sum,item)=>sum+number(item.value),0);
-
-  const appIncome = data.incomes
-    .filter(item=>['Uber','99'].includes(item.type))
-    .reduce((sum,item)=>sum+number(item.value),0);
-
-  const appExpense = data.expenses
-    .filter(item=>item.classification==='corrida')
-    .reduce((sum,item)=>sum+number(item.value),0);
-
-  const km = data.incomes
-    .filter(item=>['Uber','99'].includes(item.type))
-    .reduce((sum,item)=>sum+number(item.km),0);
-
-  return {
-    income,
-    expense,
-    balance:number(data.initialBalance)+income-expense,
-    appIncome,
-    appExpense,
-    appResult:appIncome-appExpense,
-    km,
-    perKm:km>0?appIncome/km:0
-  };
-}
-
-function setMoneyClass(element,value){
-  element.textContent=money(value);
-  element.classList.remove('positive','negative');
-  element.classList.add(value>=0?'positive':'negative');
-}
-
-function renderDashboard(){
-  const t=getTotals();
-
-  setMoneyClass($('saldoGeral'),t.balance);
-  setMoneyClass($('resultadoApps'),t.appResult);
-  $('totalReceitas').textContent=money(t.income);
-  $('totalDespesas').textContent=money(t.expense);
-  $('totalKm').textContent=t.km.toLocaleString('pt-BR')+' km';
-  $('ganhoKm').textContent=money(t.perKm);
-
-  $('resumoInicio').innerHTML=`
-    <p>Ganhos Uber e 99: <strong class="positive">${money(t.appIncome)}</strong></p>
-    <p>Despesas das corridas: <strong class="negative">${money(t.appExpense)}</strong></p>
-    <p>Resultado líquido dos aplicativos: <strong>${money(t.appResult)}</strong></p>
-    <p>Saldo inicial: ${money(data.initialBalance)}</p>
-  `;
-
-  const all=[
-    ...data.incomes.map(x=>({...x,kind:'Receita',displayType:x.type})),
-    ...data.expenses.map(x=>({...x,kind:'Despesa',displayType:x.category}))
-  ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
-
-  $('ultimasMovimentacoes').innerHTML=all.length
-    ?all.map(x=>`
-      <tr>
-        <td>${dateBR(x.date)}</td>
-        <td>${escapeHTML(x.description||x.displayType)}</td>
-        <td>${x.kind}</td>
-        <td class="${x.kind==='Receita'?'positive':'negative'}">
-          ${x.kind==='Despesa'?'-':''}${money(x.value)}
-        </td>
-      </tr>
-    `).join('')
-    :'<tr><td colspan="4" class="empty">Nenhuma movimentação cadastrada.</td></tr>';
-
-  renderGoalResults();
-}
-
-function escapeHTML(value){
-  return String(value??'').replace(/[&<>"']/g,char=>({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[char]));
-}
-
-function renderIncomes(){
-  const rows=[...data.incomes].sort((a,b)=>b.date.localeCompare(a.date));
-
-  $('incomeRows').innerHTML=rows.length
-    ?rows.map(item=>`
-      <tr>
-        <td>${dateBR(item.date)}</td>
-        <td>${escapeHTML(item.type)}</td>
-        <td>${escapeHTML(item.description||'-')}</td>
-        <td class="positive">${money(item.value)}</td>
-        <td>${number(item.km)||'-'}</td>
-        <td>
-          <button class="secondary" data-action="edit-income" data-id="${item.id}">Editar</button>
-          <button class="danger" data-action="delete-income" data-id="${item.id}">Excluir</button>
-        </td>
-      </tr>
-    `).join('')
-    :'<tr><td colspan="6" class="empty">Nenhuma receita cadastrada.</td></tr>';
-}
-
-function renderExpenses(){
-  const rows=[...data.expenses].sort((a,b)=>b.date.localeCompare(a.date));
-
-  $('expenseRows').innerHTML=rows.length
-    ?rows.map(item=>`
-      <tr>
-        <td>${dateBR(item.date)}</td>
-        <td>${escapeHTML(item.category)}</td>
-        <td>${escapeHTML(item.description||'-')}</td>
-        <td class="negative">${money(item.value)}</td>
-        <td>${item.classification==='corrida'?'Corrida':'Pessoal / Geral'}</td>
-        <td>
-          <button class="secondary" data-action="edit-expense" data-id="${item.id}">Editar</button>
-          <button class="danger" data-action="delete-exp
+// 1. Configurações e funções utilitárias
+const STORAGE_KEY='painelFinanceiroMotorista_v6';
+const INITIAL={receitas:[],despesas:[],settings:{basis:'corridas',goals:[{id:1,name:'Manutenção',percent:15,target:0},{id:2,name:'Investimento',percent:30,target:0},{id:3,name:'Carro',percent:55,target:0}]}};
+const $=id=>document.getElementById(id), clone=o=>JSON.parse(JSON.stringify(o));
+const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dateBR=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:'-';
+const sum=(a,fn)=>a.reduce((t,x)=>t+(fn?fn(x):Number(x.valor)||0),0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const typeName=t=>({uber:'Uber','99':'99',salario:'Salário',vale:'Vale',extra:'Renda extra',outros:'Outros'}[t]||t);
+const catName=t=>({combustivel:'Combustível',manutencao:'Manutenção',alimentacao:'Alimentação',contas:'Contas fixas',cartao:'Pagamento de cartão',lazer:'Lazer',pessoal:'Pessoal',outros:'Outros'}[t]||t);
+// 2. Carregamento e persistência dos dados
+function loadData(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY));if(!s||!Array.isArray(s.receitas)||!Array.isArray(s.despesas))return clone(INITIAL);return {receitas:s.receitas,despesas:s.despesas,settings:{basis:s.settings?.basis==='geral'?'geral':'corridas',goals:Array.isArray(s.settings?.goals)?s.settings.goals:clone(INITIAL.settings.goals)}}}catch(e){return clone(INITIAL)}}
+let data=loadData(),editingIncome=null,editingExpense=null;
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){alert('Não foi possível salvar os dados neste navegador.')}}
+function selected(a){const p=$('period').value;return p==='todos'?a:a.filter(x=>x.data?.startsWith(p))}
+// 3. Cálculos financeiros
+function calc(){const inc=selected(data.receitas),exp=selected(data.despesas),rideIncome=sum(data.receitas.filter(x=>['uber','99'].includes(x.tipo))),rideExpense=sum(data.despesas.filter(x=>x.grupo==='corrida')),km=sum(data.receitas.filter(x=>['uber','99'].includes(x.tipo)),x=>Number(x.km)||0),income=sum(inc),expense=sum(exp),allIncome=sum(data.receitas),allExpense=sum(data.despesas);return {inc,exp,income,expense,net:income-exp,general:allIncome-allExpense,rideIncome,rideExpense,rideNet:rideIncome-rideExpense,km,otherIncome:sum(data.receitas.filter(x=>!['uber','99'].includes(x.tipo)))}}
+function refresh(){persist();const c=calc(),p=$('period').value,label=p==='todos'?'Todo o histórico':new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(new Date(p+'-02'));$('generalBalance').textContent=money(c.general);$('rideResult').textContent=money(c.rideNet);$('rideResult').className='value '+(c.rideNet>=0?'positive':'negative');$('incomeTotal').textContent=money(c.income);$('expenseTotal').textContent=money(c.expense);$('kmTotal').textContent=c.km.toLocaleString('pt-BR')+' km';$('perKm').textContent=money(c.km?c.rideIncome/c.km:0);$('rideIncome').textContent=money(c.rideIncome);$('otherIncome').textContent=money(c.otherIncome);$('periodLabel').textContent=label;$('printPeriod').textContent='Período: '+label;renderTables();renderGoals();renderRecent();renderReport()}
+// 4. Renderização e atualização da interface
+function renderTables(){const inc=[...selected(data.receitas)].sort((a,b)=>b.data.localeCompare(a.data)),exp=[...selected(data.despesas)].sort((a,b)=>b.data.localeCompare(a.data));$('incomeRows').innerHTML=inc.length?inc.map(x=>`<tr><td>${dateBR(x.data)}</td><td>${esc(typeName(x.tipo))}</td><td class="positive"><b>${money(x.valor)}</b></td><td>${x.km||'-'}</td><td>${esc(x.descricao)}</td><td><button class="btn secondary" data-action="edit-income" data-id="${x.id}">Editar</button> <button class="btn danger" data-action="delete-income" data-id="${x.id}">Excluir</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nenhuma receita neste período.</td></tr>';$('expenseRows').innerHTML=exp.length?exp.map(x=>`<tr><td>${dateBR(x.data)}</td><td>${esc(catName(x.categoria))}</td><td class="negative"><b>${money(x.valor)}</b></td><td>${x.grupo==='corrida'?'Corridas':'Pessoal / geral'}</td><td>${esc(x.descricao)}</td><td><button class="btn secondary" data-action="edit-expense" data-id="${x.id}">Editar</button> <button class="btn danger" data-action="delete-expense" data-id="${x.id}">Excluir</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nenhuma despesa neste período.</td></tr>'}
+function renderRecent(){const items=[...data.receitas.map(x=>({...x,kind:'in'})),...data.despesas.map(x=>({...x,kind:'out'}))].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,6);$('recentList').innerHTML=items.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Lançamento</th><th>Valor</th><th>Tipo</th></tr></thead><tbody>'+items.map(x=>`<tr><td>${dateBR(x.data)}</td><td>${esc(x.descricao||(x.kind==='in'?typeName(x.tipo):catName(x.categoria)))}</td><td class="${x.kind==='in'?'positive':'negative'}">${x.kind==='in'?'+':'−'} ${money(x.valor)}</td><td>${x.kind==='in'?'Receita':'Despesa'}</td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Nenhum lançamento cadastrado.</div>'}
+function renderGoals(){const c=calc(),base=data.settings.basis==='geral'?c.general:c.rideNet;$('goalBasisTitle').textContent='Base de cálculo';$('goalBasisDesc').textContent=data.settings.basis==='geral'?'Saldo geral: receitas menos todas as despesas.':'Resultado líquido Uber/99: corridas menos despesas de trabalho.';$('goalBasisValue').textContent=data.settings.basis==='geral'?'Saldo geral':'Resultado Uber/99';$('goalSummary').innerHTML=data.settings.goals.length?data.settings.goals.map(g=>{const planned=Math.max(0,base)*Number(g.percent||0)/100;return `<div class="goal"><div class="split"><b>${esc(g.name)}</b><b>${money(planned)}</b></div><div class="bar"><span style="width:${Math.min(100,Number(g.percent)||0)}%"></span></div><div class="muted">${Number(g.percent)||0}% da base (${money(base)})</div></div>`}).join(''):'<div class="empty">Nenhuma meta configurada.</div>';$('goalBasis').value=data.settings.basis;$('basisNotice').textContent=data.settings.basis==='geral'?'As metas serão calculadas sobre o saldo geral, incluindo salário, vales e todas as despesas.':'As metas serão calculadas somente sobre o resultado líquido das corridas Uber/99.';$('goalEditor').innerHTML=data.settings.goals.map((g,i)=>`<div class="goal"><div class="goal-form"><div class="field"><label>Nome da meta</label><input data-goal="name" data-index="${i}" value="${esc(g.name)}" maxlength="40"></div><div class="field"><label>Percentual (%)</label><input data-goal="percent" data-index="${i}" type="number" min="0" max="100" step="0.1" value="${Number(g.percent)||0}"></div><div class="field"><label>Valor desejado (R$)</label><input data-goal="target" data-index="${i}" type="number" min="0" step="0.01" value="${Number(g.target)||0}"></div><button class="btn danger" data-action="remove-goal" data-index="${i}" type="button">Excluir</button></div></div>`).join('')}
+function renderReport(){const c=calc(),days={};$('reportIncome').textContent=money(c.income);$('reportExpense').textContent=money(c.expense);$('reportNet').textContent=money(c.net);$('reportKm').textContent=c.km.toLocaleString('pt-BR')+' km';c.inc.forEach(x=>{days[x.data]??={in:0,out:0,km:0};days[x.data].in+=Number(x.valor)||0;days[x.data].km+=Number(x.km)||0});c.exp.forEach(x=>{days[x.data]??={in:0,out:0,km:0};days[x.data].out+=Number(x.valor)||0});const keys=Object.keys(days).sort((a,b)=>b.localeCompare(a));$('reportRows').innerHTML=keys.length?keys.map(k=>`<tr><td>${dateBR(k)}</td><td class="positive">${money(days[k].in)}</td><td>${days[k].km.toLocaleString('pt-BR')} km</td><td class="negative">${money(days[k].out)}</td><td><b>${money(days[k].in-days[k].out)}</b></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Não há dados para este período.</td></tr>'}
+// 5. Navegação, formulários e ações do usuário
+function switchTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='metas')renderGoals();window.scrollTo({top:0,behavior:'smooth'})}
+function resetIncome(){editingIncome=null;$('incomeFormTitle').textContent='Adicionar receita';$('saveIncome').textContent='Salvar receita';$('cancelIncome').classList.add('hidden');$('incomeValue').value='';$('incomeKm').value='';$('incomeDesc').value='';$('incomeDate').value=today();$('incomeType').value='uber'}
+function resetExpense(){editingExpense=null;$('expenseFormTitle').textContent='Adicionar despesa';$('saveExpense').textContent='Salvar despesa';$('cancelExpense').classList.add('hidden');$('expenseValue').value='';$('expenseDesc').value='';$('expenseDate').value=today();$('expenseCategory').value='combustivel';$('expenseGroup').value='geral'}
+function valid(value,date){if(!date||!Number.isFinite(Number(value))||Number(value)<=0){alert('Informe uma data e um valor maior que zero.');return false}return true}
+function saveIncome(){const value=Number($('incomeValue').value),date=$('incomeDate').value;if(!valid(value,date))return;const item={id:editingIncome||Date.now(),tipo:$('incomeType').value,valor:value,data:date,km:Number($('incomeKm').value)||0,descricao:$('incomeDesc').value.trim()};if(editingIncome){data.receitas=data.receitas.map(x=>x.id===editingIncome?item:x)}else data.receitas.push(item);resetIncome();refresh();alert('Receita salva com sucesso.')}
+function saveExpense(){const value=Number($('expenseValue').value),date=$('expenseDate').value;if(!valid(value,date))return;const item={id:editingExpense||Date.now(),categoria:$('expenseCategory').value,valor:value,data:date,descricao:$('expenseDesc').value.trim(),grupo:$('expenseGroup').value};if(editingExpense){data.despesas=data.despesas.map(x=>x.id===editingExpense?item:x)}else data.despesas.push(item);resetExpense();refresh();alert('Despesa salva com sucesso.')}
+// 6. Eventos e inicialização
+document.addEventListener('click',e=>{const tab=e.target.closest('[data-tab]');if(tab){switchTab(tab.dataset.tab);return}const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action,id=Number(b.dataset.id);if(action==='edit-income'){const x=data.receitas.find(v=>v.id===id);if(!x)return;editingIncome=id;$('incomeFormTitle').textContent='Editar receita';$('saveIncome').textContent='Salvar alterações';$('cancelIncome').classList.remove('hidden');$('incomeType').value=x.tipo;$('incomeValue').value=x.valor;$('incomeDate').value=x.data;$('incomeKm').value=x.km||'';$('incomeDesc').value=x.descricao||'';switchTab('receitas')}if(action==='delete-income'&&confirm('Excluir esta receita?')){data.receitas=data.receitas.filter(x=>x.id!==id);refresh()}if(action==='edit-expense'){const x=data.despesas.find(v=>v.id===id);if(!x)return;editingExpense=id;$('expenseFormTitle').textContent='Editar despesa';$('saveExpense').textContent='Salvar alterações';$('cancelExpense').classList.remove('hidden');$('expenseCategory').value=x.categoria;$('expenseValue').value=x.valor;$('expenseDate').value=x.data;$('expenseDesc').value=x.descricao||'';$('expenseGroup').value=x.grupo;switchTab('despesas')}if(action==='delete-expense'&&confirm('Excluir esta despesa?')){data.despesas=data.despesas.filter(x=>x.id!==id);refresh()}if(action==='remove-goal'){data.settings.goals.splice(Number(b.dataset.index),1);renderGoals()}});
+$('saveIncome').addEventListener('click',saveIncome);$('saveExpense').addEventListener('click',saveExpense);$('cancelIncome').addEventListener('click',resetIncome);$('cancelExpense').addEventListener('click',resetExpense);
+$('period').addEventListener('change',refresh);$('goalBasis').addEventListener('change',()=>{data.settings.basis=$('goalBasis').value;renderGoals()});
+$('addGoal').addEventListener('click',()=>{data.settings.goals.push({id:Date.now(),name:'Nova meta',percent:0,target:0});renderGoals()});
+$('saveSettings').addEventListener('click',()=>{const goals=[...$('goalEditor').querySelectorAll('.goal')];const next=goals.map((el,i)=>{const get=k=>el.querySelector(`[data-goal="${k}"]`)?.value;return {...data.settings.goals[i],name:(get('name')||'Nova meta').trim(),percent:Number(get('percent'))||0,target:Number(get('target'))||0}});const total=next.reduce((s,g)=>s+g.percent,0);if(next.some(g=>g.percent<0||g.percent>100)||total>100.0001){alert('A soma dos percentuais não pode ultrapassar 100%. Ajuste as metas.');return}if(next.some(g=>!g.name)){alert('Informe um nome para cada meta.');return}data.settings.goals=next;data.settings.basis=$('goalBasis').value;refresh();alert('Configurações salvas.');});
+$('printReport').addEventListener('click',()=>{switchTab('relatorio');window.print()});$('exportPDF').addEventListener('click',()=>{switchTab('relatorio');window.print()});
+function updatePeriods(){const months=[...new Set([...data.receitas,...data.despesas].map(x=>x.data?.slice(0,7)).filter(Boolean))].sort().reverse();const current=$('period').value;$('period').innerHTML='<option value="todos">Todo o histórico</option>'+months.map(m=>`<option value="${m}">${new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(new Date(m+'-02'))}</option>`).join('');$('period').value=months.includes(current)?current:'todos'}
+$('incomeDate').value=today();$('expenseDate').value=today();updatePeriods();const originalRefresh=refresh;refresh=function(){updatePeriods();originalRefresh()};refresh();
+</script>
+</body>
+</html>
