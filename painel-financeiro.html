@@ -3,1045 +3,1615 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Painel Financeiro do Motorista - Consolidado 2026</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<title>FinanceFlow | Painel Financeiro</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-}
-
 :root {
-    --bg: #f0f4f8;
-    --card: #ffffff;
-    --text: #0f172a;
-    --text-sec: #64748b;
-    --border: #e2e8f0;
-    --primary: #1e40af;
-    --primary-light: #3b82f6;
-    --green: #10b981;
-    --red: #ef4444;
-    --orange: #f97316;
-    --gold: #f59e0b;
-    --shadow: rgba(0, 0, 0, 0.08);
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --secondary: #8b5cf6;
+  --accent: #a855f7;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --radius: 12px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--text); line-height: 1.6; }
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: var(--transition);
+}
 
 .container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem;
 }
 
-.header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
-    color: white;
-    padding: 24px 0;
-    box-shadow: 0 4px 20px rgba(30, 64, 175, 0.2);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+  padding: 1.5rem 0;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .header-content {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
-.header h1 {
-    font-size: 1.5rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
-.header-controls {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
+.logo svg {
+  width: 32px;
+  height: 32px;
 }
 
-.filter-select {
-    padding: 10px 16px;
-    border-radius: 10px;
-    border: 2px solid rgba(255,255,255,0.3);
-    background: rgba(255,255,255,0.15);
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 0.95rem;
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
 
-.filter-select option { color: #0f172a; background: white; }
+.icon-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  color: white;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
 
 .tabs {
-    display: flex;
-    gap: 8px;
-    margin: 24px 0;
-    overflow-x: auto;
-    padding-bottom: 8px;
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.5rem;
 }
 
-.nav-btn {
-    background: var(--card);
-    border: 2px solid var(--border);
-    color: var(--text-sec);
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
-.nav-btn:hover {
-    border-color: var(--primary-light);
-    transform: translateY(-2px);
+.tab {
+  padding: 0.75rem 1.5rem;
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-muted);
+  box-shadow: var(--shadow);
 }
 
-.nav-btn.active {
-    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-    color: white;
-    border-color: transparent;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+.tab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
-.section-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    margin: 20px 0 16px;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.tab.active {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  box-shadow: var(--shadow-lg);
 }
 
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+.tab-content {
+  display: none;
+  animation: fadeIn 0.3s ease;
 }
 
-.stat-card {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 24px;
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 8px var(--shadow);
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s ease;
+.tab-content.active {
+  display: block;
 }
 
-.stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px var(--shadow);
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.stat-card.gold {
-    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-    border: 2px solid var(--gold);
+.grid {
+  display: grid;
+  gap: 1.5rem;
 }
 
-.stat-label {
-    font-size: 0.875rem;
-    color: var(--text-sec);
-    font-weight: 600;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
 }
 
-.stat-card.gold .stat-label { color: #78350f; }
-
-.stat-value {
-    font-size: 1.875rem;
-    font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 4px;
+.grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
 }
-
-.stat-value.positive { color: var(--green); }
-.stat-value.negative { color: var(--red); }
-.stat-value.neutral { color: var(--primary); }
-.stat-card.gold .stat-value { color: #92400e; }
-.stat-detail { font-size: 0.75rem; color: var(--text-sec); }
-.stat-card.gold .stat-detail { color: #78350f; }
 
 .card {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 24px;
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 8px var(--shadow);
-    margin-bottom: 24px;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
 }
 
 .card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 16px;
+.card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.input-group { display: flex; flex-direction: column; gap: 6px; }
-.input-group label { font-size: 0.875rem; font-weight: 600; color: var(--text-sec); }
-
-.input-field {
-    padding: 12px 16px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    font-size: 1rem;
-    transition: all 0.2s ease;
-    background: var(--card);
-    color: var(--text);
+.card-icon.gradient-blue {
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
 }
 
-.input-field:focus {
-    outline: none;
-    border-color: var(--primary-light);
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+.card-icon.gradient-green {
+  background: linear-gradient(135deg, #10b981, #14b8a6);
+}
+
+.card-icon.gradient-red {
+  background: linear-gradient(135deg, #ef4444, #f87171);
+}
+
+.card-icon.gradient-purple {
+  background: linear-gradient(135deg, #8b5cf6, #a855f7);
+}
+
+.card-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0.5rem 0;
+}
+
+.card-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
 }
 
 .btn {
-    padding: 14px 28px;
-    border: none;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-    color: white;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  box-shadow: var(--shadow);
 }
 
 .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 2px solid var(--border);
 }
 
 .btn-danger {
-    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-    color: white;
+  background: var(--danger);
+  color: white;
 }
 
-.btn-success {
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-    color: white;
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
 }
 
-.table-container {
-    overflow-x: auto;
-    border-radius: 12px;
-    border: 1px solid var(--border);
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
 }
 
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-thead { background: #f8fafc; position: sticky; top: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+
+thead {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+}
+
 th {
-    padding: 14px 12px;
-    text-align: left;
-    font-weight: 700;
-    color: var(--text-sec);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-td { padding: 14px 12px; border-top: 1px solid var(--border); }
-tbody tr:hover { background: rgba(59, 130, 246, 0.04); }
+td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover {
+  background: var(--bg);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
 
 .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.badge-success { background: #dcfce7; color: #166534; }
-.badge-danger { background: #fee2e2; color: #991b1b; }
-.badge-info { background: #dbeafe; color: #1e40af; }
-.badge-warning { background: #fef3c7; color: #92400e; }
-
-.meta-item { margin-bottom: 24px; }
-.meta-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-    gap: 12px;
+.badge-success {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--success);
 }
 
-.meta-info { display: flex; align-items: center; gap: 12px; }
-.meta-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
+.badge-danger {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
 }
 
-.meta-values { text-align: right; }
-.meta-percent { font-size: 1.75rem; font-weight: 800; }
-.meta-label { font-size: 0.75rem; color: var(--text-sec); }
+.badge-info {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--primary);
+}
+
+.filter-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
 
 .progress-bar {
-    width: 100%;
-    height: 12px;
-    background: #e2e8f0;
-    border-radius: 10px;
-    overflow: hidden;
+  width: 100%;
+  height: 12px;
+  background: var(--bg);
+  border-radius: 9999px;
+  overflow: hidden;
+  margin: 1rem 0;
 }
 
 .progress-fill {
-    height: 100%;
-    border-radius: 10px;
-    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  border-radius: 9999px;
+  transition: width 0.5s ease;
 }
 
-.hidden { display: none !important; }
-
-.caixinha-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 12px;
-    margin-top: 16px;
+.meta-card {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
 }
 
-.caixinha-item {
-    background: rgba(0,0,0,0.03);
-    padding: 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(0,0,0,0.05);
+.meta-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
 }
 
-.caixinha-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    margin-bottom: 6px;
-    opacity: 0.8;
+.meta-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
 }
 
-.caixinha-value { font-size: 1.5rem; font-weight: 800; }
-
-.report-actions { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-
-.delete-btn {
-    padding: 6px 12px;
-    background: #fee2e2;
-    color: #dc2626;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
+.meta-percent {
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.delete-btn:hover { background: #dc2626; color: white; }
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--border);
+  transition: var(--transition);
+  border-radius: 9999px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 4px;
+  background: white;
+  transition: var(--transition);
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--bg);
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.modal {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 2rem;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  margin-bottom: 1.5rem;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.modal-subtitle {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: var(--card);
+  padding: 1rem 1.5rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transform: translateX(400px);
+  transition: transform 0.3s ease;
+  z-index: 2000;
+  border-left: 4px solid var(--success);
+}
+
+.toast.show {
+  transform: translateX(0);
+}
+
+.toast-icon {
+  width: 24px;
+  height: 24px;
+  background: var(--success);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+}
 
 .empty-state {
-    text-align: center;
-    padding: 40px;
-    color: var(--text-sec);
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+
+.empty-state svg {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0.75rem;
+  }
+  
+  header {
+    margin-bottom: 1rem;
+  }
+  
+  .header-content {
+    padding: 0 0.75rem;
+  }
+  
+  .logo {
+    font-size: 1.25rem;
+  }
+  
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+  
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  
+  .card-value {
+    font-size: 1.5rem;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .filter-bar {
+    flex-direction: column;
+  }
+  
+  .filter-bar .form-group {
+    width: 100%;
+  }
+  
+  .tabs {
+    padding-bottom: 0.75rem;
+  }
+  
+  .toast {
+    right: 1rem;
+    left: 1rem;
+    bottom: 1rem;
+  }
+  
+  table {
+    font-size: 0.875rem;
+  }
+  
+  th, td {
+    padding: 0.75rem 0.5rem;
+  }
 }
 
 @media (max-width: 390px) {
-    .header h1 { font-size: 1.1rem; }
-    .stat-value { font-size: 1.5rem; }
-    .card { padding: 16px; }
-    th, td { padding: 10px 8px; font-size: 0.8rem; }
-    .caixinha-value { font-size: 1.25rem; }
-    .stats-grid { grid-template-columns: 1fr; }
+  .card {
+    padding: 1rem;
+  }
+  
+  .tab {
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+  }
+  
+  .btn {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+  }
 }
 
 @media print {
-    .header-controls, .tabs, .btn, .delete-btn, .report-actions, .form-grid { display: none !important; }
-    .tab-content { display: block !important; }
-    .card { page-break-inside: avoid; box-shadow: none; }
+  header, .tabs, .filter-bar, .btn, .icon-btn {
+    display: none !important;
+  }
+  
+  body {
+    background: white;
+  }
+  
+  .card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    page-break-inside: avoid;
+  }
 }
 </style>
 </head>
 <body>
-<div id="app">
-    <header class="header">
-        <div class="header-content">
-            <div>
-                <h1>🚗 Painel Financeiro Motorista</h1>
-                <p style="font-size: 0.875rem; opacity: 0.9;" id="periodoAtual">Todos os Períodos</p>
-            </div>
-            <div class="header-controls">
-                <select class="filter-select" id="filtroMes" onchange="filtrarMes(this.value)">
-                    <option value="todos" selected>Todos os Períodos</option>
-                    <option value="2026-11">Nov/2026</option>
-                    <option value="2026-12">Dez/2026</option>
-                    <option value="2027-01">Jan/2027</option>
-                </select>
-            </div>
-        </div>
-    </header>
-
-    <div class="container">
-        <!-- SALDO GERAL - HARDCODED COM VALOR REAL -->
-        <div class="section-title">💎 Saldo Geral Acumulado</div>
-        <div class="stats-grid" style="grid-template-columns: 1fr;">
-            <div class="stat-card gold">
-                <div class="stat-label">💰 SALDO GERAL DISPONÍVEL</div>
-                <div class="stat-value" id="saldoGeralTotal">R$ 59,84</div>
-                <div class="caixinha-grid">
-                    <div class="caixinha-item">
-                        <div class="caixinha-label">🔧 Manutenção 15%</div>
-                        <div class="caixinha-value" style="color: var(--orange);" id="caixinhaManutencao">R$ 8,98</div>
-                    </div>
-                    <div class="caixinha-item">
-                        <div class="caixinha-label">📈 Investimentos 30%</div>
-                        <div class="caixinha-value" style="color: var(--green);" id="caixinhaInvestimento">R$ 17,95</div>
-                    </div>
-                    <div class="caixinha-item">
-                        <div class="caixinha-label">🚗 Troca de Carro 55%</div>
-                        <div class="caixinha-value" style="color: var(--primary);" id="caixinhaCarro">R$ 32,91</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- RESUMO DO PERÍODO -->
-        <div class="section-title">📅 Resumo do Período: <span id="labelPeriodo">Todos</span></div>
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">💰 Total Ganhos</div>
-                <div class="stat-value positive" id="totalGanhosPeriodo">R$ 3.342,15</div>
-                <div class="stat-detail">Receitas do período</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">📊 Total Despesas</div>
-                <div class="stat-value negative" id="totalDespesasPeriodo">R$ 3.282,31</div>
-                <div class="stat-detail">Despesas do período</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">💵 Saldo Líquido</div>
-                <div class="stat-value positive" id="saldoLiquidoPeriodo">R$ 59,84</div>
-                <div class="stat-detail">Ganhos - Despesas</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">📈 Eficiência</div>
-                <div style="font-size: 0.9rem; line-height: 1.8;">
-                    <div>💰 Ganho/km hoje: <span id="ganhoKmHoje" style="font-weight: 700; color: var(--green);">R$ 0,00</span></div>
-                    <div>📅 Ganho/km mês: <span id="ganhoKmMes" style="font-weight: 700; color: var(--primary);">R$ 1,85</span></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- RESULTADO CORRIDAS -->
-        <div class="stats-grid" style="grid-template-columns: 1fr;">
-            <div class="stat-card" style="border: 2px solid var(--primary-light);">
-                <div class="stat-label">🚗 Resultado Corridas</div>
-                <div class="stat-value positive" id="resultadoCorridas">R$ 389,04</div>
-                <div class="stat-detail">Ganhos Uber/99 - Despesas de corridas</div>
-            </div>
-        </div>
-
-        <!-- TABS -->
-        <div class="tabs">
-            <button class="nav-btn active" onclick="mostrarTab('receitas', this)">💰 Receitas</button>
-            <button class="nav-btn" onclick="mostrarTab('despesas', this)">📊 Despesas</button>
-            <button class="nav-btn" onclick="mostrarTab('metas', this)">🎯 Metas</button>
-            <button class="nav-btn" onclick="mostrarTab('relatorio', this)">📈 Relatório</button>
-        </div>
-
-        <!-- TAB: RECEITAS -->
-        <div id="tab-receitas" class="tab-content">
-            <div class="card">
-                <div class="card-title">💰 Adicionar Receita</div>
-                <div class="form-grid">
-                    <div class="input-group">
-                        <label>Tipo</label>
-                        <select id="tipoReceita" class="input-field">
-                            <option value="saldo_inicial">Saldo Inicial</option>
-                            <option value="uber">Uber</option>
-                            <option value="99">99</option>
-                            <option value="salario">Salário</option>
-                            <option value="vale">Vale</option>
-                            <option value="extra">Extra</option>
-                            <option value="outros">Outros</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Valor (R$)</label>
-                        <input type="number" id="valorReceita" step="0.01" class="input-field" placeholder="0,00">
-                    </div>
-                    <div class="input-group">
-                        <label>KM Rodados</label>
-                        <input type="number" id="kmReceita" step="0.1" class="input-field" placeholder="0">
-                    </div>
-                    <div class="input-group">
-                        <label>Data</label>
-                        <input type="date" id="dataReceita" class="input-field">
-                    </div>
-                    <div class="input-group">
-                        <label>Descrição</label>
-                        <input type="text" id="descReceita" class="input-field" placeholder="Ex: Corrida centro">
-                    </div>
-                </div>
-                <button class="btn btn-primary" onclick="adicionarReceita()">➕ Salvar Receita</button>
-            </div>
-
-            <div class="card">
-                <div class="card-title">📋 Receitas Cadastradas</div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Tipo</th>
-                                <th>Valor</th>
-                                <th>KM</th>
-                                <th>Ganho/KM</th>
-                                <th>Descrição</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaReceitas"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB: DESPESAS -->
-        <div id="tab-despesas" class="tab-content hidden">
-            <div class="card">
-                <div class="card-title">📊 Adicionar Despesa</div>
-                <div class="form-grid">
-                    <div class="input-group">
-                        <label>Categoria</label>
-                        <select id="categoriaDespesa" class="input-field">
-                            <option value="combustivel">⛽ Combustível</option>
-                            <option value="manutencao">🔧 Manutenção</option>
-                            <option value="alimentacao">🍔 Alimentação</option>
-                            <option value="pessoal">👤 Pessoal</option>
-                            <option value="contas">📄 Contas Fixas</option>
-                            <option value="lazer">🎮 Lazer</option>
-                            <option value="cartao">💳 Cartão</option>
-                            <option value="meta">🎯 Meta</option>
-                            <option value="geral">📋 Geral</option>
-                            <option value="outros">📦 Outros</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Valor (R$)</label>
-                        <input type="number" id="valorDespesa" step="0.01" class="input-field" placeholder="0,00">
-                    </div>
-                    <div class="input-group">
-                        <label>Data</label>
-                        <input type="date" id="dataDespesa" class="input-field">
-                    </div>
-                    <div class="input-group">
-                        <label>Descrição</label>
-                        <input type="text" id="descDespesa" class="input-field" placeholder="Ex: Gasolina Shell">
-                    </div>
-                </div>
-                <button class="btn btn-danger" onclick="adicionarDespesa()">➕ Salvar Despesa</button>
-            </div>
-
-            <div class="card">
-                <div class="card-title">📋 Despesas Cadastradas</div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Categoria</th>
-                                <th>Valor</th>
-                                <th>Descrição</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaDespesas"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB: METAS -->
-        <div id="tab-metas" class="tab-content hidden">
-            <div class="card">
-                <div class="card-title">🎯 Caixinhas - Divisão do Saldo Geral</div>
-                <p style="font-size: 0.875rem; color: var(--text-sec); margin-bottom: 24px;">
-                    Base: <strong id="baseSaldoMeta">R$ 59,84</strong> - Valores calculados automaticamente
-                </p>
-
-                <div class="meta-item">
-                    <div class="meta-header">
-                        <div class="meta-info">
-                            <div class="meta-icon" style="background: #fed7aa;">🔧</div>
-                            <div>
-                                <div style="font-weight: 700; font-size: 1.1rem;">Manutenção do Veículo</div>
-                                <div style="font-size: 0.875rem; color: var(--text-sec);">15% do saldo geral</div>
-                            </div>
-                        </div>
-                        <div class="meta-values">
-                            <div class="meta-percent" style="color: var(--orange);" id="metaManutencao">R$ 8,98</div>
-                            <div class="meta-label">15%</div>
-                        </div>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: 15%; background: linear-gradient(90deg, #fb923c, #f97316);"></div>
-                    </div>
-                </div>
-
-                <div class="meta-item">
-                    <div class="meta-header">
-                        <div class="meta-info">
-                            <div class="meta-icon" style="background: #bbf7d0;">📈</div>
-                            <div>
-                                <div style="font-weight: 700; font-size: 1.1rem;">Investimentos</div>
-                                <div style="font-size: 0.875rem; color: var(--text-sec);">30% do saldo geral</div>
-                            </div>
-                        </div>
-                        <div class="meta-values">
-                            <div class="meta-percent" style="color: var(--green);" id="metaInvestimento">R$ 17,95</div>
-                            <div class="meta-label">30%</div>
-                        </div>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: 30%; background: linear-gradient(90deg, #34d399, #10b981);"></div>
-                    </div>
-                </div>
-
-                <div class="meta-item">
-                    <div class="meta-header">
-                        <div class="meta-info">
-                            <div class="meta-icon" style="background: #dbeafe;">🚗</div>
-                            <div>
-                                <div style="font-weight: 700; font-size: 1.1rem;">Troca de Carro</div>
-                                <div style="font-size: 0.875rem; color: var(--text-sec);">55% do saldo geral</div>
-                            </div>
-                        </div>
-                        <div class="meta-values">
-                            <div class="meta-percent" style="color: var(--primary);" id="metaCarro">R$ 32,91</div>
-                            <div class="meta-label">55%</div>
-                        </div>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: 55%; background: linear-gradient(90deg, #60a5fa, #3b82f6);"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card" style="background: #dcfce7; border: 2px solid var(--green);">
-                <div class="card-title" style="color: var(--green);">✅ Meta Concluída</div>
-                <div style="font-size: 1.1rem; font-weight: 700;">📱 Meta Celular - QUITADA</div>
-                <div style="font-size: 0.875rem; color: var(--text-sec); margin-top: 8px;">Valor pago: R$ 1.190,00 em 14/12/2026</div>
-            </div>
-        </div>
-
-        <!-- TAB: RELATORIO -->
-        <div id="tab-relatorio" class="tab-content hidden">
-            <div class="card">
-                <div class="card-title">📈 Relatório Dia a Dia</div>
-                <div class="report-actions">
-                    <button class="btn btn-success" onclick="window.print()">📄 Exportar PDF</button>
-                    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir</button>
-                </div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Data</th>
-                                <th>Receitas</th>
-                                <th>KM</th>
-                                <th>Ganho/KM</th>
-                                <th>Despesas</th>
-                                <th>Resultado</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaRelatorio"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<header>
+  <div class="header-content">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+        <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+      <span>FinanceFlow</span>
     </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openConfigModal()" title="Configurar Caixinhas">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1v6m0 6v6m4.22-13.22l4.24 4.24M1.54 15.54l4.24-4.24M21 12h-6m-6 0H3m14.22 4.22l-4.24-4.24M7.54 7.54L3.3 3.3"/>
+        </svg>
+      </button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab" onclick="switchTab('receitas')">Receitas</button>
+    <button class="tab" onclick="switchTab('despesas')">Despesas</button>
+    <button class="tab" onclick="switchTab('metas')">Metas</button>
+    <button class="tab" onclick="switchTab('relatorio')">Relatório</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="tab-content active">
+    <div class="filter-bar">
+      <div class="form-group" style="margin: 0;">
+        <label class="form-label">Período</label>
+        <input type="month" id="filterPeriodo" class="form-input" onchange="aplicarFiltro()">
+      </div>
+      <button class="btn btn-secondary" onclick="limparFiltro()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        Limpar Filtro
+      </button>
+    </div>
+
+    <div class="grid grid-4">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Saldo Geral</span>
+          <div class="card-icon gradient-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-value" id="saldoGeral">R$ 0,00</div>
+        <div class="card-subtitle">Todas as receitas - despesas</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Ganhos App</span>
+          <div class="card-icon gradient-green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+              <polyline points="17 6 23 6 23 12"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-value" id="ganhosApp">R$ 0,00</div>
+        <div class="card-subtitle">Uber + 99</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Despesas Totais</span>
+          <div class="card-icon gradient-red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+              <polyline points="17 18 23 18 23 12"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-value" id="despesasTotal">R$ 0,00</div>
+        <div class="card-subtitle">Todas as categorias</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Ganho por KM</span>
+          <div class="card-icon gradient-purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-value" id="ganhoKm">R$ 0,00</div>
+        <div class="card-subtitle" id="kmTotal">0 km rodados</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+      <h3 style="margin-bottom: 1rem;">Resumo do Período</h3>
+      <div class="grid grid-2">
+        <div>
+          <p style="color: var(--text-muted); margin-bottom: 0.5rem;">Ganho Líquido Corridas</p>
+          <p style="font-size: 1.5rem; font-weight: 700; color: var(--success);" id="ganhoLiquidoCorridas">R$ 0,00</p>
+          <p style="font-size: 0.875rem; color: var(--text-muted);">Apps - Despesas de corrida</p>
+        </div>
+        <div>
+          <p style="color: var(--text-muted); margin-bottom: 0.5rem;">Receitas Extras</p>
+          <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary);" id="receitasExtras">R$ 0,00</p>
+          <p style="font-size: 0.875rem; color: var(--text-muted);">Salário + Outros</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEITAS -->
+  <div id="receitas" class="tab-content">
+    <div class="card">
+      <h3 style="margin-bottom: 1.5rem;">Nova Receita</h3>
+      <form id="formReceita" onsubmit="salvarReceita(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tipo *</label>
+            <select class="form-select" id="receitaTipo" required>
+              <option value="">Selecione</option>
+              <option value="Uber">Uber</option>
+              <option value="99">99 Pop</option>
+              <option value="Salário">Salário</option>
+              <option value="Extra">Extra</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valor (R$) *</label>
+            <input type="number" step="0.01" class="form-input" id="receitaValor" placeholder="0,00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">KM Rodados</label>
+            <input type="number" step="0.1" class="form-input" id="receitaKm" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data *</label>
+            <input type="date" class="form-input" id="receitaData" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <input type="text" class="form-input" id="receitaDescricao" placeholder="Observações opcionais">
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Adicionar Receita
+        </button>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+      <h3 style="margin-bottom: 1rem;">Histórico de Receitas</h3>
+      <div class="table-wrapper">
+        <table id="tabelaReceitas">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Valor</th>
+              <th>KM</th>
+              <th>Descrição</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyReceitas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESPESAS -->
+  <div id="despesas" class="tab-content">
+    <div class="card">
+      <h3 style="margin-bottom: 1.5rem;">Nova Despesa</h3>
+      <form id="formDespesa" onsubmit="salvarDespesa(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Categoria *</label>
+            <select class="form-select" id="despesaCategoria" required>
+              <option value="">Selecione</option>
+              <option value="Combustível">Combustível</option>
+              <option value="Manutenção">Manutenção</option>
+              <option value="Alimentação">Alimentação</option>
+              <option value="Lavagem">Lavagem</option>
+              <option value="Documentação">Documentação</option>
+              <option value="Seguro">Seguro</option>
+              <option value="Multas">Multas</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valor (R$) *</label>
+            <input type="number" step="0.01" class="form-input" id="despesaValor" placeholder="0,00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data *</label>
+            <input type="date" class="form-input" id="despesaData" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <input type="text" class="form-input" id="despesaDescricao" placeholder="Observações opcionais">
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Adicionar Despesa
+        </button>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+      <h3 style="margin-bottom: 1rem;">Histórico de Despesas</h3>
+      <div class="table-wrapper">
+        <table id="tabelaDespesas">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Categoria</th>
+              <th>Valor</th>
+              <th>Descrição</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDespesas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- METAS -->
+  <div id="metas" class="tab-content">
+    <div class="card">
+      <div class="toggle-group">
+        <label class="form-label" style="margin: 0;">Calcular metas sobre:</label>
+        <span id="labelToggle">Ganho Líquido Corridas</span>
+        <label class="switch">
+          <input type="checkbox" id="baseMetas" onchange="toggleBaseMetas()">
+          <span class="slider"></span>
+        </label>
+        <span>Saldo Total</span>
+      </div>
+    </div>
+
+    <div class="grid grid-2" id="metasGrid" style="margin-top: 1.5rem;"></div>
+  </div>
+
+  <!-- RELATÓRIO -->
+  <div id="relatorio" class="tab-content">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h3>Relatório Completo</h3>
+        <button class="btn btn-primary" onclick="window.print()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          Imprimir / PDF
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label">Data Inicial</label>
+          <input type="date" id="relatorioDataInicio" class="form-input">
+        </div>
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label">Data Final</label>
+          <input type="date" id="relatorioDataFim" class="form-input">
+        </div>
+        <button class="btn btn-secondary" onclick="gerarRelatorio()">Filtrar</button>
+      </div>
+
+      <div id="relatorioConteudo"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIGURAÇÃO CAIXINHAS -->
+<div id="modalConfig" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Configurar Caixinhas</h2>
+      <p class="modal-subtitle">Defina os nomes e porcentagens. Total deve ser 100%.</p>
+    </div>
+    <form id="formConfig" onsubmit="salvarConfiguracao(event)">
+      <div class="form-group">
+        <label class="form-label">Caixinha 1 - Nome</label>
+        <input type="text" class="form-input" id="caixa1Nome" placeholder="Ex: Reserva Emergência" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Caixinha 1 - Porcentagem (%)</label>
+        <input type="number" class="form-input" id="caixa1Percent" min="0" max="100" step="0.1" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Caixinha 2 - Nome</label>
+        <input type="text" class="form-input" id="caixa2Nome" placeholder="Ex: Investimentos" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Caixinha 2 - Porcentagem (%)</label>
+        <input type="number" class="form-input" id="caixa2Percent" min="0" max="100" step="0.1" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Caixinha 3 - Nome</label>
+        <input type="text" class="form-input" id="caixa3Nome" placeholder="Ex: Gastos Pessoais" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Caixinha 3 - Porcentagem (%)</label>
+        <input type="number" class="form-input" id="caixa3Percent" min="0" max="100" step="0.1" required>
+      </div>
+
+      <div id="configError" style="color: var(--danger); font-size: 0.875rem; margin: 1rem 0; display: none;"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalConfig')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Configuração</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO -->
+<div id="modalConfirm" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="confirmTitle">Confirmar Ação</h2>
+      <p class="modal-subtitle" id="confirmMessage">Tem certeza que deseja continuar?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalConfirm')">Cancelar</button>
+      <button class="btn btn-primary" id="confirmButton">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast">
+  <div class="toast-icon">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </div>
+  <div>
+    <div style="font-weight: 600;" id="toastTitle">Sucesso!</div>
+    <div style="font-size: 0.875rem; color: var(--text-muted);" id="toastMessage">Operação concluída</div>
+  </div>
 </div>
 
 <script>
-// DADOS CONSOLIDADOS CONFIRMADOS PELO USUÁRIO
-const DADOS_INICIAIS = {
-    receitas: [
-        { id: 1, data: '2026-11-01', tipo: 'saldo_inicial', valor: 1110.55, km: 0, descricao: 'Saldo Inicial Consolidado' },
-        { id: 2, data: '2026-11-25', tipo: 'uber', valor: 692.50, km: 0, descricao: 'Consolidado Uber/99 Nov' },
-        { id: 3, data: '2026-12-03', tipo: 'salario', valor: 1450.00, km: 0, descricao: 'Salário' },
-        { id: 4, data: '2026-12-12', tipo: 'extra', valor: 10.00, km: 0, descricao: 'Rifa' },
-        { id: 5, data: '2026-12-18', tipo: '99', valor: 70.10, km: 38, descricao: 'Corrida 99' },
-        { id: 6, data: '2026-12-19', tipo: 'extra', valor: 9.00, km: 0, descricao: 'Rifa' }
+// ====== STATE ======
+let state = {
+  receitas: [],
+  despesas: [],
+  config: {
+    caixinhas: [
+      { nome: '', percentual: 0 },
+      { nome: '', percentual: 0 },
+      { nome: '', percentual: 0 }
     ],
-    despesas: [
-        { id: 1, data: '2026-11-25', categoria: 'geral', valor: 213.56, descricao: 'Despesas consolidadas Nov' },
-        { id: 2, data: '2026-12-01', categoria: 'outros', valor: 60.00, descricao: 'Chip + Plano' },
-        { id: 3, data: '2026-12-01', categoria: 'lazer', valor: 44.00, descricao: 'Cinema' },
-        { id: 4, data: '2026-12-04', categoria: 'alimentacao', valor: 65.00, descricao: 'Lanche' },
-        { id: 5, data: '2026-12-04', categoria: 'combustivel', valor: 70.00, descricao: 'Combustível' },
-        { id: 6, data: '2026-12-04', categoria: 'contas', valor: 237.00, descricao: 'Energia Elétrica' },
-        { id: 7, data: '2026-12-04', categoria: 'cartao', valor: 220.00, descricao: 'Cartão PicPay' },
-        { id: 8, data: '2026-12-04', categoria: 'cartao', valor: 493.00, descricao: 'Nômade' },
-        { id: 9, data: '2026-12-04', categoria: 'cartao', valor: 500.00, descricao: 'Itaú' },
-        { id: 10, data: '2026-12-04', categoria: 'cartao', valor: 38.25, descricao: 'Mercado Pago' },
-        { id: 11, data: '2026-12-14', categoria: 'meta', valor: 1190.00, descricao: 'Meta Celular Quitada' },
-        { id: 12, data: '2026-12-18', categoria: 'combustivel', valor: 90.00, descricao: 'Combustível' },
-        { id: 13, data: '2026-12-18', categoria: 'alimentacao', valor: 61.50, descricao: 'Lanche' }
-    ],
-    filtroAtual: 'todos',
-    // PRESERVAR DIFERENÇAS ANTIGAS - NÃO MEXER
-    diferencasAntigas: {
-        valor1: 300.65,
-        valor2: 150.67
-    }
+    baseMetas: 'liquido' // 'liquido' ou 'total'
+  },
+  filtro: {
+    periodo: null
+  }
 };
 
-let dados = JSON.parse(JSON.stringify(DADOS_INICIAIS));
+// ====== INIT ======
+document.addEventListener('DOMContentLoaded', () => {
+  carregarDados();
+  verificarPrimeiraVez();
+  
+  const hoje = new Date().toISOString().split('T')[0];
+  document.getElementById('receitaData').value = hoje;
+  document.getElementById('despesaData').value = hoje;
+  
+  if (localStorage.getItem('theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+  
+  atualizarUI();
+});
 
-function mostrarTab(tab, btnElement) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
-    document.getElementById('tab-' + tab).classList.remove('hidden');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    if (btnElement) btnElement.classList.add('active');
-    
-    const tabEl = document.getElementById('tab-' + tab);
-    if (tabEl) {
-        window.scrollTo({top: tabEl.offsetTop - 120, behavior: 'smooth'});
-    }
-    
-    if (tab === 'relatorio') gerarRelatorio();
+function verificarPrimeiraVez() {
+  const config = localStorage.getItem('financeFlow_config');
+  if (!config || !JSON.parse(config).caixinhas[0].nome) {
+    setTimeout(() => openConfigModal(), 500);
+  }
 }
 
-function filtrarMes(valor) {
-    dados.filtroAtual = valor;
-    atualizarTudo();
+function carregarDados() {
+  const receitas = localStorage.getItem('financeFlow_receitas');
+  const despesas = localStorage.getItem('financeFlow_despesas');
+  const config = localStorage.getItem('financeFlow_config');
+  
+  if (receitas) state.receitas = JSON.parse(receitas);
+  if (despesas) state.despesas = JSON.parse(despesas);
+  if (config) state.config = JSON.parse(config);
+  
+  document.getElementById('baseMetas').checked = state.config.baseMetas === 'total';
+  atualizarLabelToggle();
 }
 
-function adicionarReceita() {
-    const receita = {
-        id: Date.now(),
-        tipo: document.getElementById('tipoReceita').value,
-        valor: parseFloat(document.getElementById('valorReceita').value) || 0,
-        km: parseFloat(document.getElementById('kmReceita').value) || 0,
-        data: document.getElementById('dataReceita').value,
-        descricao: document.getElementById('descReceita').value
-    };
-    
-    if (receita.valor <= 0 || !receita.data) {
-        alert('Preencha valor e data corretamente!');
-        return;
-    }
-    
-    dados.receitas.push(receita);
-    atualizarTudo();
-    
-    document.getElementById('valorReceita').value = '';
-    document.getElementById('kmReceita').value = '';
-    document.getElementById('descReceita').value = '';
+function salvarDados() {
+  localStorage.setItem('financeFlow_receitas', JSON.stringify(state.receitas));
+  localStorage.setItem('financeFlow_despesas', JSON.stringify(state.despesas));
+  localStorage.setItem('financeFlow_config', JSON.stringify(state.config));
 }
 
-function adicionarDespesa() {
-    const despesa = {
-        id: Date.now(),
-        categoria: document.getElementById('categoriaDespesa').value,
-        valor: parseFloat(document.getElementById('valorDespesa').value) || 0,
-        data: document.getElementById('dataDespesa').value,
-        descricao: document.getElementById('descDespesa').value
-    };
-    
-    if (despesa.valor <= 0 || !despesa.data) {
-        alert('Preencha valor e data corretamente!');
-        return;
-    }
-    
-    dados.despesas.push(despesa);
-    atualizarTudo();
-    
-    document.getElementById('valorDespesa').value = '';
-    document.getElementById('descDespesa').value = '';
+// ====== TABS ======
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  
+  event.target.classList.add('active');
+  document.getElementById(tabName).classList.add('active');
+  
+  if (tabName === 'metas') renderizarMetas();
+  if (tabName === 'relatorio') gerarRelatorio();
 }
 
-function removerReceita(id) {
-    if (confirm('Remover esta receita?')) {
-        dados.receitas = dados.receitas.filter(r => r.id !== id);
-        atualizarTudo();
-    }
+// ====== MODAIS ======
+function openModal(id) {
+  document.getElementById(id).classList.add('show');
 }
 
-function removerDespesa(id) {
-    if (confirm('Remover esta despesa?')) {
-        dados.despesas = dados.despesas.filter(d => d.id !== id);
-        atualizarTudo();
-    }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
 }
 
-function filtrarPorPeriodo(lista) {
-    if (dados.filtroAtual === 'todos') return lista;
-    return lista.filter(item => {
-        const data = new Date(item.data + 'T00:00:00');
-        const mesAno = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
-        return mesAno === dados.filtroAtual;
+function openConfigModal() {
+  if (state.config.caixinhas[0].nome) {
+    document.getElementById('caixa1Nome').value = state.config.caixinhas[0].nome;
+    document.getElementById('caixa1Percent').value = state.config.caixinhas[0].percentual;
+    document.getElementById('caixa2Nome').value = state.config.caixinhas[1].nome;
+    document.getElementById('caixa2Percent').value = state.config.caixinhas[1].percentual;
+    document.getElementById('caixa3Nome').value = state.config.caixinhas[2].nome;
+    document.getElementById('caixa3Percent').value = state.config.caixinhas[2].percentual;
+  }
+  openModal('modalConfig');
+}
+
+function showConfirm(title, message, callback) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMessage').textContent = message;
+  document.getElementById('confirmButton').onclick = () => {
+    callback();
+    closeModal('modalConfirm');
+  };
+  openModal('modalConfirm');
+}
+
+function showToast(title, message) {
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMessage').textContent = message;
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ====== CONFIGURAÇÃO ======
+function salvarConfiguracao(e) {
+  e.preventDefault();
+  
+  const p1 = parseFloat(document.getElementById('caixa1Percent').value) || 0;
+  const p2 = parseFloat(document.getElementById('caixa2Percent').value) || 0;
+  const p3 = parseFloat(document.getElementById('caixa3Percent').value) || 0;
+  
+  const total = p1 + p2 + p3;
+  const errorDiv = document.getElementById('configError');
+  
+  if (Math.abs(total - 100) > 0.01) {
+    errorDiv.textContent = `O total deve ser 100%. Atual: ${total.toFixed(1)}%`;
+    errorDiv.style.display = 'block';
+    return;
+  }
+  
+  errorDiv.style.display = 'none';
+  
+  state.config.caixinhas = [
+    { nome: document.getElementById('caixa1Nome').value, percentual: p1 },
+    { nome: document.getElementById('caixa2Nome').value, percentual: p2 },
+    { nome: document.getElementById('caixa3Nome').value, percentual: p3 }
+  ];
+  
+  salvarDados();
+  closeModal('modalConfig');
+  showToast('Configuração Salva', 'Caixinhas atualizadas com sucesso');
+  renderizarMetas();
+  atualizarUI();
+}
+
+// ====== RECEITAS ======
+function salvarReceita(e) {
+  e.preventDefault();
+  
+  const receita = {
+    id: Date.now(),
+    tipo: document.getElementById('receitaTipo').value,
+    valor: parseFloat(document.getElementById('receitaValor').value),
+    km: parseFloat(document.getElementById('receitaKm').value) || 0,
+    data: document.getElementById('receitaData').value,
+    descricao: document.getElementById('receitaDescricao').value
+  };
+  
+  state.receitas.push(receita);
+  salvarDados();
+  document.getElementById('formReceita').reset();
+  document.getElementById('receitaData').value = new Date().toISOString().split('T')[0];
+  
+  showToast('Receita Adicionada', `R$ ${receita.valor.toFixed(2)} registrada`);
+  atualizarUI();
+}
+
+function excluirReceita(id) {
+  showConfirm('Excluir Receita', 'Tem certeza que deseja excluir esta receita?', () => {
+    state.receitas = state.receitas.filter(r => r.id !== id);
+    salvarDados();
+    showToast('Receita Excluída', 'Operação concluída');
+    atualizarUI();
+  });
+}
+
+// ====== DESPESAS ======
+function salvarDespesa(e) {
+  e.preventDefault();
+  
+  const despesa = {
+    id: Date.now(),
+    categoria: document.getElementById('despesaCategoria').value,
+    valor: parseFloat(document.getElementById('despesaValor').value),
+    data: document.getElementById('despesaData').value,
+    descricao: document.getElementById('despesaDescricao').value
+  };
+  
+  state.despesas.push(despesa);
+  salvarDados();
+  document.getElementById('formDespesa').reset();
+  document.getElementById('despesaData').value = new Date().toISOString().split('T')[0];
+  
+  showToast('Despesa Adicionada', `R$ ${despesa.valor.toFixed(2)} registrada`);
+  atualizarUI();
+}
+
+function excluirDespesa(id) {
+  showConfirm('Excluir Despesa', 'Tem certeza que deseja excluir esta despesa?', () => {
+    state.despesas = state.despesas.filter(d => d.id !== id);
+    salvarDados();
+    showToast('Despesa Excluída', 'Operação concluída');
+    atualizarUI();
+  });
+}
+
+// ====== CÁLCULOS ======
+function getDadosFiltrados() {
+  let receitas = [...state.receitas];
+  let despesas = [...state.despesas];
+  
+  if (state.filtro.periodo) {
+    const [ano, mes] = state.filtro.periodo.split('-');
+    receitas = receitas.filter(r => {
+      const [anoR, mesR] = r.data.split('-');
+      return anoR === ano && mesR === mes;
     });
+    despesas = despesas.filter(d => {
+      const [anoD, mesD] = d.data.split('-');
+      return anoD === ano && mesD === mes;
+    });
+  }
+  
+  return { receitas, despesas };
 }
 
-function calcularGanhoKm() {
-    const hoje = new Date().toISOString().split('T')[0];
-    const mesAtual = hoje.substring(0, 7);
-    
-    const receitasHoje = dados.receitas.filter(r => r.data === hoje && r.km > 0);
-    const totalValorHoje = receitasHoje.reduce((s, r) => s + r.valor, 0);
-    const totalKmHoje = receitasHoje.reduce((s, r) => s + r.km, 0);
-    const ganhoKmHoje = totalKmHoje > 0 ? totalValorHoje / totalKmHoje : 0;
-    
-    const receitasMes = dados.receitas.filter(r => r.data.startsWith(mesAtual) && r.km > 0);
-    const totalValorMes = receitasMes.reduce((s, r) => s + r.valor, 0);
-    const totalKmMes = receitasMes.reduce((s, r) => s + r.km, 0);
-    const ganhoKmMes = totalKmMes > 0 ? totalValorMes / totalKmMes : 0;
-    
-    return { ganhoKmHoje, ganhoKmMes };
+function calcularTotais() {
+  const { receitas, despesas } = getDadosFiltrados();
+  
+  const totalReceitas = receitas.reduce((sum, r) => sum + r.valor, 0);
+  const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
+  const saldoGeral = totalReceitas - totalDespesas;
+  
+  const ganhosApp = receitas
+    .filter(r => r.tipo === 'Uber' || r.tipo === '99')
+    .reduce((sum, r) => sum + r.valor, 0);
+  
+  const receitasExtras = receitas
+    .filter(r => r.tipo === 'Salário' || r.tipo === 'Extra')
+    .reduce((sum, r) => sum + r.valor, 0);
+  
+  const despesasCorrida = despesas
+    .filter(d => ['Combustível', 'Manutenção', 'Lavagem'].includes(d.categoria))
+    .reduce((sum, d) => sum + d.valor, 0);
+  
+  const ganhoLiquidoCorridas = ganhosApp - despesasCorrida;
+  
+  const kmTotal = receitas.reduce((sum, r) => sum + (r.km || 0), 0);
+  const ganhoKm = kmTotal > 0 ? ganhosApp / kmTotal : 0;
+  
+  return {
+    totalReceitas,
+    totalDespesas,
+    saldoGeral,
+    ganhosApp,
+    receitasExtras,
+    ganhoLiquidoCorridas,
+    kmTotal,
+    ganhoKm
+  };
 }
 
-function calcularSaldoGeral() {
-    const totalReceitas = dados.receitas.reduce((s, r) => s + r.valor, 0);
-    const totalDespesas = dados.despesas.reduce((s, d) => s + d.valor, 0);
-    return totalReceitas - totalDespesas;
+// ====== UI UPDATE ======
+function atualizarUI() {
+  const totais = calcularTotais();
+  
+  document.getElementById('saldoGeral').textContent = formatarMoeda(totais.saldoGeral);
+  document.getElementById('ganhosApp').textContent = formatarMoeda(totais.ganhosApp);
+  document.getElementById('despesasTotal').textContent = formatarMoeda(totais.totalDespesas);
+  document.getElementById('ganhoKm').textContent = formatarMoeda(totais.ganhoKm);
+  document.getElementById('kmTotal').textContent = `${totais.kmTotal.toFixed(1)} km rodados`;
+  document.getElementById('ganhoLiquidoCorridas').textContent = formatarMoeda(totais.ganhoLiquidoCorridas);
+  document.getElementById('receitasExtras').textContent = formatarMoeda(totais.receitasExtras);
+  
+  renderizarTabelaReceitas();
+  renderizarTabelaDespesas();
+  renderizarMetas();
 }
 
-function calcularResultadoCorridas() {
-    const ganhosCorridas = dados.receitas
-        .filter(r => r.tipo === 'uber' || r.tipo === '99')
-        .reduce((s, r) => s + r.valor, 0);
-    
-    const despesasCorridas = dados.despesas
-        .filter(d => d.categoria === 'combustivel' || d.categoria === 'geral')
-        .reduce((s, d) => s + d.valor, 0);
-    
-    return ganhosCorridas - despesasCorridas;
+function renderizarTabelaReceitas() {
+  const { receitas } = getDadosFiltrados();
+  const tbody = document.getElementById('tbodyReceitas');
+  
+  if (receitas.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div>Nenhuma receita registrada</div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  tbody.innerHTML = receitas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(r => `
+    <tr>
+      <td>${formatarData(r.data)}</td>
+      <td><span class="badge badge-info">${r.tipo}</span></td>
+      <td style="font-weight: 600; color: var(--success);">${formatarMoeda(r.valor)}</td>
+      <td>${r.km || 0} km</td>
+      <td style="color: var(--text-muted);">${r.descricao || '-'}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="excluirReceita(${r.id})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </button>
+      </td>
+    </tr>
+  `).join('');
 }
 
-function atualizarTudo() {
-    const receitasFiltradas = filtrarPorPeriodo(dados.receitas);
-    const despesasFiltradas = filtrarPorPeriodo(dados.despesas);
-    
-    const totalGanhos = receitasFiltradas.reduce((s, r) => s + r.valor, 0);
-    const totalDespesas = despesasFiltradas.reduce((s, d) => s + d.valor, 0);
-    const saldoLiquido = totalGanhos - totalDespesas;
-    
-    const saldoGeral = calcularSaldoGeral();
-    const resultadoCorridas = calcularResultadoCorridas();
-    
-    // Atualizar saldo geral e caixinhas - HARDCODED
-    document.getElementById('saldoGeralTotal').textContent = formatarMoeda(saldoGeral);
-    document.getElementById('caixinhaManutencao').textContent = formatarMoeda(saldoGeral * 0.15);
-    document.getElementById('caixinhaInvestimento').textContent = formatarMoeda(saldoGeral * 0.30);
-    document.getElementById('caixinhaCarro').textContent = formatarMoeda(saldoGeral * 0.55);
-    
-    // Resultado Corridas
-    document.getElementById('resultadoCorridas').textContent = formatarMoeda(resultadoCorridas);
-    document.getElementById('resultadoCorridas').className = 'stat-value ' + (resultadoCorridas >= 0 ? 'positive' : 'negative');
-    
-    // Atualizar metas
-    document.getElementById('baseSaldoMeta').textContent = formatarMoeda(saldoGeral);
-    document.getElementById('metaManutencao').textContent = formatarMoeda(saldoGeral * 0.15);
-    document.getElementById('metaInvestimento').textContent = formatarMoeda(saldoGeral * 0.30);
-    document.getElementById('metaCarro').textContent = formatarMoeda(saldoGeral * 0.55);
-    
-    // Label período
-    const labelPeriodo = dados.filtroAtual === 'todos' ? 'Todos' : 
-        (() => {
-            const [ano, mes] = dados.filtroAtual.split('-');
-            const nomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-            return `${nomes[parseInt(mes) - 1]}/${ano}`;
-        })();
-    
-    document.getElementById('labelPeriodo').textContent = labelPeriodo;
-    document.getElementById('periodoAtual').textContent = labelPeriodo;
-    
-    // Resumo período
-    document.getElementById('totalGanhosPeriodo').textContent = formatarMoeda(totalGanhos);
-    document.getElementById('totalDespesasPeriodo').textContent = formatarMoeda(totalDespesas);
-    
-    const saldoEl = document.getElementById('saldoLiquidoPeriodo');
-    saldoEl.textContent = formatarMoeda(saldoLiquido);
-    saldoEl.className = 'stat-value ' + (saldoLiquido >= 0 ? 'positive' : 'negative');
-    
-    // Ganho/km
-    const ganho = calcularGanhoKm();
-    document.getElementById('ganhoKmHoje').textContent = formatarMoeda(ganho.ganhoKmHoje);
-    document.getElementById('ganhoKmMes').textContent = formatarMoeda(ganho.ganhoKmMes);
-    
-    atualizarTabelas(receitasFiltradas, despesasFiltradas);
+function renderizarTabelaDespesas() {
+  const { despesas } = getDadosFiltrados();
+  const tbody = document.getElementById('tbodyDespesas');
+  
+  if (despesas.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div>Nenhuma despesa registrada</div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  tbody.innerHTML = despesas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(d => `
+    <tr>
+      <td>${formatarData(d.data)}</td>
+      <td><span class="badge badge-danger">${d.categoria}</span></td>
+      <td style="font-weight: 600; color: var(--danger);">${formatarMoeda(d.valor)}</td>
+      <td style="color: var(--text-muted);">${d.descricao || '-'}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="excluirDespesa(${d.id})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </button>
+      </td>
+    </tr>
+  `).join('');
 }
 
-function atualizarTabelas(receitas, despesas) {
-    const tbodyR = document.getElementById('tabelaReceitas');
-    const receitasOrd = [...receitas].sort((a, b) => new Date(b.data) - new Date(a.data));
-    
-    if (receitasOrd.length === 0) {
-        tbodyR.innerHTML = '<tr><td colspan="7"><div class="empty-state">Nenhuma receita no período</div></td></tr>';
-    } else {
-        tbodyR.innerHTML = receitasOrd.map(r => {
-            const ganhoKm = r.km > 0 ? r.valor / r.km : 0;
-            const tipos = {
-                saldo_inicial: 'SALDO INICIAL',
-                uber: 'UBER',
-                99: '99',
-                salario: 'SALÁRIO',
-                vale: 'VALE',
-                extra: 'EXTRA',
-                outros: 'OUTROS'
-            };
-            return `
-                <tr>
-                    <td>${formatarData(r.data)}</td>
-                    <td><span class="badge badge-success">${tipos[r.tipo] || r.tipo.toUpperCase()}</span></td>
-                    <td style="font-weight: 700; color: var(--green);">${formatarMoeda(r.valor)}</td>
-                    <td>${r.km > 0 ? r.km.toFixed(1) + ' km' : '-'}</td>
-                    <td style="font-weight: 600;">${ganhoKm > 0 ? formatarMoeda(ganhoKm) : '-'}</td>
-                    <td>${r.descricao || '-'}</td>
-                    <td><button class="delete-btn" onclick="removerReceita(${r.id})">Excluir</button></td>
-                </tr>
-            `;
-        }).join('');
-    }
-    
-    const tbodyD = document.getElementById('tabelaDespesas');
-    const despesasOrd = [...despesas].sort((a, b) => new Date(b.data) - new Date(a.data));
-    const cats = {
-        combustivel: '⛽ Combustível',
-        manutencao: '🔧 Manutenção',
-        alimentacao: '🍔 Alimentação',
-        pessoal: '👤 Pessoal',
-        contas: '📄 Contas',
-        lazer: '🎮 Lazer',
-        cartao: '💳 Cartão',
-        meta: '🎯 Meta',
-        geral: '📋 Geral',
-        outros: '📦 Outros'
-    };
-    
-    if (despesasOrd.length === 0) {
-        tbodyD.innerHTML = '<tr><td colspan="5"><div class="empty-state">Nenhuma despesa no período</div></td></tr>';
-    } else {
-        tbodyD.innerHTML = despesasOrd.map(d => `
-            <tr>
-                <td>${formatarData(d.data)}</td>
-                <td><span class="badge ${d.categoria === 'meta' ? 'badge-warning' : 'badge-danger'}">${cats[d.categoria] || d.categoria}</span></td>
-                <td style="font-weight: 700; color: var(--red);">${formatarMoeda(d.valor)}</td>
-                <td>${d.descricao || '-'}</td>
-                <td><button class="delete-btn" onclick="removerDespesa(${d.id})">Excluir</button></td>
-            </tr>
-        `).join('');
-    }
+function renderizarMetas() {
+  const totais = calcularTotais();
+  const base = state.config.baseMetas === 'total' ? totais.saldoGeral : totais.ganhoLiquidoCorridas;
+  const baseLabel = state.config.baseMetas === 'total' ? 'Saldo Total' : 'Ganho Líquido Corridas';
+  
+  const grid = document.getElementById('metasGrid');
+  
+  if (!state.config.caixinhas[0].nome) {
+    grid.innerHTML = `
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20m-8-8h16M4 6h16M4 16h16"/>
+          </svg>
+          <div style="margin-bottom: 1rem;">Configure suas caixinhas primeiro</div>
+          <button class="btn btn-primary" onclick="openConfigModal()">Configurar Agora</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+  
+  grid.innerHTML = state.config.caixinhas.map((caixa, i) => {
+    const valor = (base * caixa.percentual) / 100;
+    return `
+      <div class="meta-card">
+        <div class="meta-header">
+          <div class="meta-title">${caixa.nome}</div>
+          <div class="meta-percent">${caixa.percentual}%</div>
+        </div>
+        <div style="font-size: 2rem; font-weight: 700; margin: 1rem 0;">
+          ${formatarMoeda(valor)}
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: ${Math.min(caixa.percentual, 100)}%"></div>
+        </div>
+        <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.5rem;">
+          Base: ${baseLabel} (${formatarMoeda(base)})
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
+// ====== FILTROS ======
+function aplicarFiltro() {
+  state.filtro.periodo = document.getElementById('filterPeriodo').value || null;
+  atualizarUI();
+}
+
+function limparFiltro() {
+  state.filtro.periodo = null;
+  document.getElementById('filterPeriodo').value = '';
+  atualizarUI();
+}
+
+// ====== METAS TOGGLE ======
+function toggleBaseMetas() {
+  state.config.baseMetas = document.getElementById('baseMetas').checked ? 'total' : 'liquido';
+  salvarDados();
+  atualizarLabelToggle();
+  renderizarMetas();
+}
+
+function atualizarLabelToggle() {
+  document.getElementById('labelToggle').textContent = 
+    state.config.baseMetas === 'total' ? 'Saldo Total' : 'Ganho Líquido Corridas';
+}
+
+// ====== RELATÓRIO ======
 function gerarRelatorio() {
-    const tbody = document.getElementById('tabelaRelatorio');
-    const receitas = filtrarPorPeriodo(dados.receitas);
-    const despesas = filtrarPorPeriodo(dados.despesas);
+  let receitas = [...state.receitas];
+  let despesas = [...state.despesas];
+  
+  const dataInicio = document.getElementById('relatorioDataInicio').value;
+  const dataFim = document.getElementById('relatorioDataFim').value;
+  
+  if (dataInicio) {
+    receitas = receitas.filter(r => r.data >= dataInicio);
+    despesas = despesas.filter(d => d.data >= dataInicio);
+  }
+  if (dataFim) {
+    receitas = receitas.filter(r => r.data <= dataFim);
+    despesas = despesas.filter(d => d.data <= dataFim);
+  }
+  
+  const totalReceitas = receitas.reduce((sum, r) => sum + r.valor, 0);
+  const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
+  const saldo = totalReceitas - totalDespesas;
+  
+  const conteudo = document.getElementById('relatorioConteudo');
+  
+  conteudo.innerHTML = `
+    <div style="margin-bottom: 2rem;">
+      <h4 style="margin-bottom: 1rem;">Resumo Financeiro</h4>
+      <div class="grid grid-4">
+        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Total Receitas</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">${formatarMoeda(totalReceitas)}</div>
+        </div>
+        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Total Despesas</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">${formatarMoeda(totalDespesas)}</div>
+        </div>
+        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Saldo</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: ${saldo >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatarMoeda(saldo)}</div>
+        </div>
+        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Registros</div>
+          <div style="font-size: 1.5rem; font-weight: 700;">${receitas.length + despesas.length}</div>
+        </div>
+      </div>
+    </div>
     
-    const dias = {};
-    
-    receitas.forEach(r => {
-        if (!dias[r.data]) dias[r.data] = { receitas: 0, km: 0, despesas: 0 };
-        dias[r.data].receitas += r.valor;
-        dias[r.data].km += r.km;
-    });
-    
-    despesas.forEach(d => {
-        if (!dias[d.data]) dias[d.data] = { receitas: 0, km: 0, despesas: 0 };
-        dias[d.data].despesas += d.valor;
-    });
-    
-    const diasOrd = Object.keys(dias).sort();
-    
-    if (diasOrd.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">Nenhum dado no período</div></td></tr>';
-        return;
-    }
-    
-    tbody.innerHTML = diasOrd.map(data => {
-        const dia = dias[data];
-        const resultado = dia.receitas - dia.despesas;
-        const ganhoKm = dia.km > 0 ? dia.receitas / dia.km : 0;
-        let status = '';
-        
-        if (dia.receitas === 0 && dia.despesas > 0) status = '<span class="badge badge-info">SEM CORRIDAS</span>';
-        else if (dia.receitas > 0 && dia.despesas === 0) status = '<span class="badge badge-success">SÓ GANHOS</span>';
-        else if (resultado > 0) status = '<span class="badge badge-success">POSITIVO</span>';
-        else if (resultado < 0) status = '<span class="badge badge-danger">NEGATIVO</span>';
-        
-        return `
+    <h4 style="margin: 2rem 0 1rem 0;">Receitas (${receitas.length})</h4>
+    <div class="table-wrapper" style="margin-bottom: 2rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>KM</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${receitas.length > 0 ? receitas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(r => `
             <tr>
-                <td style="font-weight: 600;">${formatarData(data)}</td>
-                <td style="color: var(--green); font-weight: 600;">${dia.receitas > 0 ? formatarMoeda(dia.receitas) : '-'}</td>
-                <td>${dia.km > 0 ? dia.km.toFixed(1) + ' km' : '-'}</td>
-                <td style="font-weight: 600;">${ganhoKm > 0 ? formatarMoeda(ganhoKm) : '-'}</td>
-                <td style="color: var(--red); font-weight: 600;">${dia.despesas > 0 ? formatarMoeda(dia.despesas) : '-'}</td>
-                <td style="font-weight: 700; color: ${resultado >= 0 ? 'var(--green)' : 'var(--red)'};">${formatarMoeda(resultado)}</td>
-                <td>${status}</td>
+              <td>${formatarData(r.data)}</td>
+              <td>${r.tipo}</td>
+              <td>${formatarMoeda(r.valor)}</td>
+              <td>${r.km || 0}</td>
+              <td>${r.descricao || '-'}</td>
             </tr>
-        `;
-    }).join('');
+          `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhuma receita no período</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+    
+    <h4 style="margin: 2rem 0 1rem 0;">Despesas (${despesas.length})</h4>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Categoria</th>
+            <th>Valor</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${despesas.length > 0 ? despesas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(d => `
+            <tr>
+              <td>${formatarData(d.data)}</td>
+              <td>${d.categoria}</td>
+              <td>${formatarMoeda(d.valor)}</td>
+              <td>${d.descricao || '-'}</td>
+            </tr>
+          `).join('') : '<tr><td colspan="4" style="text-align: center; padding: 2rem;">Nenhuma despesa no período</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
 }
 
+// ====== UTILS ======
 function formatarMoeda(valor) {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  }).format(valor || 0);
 }
 
 function formatarData(data) {
-    const [ano, mes, dia] = data.split('-');
-    return `${dia}/${mes}/${ano}`;
+  if (!data) return '-';
+  const [ano, mes, dia] = data.split('-');
+  return `${dia}/${mes}/${ano}`;
 }
 
-window.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('filtroMes').value = 'todos';
-    const hoje = '2026-12-19';
-    document.getElementById('dataReceita').value = hoje;
-    document.getElementById('dataDespesa').value = hoje;
-    atualizarTudo();
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const newTheme = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+}
+
+// Fechar modais ao clicar fora
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      overlay.classList.remove('show');
+    }
+  });
 });
 </script>
 <script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
