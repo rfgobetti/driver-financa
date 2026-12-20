@@ -44,6 +44,7 @@ body {
   color: var(--text);
   line-height: 1.6;
   transition: var(--transition);
+  padding-bottom: 80px;
 }
 
 .container {
@@ -112,44 +113,6 @@ header {
   transform: translateY(-2px);
 }
 
-.tabs {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.5rem;
-}
-
-.tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.tab {
-  padding: 0.75rem 1.5rem;
-  background: var(--card);
-  border: 2px solid transparent;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: var(--transition);
-  font-weight: 500;
-  white-space: nowrap;
-  color: var(--text-muted);
-  box-shadow: var(--shadow);
-}
-
-.tab:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.tab.active {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: white;
-  box-shadow: var(--shadow-lg);
-}
-
 .tab-content {
   display: none;
   animation: fadeIn 0.3s ease;
@@ -162,6 +125,21 @@ header {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(400px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes rotateIn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(45deg); }
 }
 
 .grid {
@@ -415,6 +393,8 @@ tbody tr:last-child td {
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));
   border: 2px solid var(--primary);
   border-radius: var(--radius);
+  flex: 1 1 calc(33.333% - 1rem);
+  min-width: 280px;
 }
 
 .meta-header {
@@ -492,6 +472,7 @@ input:checked + .slider:before {
   background: var(--bg);
   border-radius: 10px;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
 
 .modal-overlay {
@@ -520,6 +501,8 @@ input:checked + .slider:before {
   padding: 2rem;
   max-width: 500px;
   width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
   box-shadow: var(--shadow-lg);
   animation: slideUp 0.3s ease;
 }
@@ -550,11 +533,12 @@ input:checked + .slider:before {
   gap: 0.75rem;
   justify-content: flex-end;
   margin-top: 1.5rem;
+  flex-wrap: wrap;
 }
 
 .toast {
   position: fixed;
-  bottom: 2rem;
+  bottom: 100px;
   right: 2rem;
   background: var(--card);
   padding: 1rem 1.5rem;
@@ -567,10 +551,12 @@ input:checked + .slider:before {
   transition: transform 0.3s ease;
   z-index: 2000;
   border-left: 4px solid var(--success);
+  max-width: 350px;
 }
 
 .toast.show {
   transform: translateX(0);
+  animation: slideIn 0.3s ease;
 }
 
 .toast-icon {
@@ -598,9 +584,110 @@ input:checked + .slider:before {
   opacity: 0.5;
 }
 
+/* FAB MENU */
+.fab-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+}
+
+.fab-main {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: none;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.fab-main:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+}
+
+.fab-main.active {
+  transform: rotate(45deg);
+}
+
+.fab-menu {
+  position: absolute;
+  bottom: 70px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition: var(--transition);
+}
+
+.fab-menu.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.fab-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  box-shadow: var(--shadow-lg);
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  animation: scaleIn 0.3s ease;
+  animation-fill-mode: both;
+}
+
+.fab-item:nth-child(1) { animation-delay: 0.05s; }
+.fab-item:nth-child(2) { animation-delay: 0.1s; }
+.fab-item:nth-child(3) { animation-delay: 0.15s; }
+.fab-item:nth-child(4) { animation-delay: 0.2s; }
+.fab-item:nth-child(5) { animation-delay: 0.25s; }
+
+.fab-item:hover {
+  transform: translateX(-5px);
+  border-color: var(--primary);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+}
+
+.fab-item.active {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  border-color: var(--primary);
+}
+
+.fab-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.fab-label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 0.75rem;
+  }
+  
+  body {
+    padding-bottom: 90px;
   }
   
   header {
@@ -633,20 +720,17 @@ input:checked + .slider:before {
   
   .filter-bar {
     flex-direction: column;
+    align-items: stretch;
   }
   
   .filter-bar .form-group {
     width: 100%;
   }
   
-  .tabs {
-    padding-bottom: 0.75rem;
-  }
-  
   .toast {
     right: 1rem;
     left: 1rem;
-    bottom: 1rem;
+    bottom: 90px;
   }
   
   table {
@@ -656,6 +740,31 @@ input:checked + .slider:before {
   th, td {
     padding: 0.75rem 0.5rem;
   }
+  
+  .modal {
+    padding: 1.5rem;
+  }
+  
+  .meta-card {
+    flex: 1 1 100%;
+    min-width: 100%;
+    width: 100%;
+  }
+  
+  .toggle-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .fab-container {
+    bottom: 16px;
+    right: 16px;
+  }
+  
+  .fab-main {
+    width: 56px;
+    height: 56px;
+  }
 }
 
 @media (max-width: 390px) {
@@ -663,30 +772,34 @@ input:checked + .slider:before {
     padding: 1rem;
   }
   
-  .tab {
-    padding: 0.625rem 1rem;
+  .btn {
+    padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
   }
   
-  .btn {
-    padding: 0.625rem 1.25rem;
+  .fab-label {
     font-size: 0.875rem;
   }
 }
 
 @media print {
-  header, .tabs, .filter-bar, .btn, .icon-btn {
+  header, .fab-container, .filter-bar, .btn, .icon-btn, .toggle-group {
     display: none !important;
   }
   
   body {
     background: white;
+    padding-bottom: 0;
   }
   
   .card {
     box-shadow: none;
     border: 1px solid #ddd;
     page-break-inside: avoid;
+  }
+  
+  .tab-content {
+    display: block !important;
   }
 }
 </style>
@@ -718,14 +831,6 @@ input:checked + .slider:before {
 </header>
 
 <div class="container">
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
-    <button class="tab" onclick="switchTab('receitas')">Receitas</button>
-    <button class="tab" onclick="switchTab('despesas')">Despesas</button>
-    <button class="tab" onclick="switchTab('metas')">Metas</button>
-    <button class="tab" onclick="switchTab('relatorio')">Relatório</button>
-  </div>
-
   <!-- DASHBOARD -->
   <div id="dashboard" class="tab-content active">
     <div class="filter-bar">
@@ -955,7 +1060,7 @@ input:checked + .slider:before {
       </div>
     </div>
 
-    <div class="grid grid-2" id="metasGrid" style="margin-top: 1.5rem;"></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem;" id="metasGrid"></div>
   </div>
 
   <!-- RELATÓRIO -->
@@ -988,6 +1093,62 @@ input:checked + .slider:before {
       <div id="relatorioConteudo"></div>
     </div>
   </div>
+</div>
+
+<!-- FAB MENU -->
+<div class="fab-container">
+  <div class="fab-menu" id="fabMenu">
+    <div class="fab-item" onclick="switchTab('dashboard', this)">
+      <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"/>
+        <rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      <span class="fab-label">Dashboard</span>
+    </div>
+    <div class="fab-item" onclick="switchTab('receitas', this)">
+      <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="1" x2="12" y2="23"/>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+      <span class="fab-label">Receitas</span>
+    </div>
+    <div class="fab-item" onclick="switchTab('despesas', this)">
+      <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="22" y1="12" x2="18" y2="12"/>
+        <line x1="6" y1="12" x2="2" y2="12"/>
+        <line x1="12" y1="6" x2="12" y2="2"/>
+        <line x1="12" y1="22" x2="12" y2="18"/>
+      </svg>
+      <span class="fab-label">Despesas</span>
+    </div>
+    <div class="fab-item" onclick="switchTab('metas', this)">
+      <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <circle cx="12" cy="12" r="6"/>
+        <circle cx="12" cy="12" r="2"/>
+      </svg>
+      <span class="fab-label">Metas</span>
+    </div>
+    <div class="fab-item" onclick="switchTab('relatorio', this)">
+      <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+      <span class="fab-label">Relatório</span>
+    </div>
+  </div>
+  <button class="fab-main" id="fabMain" onclick="toggleFab()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+  </button>
 </div>
 
 <!-- MODAL CONFIGURAÇÃO CAIXINHAS -->
@@ -1028,7 +1189,7 @@ input:checked + .slider:before {
       <div id="configError" style="color: var(--danger); font-size: 0.875rem; margin: 1rem 0; display: none;"></div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('modalConfig')">Cancelar</button>
+        <button type="button" class="btn btn-secondary" id="btnCancelarConfig" onclick="closeModal('modalConfig')">Cancelar</button>
         <button type="submit" class="btn btn-primary">Salvar Configuração</button>
       </div>
     </form>
@@ -1044,7 +1205,7 @@ input:checked + .slider:before {
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeModal('modalConfirm')">Cancelar</button>
-      <button class="btn btn-primary" id="confirmButton">Confirmar</button>
+      <button class="btn btn-danger" id="confirmButton">Confirmar</button>
     </div>
   </div>
 </div>
@@ -1073,11 +1234,12 @@ let state = {
       { nome: '', percentual: 0 },
       { nome: '', percentual: 0 }
     ],
-    baseMetas: 'liquido' // 'liquido' ou 'total'
+    baseMetas: 'liquido'
   },
   filtro: {
     periodo: null
-  }
+  },
+  fabOpen: false
 };
 
 // ====== INIT ======
@@ -1097,9 +1259,26 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function verificarPrimeiraVez() {
-  const config = localStorage.getItem('financeFlow_config');
-  if (!config || !JSON.parse(config).caixinhas[0].nome) {
-    setTimeout(() => openConfigModal(), 500);
+  const configSalva = localStorage.getItem('financeFlow_config');
+  const configObj = configSalva ? JSON.parse(configSalva) : null;
+  
+  // Verificar se as caixinhas foram configuradas
+  const naoConfigurado = !configObj || 
+    !configObj.caixinhas || 
+    !configObj.caixinhas[0] || 
+    !configObj.caixinhas[0].nome ||
+    configObj.caixinhas[0].nome.trim() === '';
+  
+  if (naoConfigurado) {
+    // Primeiro acesso: abrir modal de configuração
+    setTimeout(() => {
+      openModal('modalConfig');
+      // Esconder botão cancelar no primeiro acesso
+      document.getElementById('btnCancelarConfig').style.display = 'none';
+    }, 300);
+  } else {
+    // Já configurado: garantir que dashboard está ativo
+    switchTab('dashboard', document.querySelector('.fab-item'));
   }
 }
 
@@ -1122,13 +1301,34 @@ function salvarDados() {
   localStorage.setItem('financeFlow_config', JSON.stringify(state.config));
 }
 
-// ====== TABS ======
-function switchTab(tabName) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+// ====== FAB MENU ======
+function toggleFab() {
+  state.fabOpen = !state.fabOpen;
+  const fabMenu = document.getElementById('fabMenu');
+  const fabMain = document.getElementById('fabMain');
   
-  event.target.classList.add('active');
+  if (state.fabOpen) {
+    fabMenu.classList.add('show');
+    fabMain.classList.add('active');
+  } else {
+    fabMenu.classList.remove('show');
+    fabMain.classList.remove('active');
+  }
+}
+
+function switchTab(tabName, element) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   document.getElementById(tabName).classList.add('active');
+  
+  document.querySelectorAll('.fab-item').forEach(item => item.classList.remove('active'));
+  if (element && element.classList.contains('fab-item')) {
+    element.classList.add('active');
+  }
+  
+  // Fechar FAB após selecionar
+  if (state.fabOpen) {
+    toggleFab();
+  }
   
   if (tabName === 'metas') renderizarMetas();
   if (tabName === 'relatorio') gerarRelatorio();
@@ -1144,13 +1344,17 @@ function closeModal(id) {
 }
 
 function openConfigModal() {
-  if (state.config.caixinhas[0].nome) {
+  const configSalva = localStorage.getItem('financeFlow_config');
+  const jaConfigurado = configSalva && JSON.parse(configSalva).caixinhas[0].nome;
+  
+  if (jaConfigurado) {
     document.getElementById('caixa1Nome').value = state.config.caixinhas[0].nome;
     document.getElementById('caixa1Percent').value = state.config.caixinhas[0].percentual;
     document.getElementById('caixa2Nome').value = state.config.caixinhas[1].nome;
     document.getElementById('caixa2Percent').value = state.config.caixinhas[1].percentual;
     document.getElementById('caixa3Nome').value = state.config.caixinhas[2].nome;
     document.getElementById('caixa3Percent').value = state.config.caixinhas[2].percentual;
+    document.getElementById('btnCancelarConfig').style.display = 'inline-flex';
   }
   openModal('modalConfig');
 }
@@ -1201,6 +1405,13 @@ function salvarConfiguracao(e) {
   salvarDados();
   closeModal('modalConfig');
   showToast('Configuração Salva', 'Caixinhas atualizadas com sucesso');
+  
+  // Após primeiro acesso, ir pro dashboard
+  switchTab('dashboard', document.querySelector('.fab-item'));
+  
+  // Mostrar botão cancelar para próximas vezes
+  document.getElementById('btnCancelarConfig').style.display = 'inline-flex';
+  
   renderizarMetas();
   atualizarUI();
 }
@@ -1231,7 +1442,7 @@ function excluirReceita(id) {
   showConfirm('Excluir Receita', 'Tem certeza que deseja excluir esta receita?', () => {
     state.receitas = state.receitas.filter(r => r.id !== id);
     salvarDados();
-    showToast('Receita Excluída', 'Operação concluída');
+    showToast('Operação concluída', 'Receita excluída com sucesso');
     atualizarUI();
   });
 }
@@ -1261,7 +1472,7 @@ function excluirDespesa(id) {
   showConfirm('Excluir Despesa', 'Tem certeza que deseja excluir esta despesa?', () => {
     state.despesas = state.despesas.filter(d => d.id !== id);
     salvarDados();
-    showToast('Despesa Excluída', 'Operação concluída');
+    showToast('Operação concluída', 'Despesa excluída com sucesso');
     atualizarUI();
   });
 }
@@ -1425,7 +1636,7 @@ function renderizarMetas() {
   
   if (!state.config.caixinhas[0].nome) {
     grid.innerHTML = `
-      <div class="card" style="grid-column: 1 / -1;">
+      <div class="card" style="width: 100%;">
         <div class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2v20m-8-8h16M4 6h16M4 16h16"/>
@@ -1612,6 +1823,13 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
       overlay.classList.remove('show');
     }
   });
+});
+
+// Fechar FAB ao clicar fora
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.fab-container') && state.fabOpen) {
+    toggleFab();
+  }
 });
 </script>
 <script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
