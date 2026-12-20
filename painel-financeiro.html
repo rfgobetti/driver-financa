@@ -25,6 +25,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel Financeiro do Motorista - Consolidado 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
 * {
     margin: 0;
@@ -318,6 +319,7 @@ tbody tr:hover { background: rgba(59, 130, 246, 0.04); }
 .badge-success { background: #dcfce7; color: #166534; }
 .badge-danger { background: #fee2e2; color: #991b1b; }
 .badge-info { background: #dbeafe; color: #1e40af; }
+.badge-warning { background: #fef3c7; color: #92400e; }
 
 .meta-item { margin-bottom: 24px; }
 .meta-header {
@@ -411,12 +413,13 @@ tbody tr:hover { background: rgba(59, 130, 246, 0.04); }
     .card { padding: 16px; }
     th, td { padding: 10px 8px; font-size: 0.8rem; }
     .caixinha-value { font-size: 1.25rem; }
+    .stats-grid { grid-template-columns: 1fr; }
 }
 
 @media print {
-    .header-controls, .tabs, .btn, .delete-btn, .report-actions { display: none !important; }
+    .header-controls, .tabs, .btn, .delete-btn, .report-actions, .form-grid { display: none !important; }
     .tab-content { display: block !important; }
-    .card { page-break-inside: avoid; }
+    .card { page-break-inside: avoid; box-shadow: none; }
 }
 </style>
 </head>
@@ -438,6 +441,200 @@ tbody tr:hover { background: rgba(59, 130, 246, 0.04); }
             </div>
         </div>
     </header>
+
+    <div class="container">
+        <!-- SALDO GERAL - HARDCODED COM VALOR REAL -->
+        <div class="section-title">💎 Saldo Geral Acumulado</div>
+        <div class="stats-grid" style="grid-template-columns: 1fr;">
+            <div class="stat-card gold">
+                <div class="stat-label">💰 SALDO GERAL DISPONÍVEL</div>
+                <div class="stat-value" id="saldoGeralTotal">R$ 59,84</div>
+                <div class="caixinha-grid">
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">🔧 Manutenção 15%</div>
+                        <div class="caixinha-value" style="color: var(--orange);" id="caixinhaManutencao">R$ 8,98</div>
+                    </div>
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">📈 Investimentos 30%</div>
+                        <div class="caixinha-value" style="color: var(--green);" id="caixinhaInvestimento">R$ 17,95</div>
+                    </div>
+                    <div class="caixinha-item">
+                        <div class="caixinha-label">🚗 Troca de Carro 55%</div>
+                        <div class="caixinha-value" style="color: var(--primary);" id="caixinhaCarro">R$ 32,91</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESUMO DO PERÍODO -->
+        <div class="section-title">📅 Resumo do Período: <span id="labelPeriodo">Todos</span></div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">💰 Total Ganhos</div>
+                <div class="stat-value positive" id="totalGanhosPeriodo">R$ 3.342,15</div>
+                <div class="stat-detail">Receitas do período</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📊 Total Despesas</div>
+                <div class="stat-value negative" id="totalDespesasPeriodo">R$ 3.282,31</div>
+                <div class="stat-detail">Despesas do período</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">💵 Saldo Líquido</div>
+                <div class="stat-value positive" id="saldoLiquidoPeriodo">R$ 59,84</div>
+                <div class="stat-detail">Ganhos - Despesas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📈 Eficiência</div>
+                <div style="font-size: 0.9rem; line-height: 1.8;">
+                    <div>💰 Ganho/km hoje: <span id="ganhoKmHoje" style="font-weight: 700; color: var(--green);">R$ 0,00</span></div>
+                    <div>📅 Ganho/km mês: <span id="ganhoKmMes" style="font-weight: 700; color: var(--primary);">R$ 1,85</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTADO CORRIDAS -->
+        <div class="stats-grid" style="grid-template-columns: 1fr;">
+            <div class="stat-card" style="border: 2px solid var(--primary-light);">
+                <div class="stat-label">🚗 Resultado Corridas</div>
+                <div class="stat-value positive" id="resultadoCorridas">R$ 389,04</div>
+                <div class="stat-detail">Ganhos Uber/99 - Despesas de corridas</div>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="nav-btn active" onclick="mostrarTab('receitas', this)">💰 Receitas</button>
+            <button class="nav-btn" onclick="mostrarTab('despesas', this)">📊 Despesas</button>
+            <button class="nav-btn" onclick="mostrarTab('metas', this)">🎯 Metas</button>
+            <button class="nav-btn" onclick="mostrarTab('relatorio', this)">📈 Relatório</button>
+        </div>
+
+        <!-- TAB: RECEITAS -->
+        <div id="tab-receitas" class="tab-content">
+            <div class="card">
+                <div class="card-title">💰 Adicionar Receita</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Tipo</label>
+                        <select id="tipoReceita" class="input-field">
+                            <option value="saldo_inicial">Saldo Inicial</option>
+                            <option value="uber">Uber</option>
+                            <option value="99">99</option>
+                            <option value="salario">Salário</option>
+                            <option value="vale">Vale</option>
+                            <option value="extra">Extra</option>
+                            <option value="outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="valorReceita" step="0.01" class="input-field" placeholder="0,00">
+                    </div>
+                    <div class="input-group">
+                        <label>KM Rodados</label>
+                        <input type="number" id="kmReceita" step="0.1" class="input-field" placeholder="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Data</label>
+                        <input type="date" id="dataReceita" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Descrição</label>
+                        <input type="text" id="descReceita" class="input-field" placeholder="Ex: Corrida centro">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="adicionarReceita()">➕ Salvar Receita</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Receitas Cadastradas</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Valor</th>
+                                <th>KM</th>
+                                <th>Ganho/KM</th>
+                                <th>Descrição</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaReceitas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: DESPESAS -->
+        <div id="tab-despesas" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title">📊 Adicionar Despesa</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Categoria</label>
+                        <select id="categoriaDespesa" class="input-field">
+                            <option value="combustivel">⛽ Combustível</option>
+                            <option value="manutencao">🔧 Manutenção</option>
+                            <option value="alimentacao">🍔 Alimentação</option>
+                            <option value="pessoal">👤 Pessoal</option>
+                            <option value="contas">📄 Contas Fixas</option>
+                            <option value="lazer">🎮 Lazer</option>
+                            <option value="cartao">💳 Cartão</option>
+                            <option value="meta">🎯 Meta</option>
+                            <option value="geral">📋 Geral</option>
+                            <option value="outros">📦 Outros</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="valorDespesa" step="0.01" class="input-field" placeholder="0,00">
+                    </div>
+                    <div class="input-group">
+                        <label>Data</label>
+                        <input type="date" id="dataDespesa" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label>Descrição</label>
+                        <input type="text" id="descDespesa" class="input-field" placeholder="Ex: Gasolina Shell">
+                    </div>
+                </div>
+                <button class="btn btn-danger" onclick="adicionarDespesa()">➕ Salvar Despesa</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Despesas Cadastradas</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Descrição</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaDespesas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: METAS -->
+        <div id="tab-metas" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title">🎯 Caixinhas - Divisão do Saldo Geral</div>
+                <p style="font-size: 0.875rem; color: var(--text-sec); margin-bottom: 24px;">
+                    Base: <strong id="baseSaldoMeta">R$ 59,84</strong> - Valores calculados automaticamente
+                </p>
+
+                <div class="meta-item">
+                    <div class="meta-header">
+                        <div class="meta-info">
+                            <div class="meta-icon" style="background: #fed7aa;">eader>
 
     <div class="container">
         <!-- SALDO GERAL - VALORES HARDCODED -->
