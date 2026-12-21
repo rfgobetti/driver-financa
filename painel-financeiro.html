@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FinanceFlow v17 | Painel Financeiro</title>
+<title>Finance Flow</title>
 <style>
 :root {
   --primary: #6366f1;
@@ -675,7 +675,6 @@ input:checked + .slider:before {
   opacity: 0.5;
 }
 
-/* FAB MENU */
 .fab-container {
   position: fixed;
   bottom: 20px;
@@ -772,6 +771,139 @@ input:checked + .slider:before {
   font-size: 0.9375rem;
 }
 
+.comparison-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.comparison-row:last-child {
+  border-bottom: none;
+}
+
+.comparison-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.comparison-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.comparison-diff {
+  font-size: 0.875rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  display: inline-block;
+  font-weight: 600;
+}
+
+.comparison-diff.positive {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--success);
+}
+
+.comparison-diff.negative {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 2rem;
+  height: 200px;
+  padding: 1rem;
+  background: var(--bg);
+  border-radius: 10px;
+  margin-top: 1rem;
+}
+
+.bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bar-container {
+  width: 100%;
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  height: 150px;
+}
+
+.bar {
+  flex: 1;
+  border-radius: 8px 8px 0 0;
+  transition: all 0.5s ease;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.5rem;
+  color: white;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.bar.mes1 {
+  background: linear-gradient(180deg, var(--primary), var(--secondary));
+}
+
+.bar.mes2 {
+  background: linear-gradient(180deg, var(--accent), var(--secondary));
+}
+
+.bar-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.relatorio-section {
+  margin-bottom: 2.5rem;
+}
+
+.relatorio-section h4 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--bg);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.detail-label {
+  color: var(--text-muted);
+}
+
+.detail-value {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.detail-value.positive {
+  color: var(--success);
+}
+
+.detail-value.negative {
+  color: var(--danger);
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 0.75rem;
@@ -856,6 +988,20 @@ input:checked + .slider:before {
     width: 56px;
     height: 56px;
   }
+  
+  .comparison-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  
+  .bar-chart {
+    height: 150px;
+    gap: 1rem;
+  }
+  
+  .bar-container {
+    height: 100px;
+  }
 }
 
 @media (max-width: 390px) {
@@ -903,7 +1049,7 @@ input:checked + .slider:before {
         <path d="M12 2L2 7l10 5 10-5-10-5z"/>
         <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
       </svg>
-      <span>FinanceFlow v17</span>
+      <span>Finance Flow</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" onclick="openConfigModal()" title="Configurar Caixinhas">
@@ -922,7 +1068,6 @@ input:checked + .slider:before {
 </header>
 
 <div class="container">
-  <!-- ALERTA DE AJUSTE -->
   <div id="alertAjuste" style="display: none;" class="alert-warning">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -935,19 +1080,10 @@ input:checked + .slider:before {
     </div>
   </div>
 
-  <!-- DASHBOARD -->
   <div id="dashboard" class="tab-content active">
-    <div class="filter-bar">
-      <div class="form-group" style="margin: 0;">
-        <label class="form-label">Período</label>
-        <input type="month" id="filterPeriodo" class="form-input" onchange="aplicarFiltro()">
-      </div>
-      <button class="btn btn-secondary" onclick="limparFiltro()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-        </svg>
-        Limpar Filtro
-      </button>
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h3 style="margin-bottom: 0.5rem;">Mês Atual: <span id="mesAtualLabel"></span></h3>
+      <p style="color: var(--text-muted); font-size: 0.875rem;">Dados do mês atual sempre visíveis</p>
     </div>
 
     <div class="grid grid-4">
@@ -1028,6 +1164,120 @@ input:checked + .slider:before {
     <div class="card" style="margin-top: 1.5rem;">
       <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        Comparação Mensal
+      </h3>
+      <div class="form-row" style="margin-bottom: 1.5rem;">
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label">Mês 1</label>
+          <select class="form-select" id="comparacaoMes1" onchange="atualizarComparacao()">
+            <option value="">Selecione</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label">Mês 2</label>
+          <select class="form-select" id="comparacaoMes2" onchange="atualizarComparacao()">
+            <option value="">Selecione</option>
+          </select>
+        </div>
+      </div>
+      
+      <div id="comparacaoConteudo" style="display: none;">
+        <div class="comparison-row">
+          <div class="comparison-label">Ganhos Totais</div>
+          <div>
+            <div class="comparison-value" id="comp1Ganhos">R$ 0,00</div>
+            <div class="card-subtitle" id="comp1GanhosLabel">Mês 1</div>
+          </div>
+          <div>
+            <div class="comparison-value" id="comp2Ganhos">R$ 0,00</div>
+            <div style="margin-top: 0.25rem;">
+              <span class="comparison-diff" id="compDiffGanhos">0%</span>
+              <div class="card-subtitle" id="comp2GanhosLabel">Mês 2</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="comparison-row">
+          <div class="comparison-label">Despesas Totais</div>
+          <div>
+            <div class="comparison-value" id="comp1Despesas">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="comparison-value" id="comp2Despesas">R$ 0,00</div>
+            <div style="margin-top: 0.25rem;">
+              <span class="comparison-diff" id="compDiffDespesas">0%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="comparison-row">
+          <div class="comparison-label">Lucro Líquido</div>
+          <div>
+            <div class="comparison-value" id="comp1Lucro">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="comparison-value" id="comp2Lucro">R$ 0,00</div>
+            <div style="margin-top: 0.25rem;">
+              <span class="comparison-diff" id="compDiffLucro">0%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="comparison-row">
+          <div class="comparison-label">Ganho por KM</div>
+          <div>
+            <div class="comparison-value" id="comp1GanhoKm">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="comparison-value" id="comp2GanhoKm">R$ 0,00</div>
+          </div>
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+          <h4 style="margin-bottom: 1rem; font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase;">Gráfico Comparativo</h4>
+          <div class="bar-chart" id="barChart">
+            <div class="bar-group">
+              <div class="bar-container">
+                <div class="bar mes1" id="bar1Ganhos" style="height: 0%;"></div>
+                <div class="bar mes2" id="bar2Ganhos" style="height: 0%;"></div>
+              </div>
+              <div class="bar-label">Ganhos</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-container">
+                <div class="bar mes1" id="bar1Despesas" style="height: 0%;"></div>
+                <div class="bar mes2" id="bar2Despesas" style="height: 0%;"></div>
+              </div>
+              <div class="bar-label">Despesas</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-container">
+                <div class="bar mes1" id="bar1Lucro" style="height: 0%;"></div>
+                <div class="bar mes2" id="bar2Lucro" style="height: 0%;"></div>
+              </div>
+              <div class="bar-label">Lucro</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="comparacaoVazia" class="empty-state" style="padding: 2rem 1rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        <div>Selecione dois meses para comparar</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+      <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
         </svg>
         Histórico de Ajustes
@@ -1036,7 +1286,6 @@ input:checked + .slider:before {
     </div>
   </div>
 
-  <!-- RECEITAS -->
   <div id="receitas" class="tab-content">
     <div class="card">
       <h3 style="margin-bottom: 1.5rem;">Nova Receita</h3>
@@ -1099,7 +1348,6 @@ input:checked + .slider:before {
     </div>
   </div>
 
-  <!-- DESPESAS -->
   <div id="despesas" class="tab-content">
     <div class="card">
       <h3 style="margin-bottom: 1.5rem;">Nova Despesa</h3>
@@ -1166,7 +1414,6 @@ input:checked + .slider:before {
     </div>
   </div>
 
-  <!-- METAS -->
   <div id="metas" class="tab-content">
     <div class="card">
       <div class="toggle-group">
@@ -1187,11 +1434,10 @@ input:checked + .slider:before {
     <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem;" id="metasGrid"></div>
   </div>
 
-  <!-- RELATÓRIO -->
   <div id="relatorio" class="tab-content">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-        <h3>Relatório Completo</h3>
+        <h3>Relatório Mensal</h3>
         <button class="btn btn-primary" onclick="window.print()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="6 9 6 2 18 2 18 9"/>
@@ -1203,15 +1449,18 @@ input:checked + .slider:before {
       </div>
 
       <div class="filter-bar">
-        <div class="form-group" style="margin: 0;">
-          <label class="form-label">Data Inicial</label>
-          <input type="date" id="relatorioDataInicio" class="form-input">
+        <div class="form-group" style="margin: 0; flex: 1; max-width: 300px;">
+          <label class="form-label">Selecione o Mês</label>
+          <select class="form-select" id="monthSelector">
+            <option value="">Selecione o mês</option>
+          </select>
         </div>
-        <div class="form-group" style="margin: 0;">
-          <label class="form-label">Data Final</label>
-          <input type="date" id="relatorioDataFim" class="form-input">
-        </div>
-        <button class="btn btn-secondary" onclick="gerarRelatorio()">Filtrar</button>
+        <button class="btn btn-primary" onclick="gerarRelatorio()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          Gerar Relatório
+        </button>
       </div>
 
       <div id="relatorioConteudo"></div>
@@ -1219,7 +1468,6 @@ input:checked + .slider:before {
   </div>
 </div>
 
-<!-- FAB MENU -->
 <div class="fab-container">
   <div class="fab-menu" id="fabMenu">
     <div class="fab-item active" onclick="switchTab('dashboard', this)">
@@ -1275,7 +1523,6 @@ input:checked + .slider:before {
   </button>
 </div>
 
-<!-- MODAL CONFIGURAÇÃO CAIXINHAS -->
 <div id="modalConfig" class="modal-overlay">
   <div class="modal">
     <div class="modal-header">
@@ -1320,7 +1567,6 @@ input:checked + .slider:before {
   </div>
 </div>
 
-<!-- MODAL CONFIRMAÇÃO -->
 <div id="modalConfirm" class="modal-overlay">
   <div class="modal">
     <div class="modal-header">
@@ -1334,7 +1580,6 @@ input:checked + .slider:before {
   </div>
 </div>
 
-<!-- MODAL AJUSTE AUTOMÁTICO -->
 <div id="modalAjuste" class="modal-overlay">
   <div class="modal">
     <div class="modal-icon warning">
@@ -1355,7 +1600,6 @@ input:checked + .slider:before {
   </div>
 </div>
 
-<!-- TOAST -->
 <div id="toast" class="toast">
   <div class="toast-icon">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -1369,7 +1613,6 @@ input:checked + .slider:before {
 </div>
 
 <script>
-// ====== STATE ======
 let state = {
   receitas: [],
   despesas: [],
@@ -1381,15 +1624,11 @@ let state = {
     ],
     baseMetas: 'liquido'
   },
-  filtro: {
-    periodo: null
-  },
   fabOpen: false,
   ajusteHistorico: [],
   ultimoAjuste: null
 };
 
-// ====== INIT ======
 document.addEventListener('DOMContentLoaded', () => {
   carregarDados();
   verificarPrimeiraVez();
@@ -1402,7 +1641,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
   
+  atualizarLabelMesAtual();
   atualizarUI();
+  popularRelatorioMeses();
 });
 
 function verificarPrimeiraVez() {
@@ -1447,7 +1688,6 @@ function salvarDados() {
   localStorage.setItem('financeFlow_ajuste_historico', JSON.stringify(state.ajusteHistorico));
 }
 
-// ====== FAB MENU ======
 function toggleFab() {
   state.fabOpen = !state.fabOpen;
   const fabMenu = document.getElementById('fabMenu');
@@ -1476,10 +1716,13 @@ function switchTab(tabName, element) {
   }
   
   if (tabName === 'metas') renderizarMetas();
-  if (tabName === 'relatorio') gerarRelatorio();
+  if (tabName === 'relatorio') popularRelatorioMeses();
+  if (tabName === 'dashboard') {
+    atualizarLabelMesAtual();
+    preencherSeletoresComparacao();
+  }
 }
 
-// ====== MODAIS ======
 function openModal(id) {
   document.getElementById(id).classList.add('show');
 }
@@ -1522,7 +1765,6 @@ function showToast(title, message) {
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-// ====== CONFIGURAÇÃO ======
 function salvarConfiguracao(e) {
   e.preventDefault();
   
@@ -1558,7 +1800,6 @@ function salvarConfiguracao(e) {
   atualizarUI();
 }
 
-// ====== RECEITAS ======
 function salvarReceita(e) {
   e.preventDefault();
   
@@ -1579,6 +1820,7 @@ function salvarReceita(e) {
   showToast('Receita Adicionada', `R$ ${receita.valor.toFixed(2)} registrada`);
   verificarAjusteAutomatico();
   atualizarUI();
+  popularRelatorioMeses();
 }
 
 function excluirReceita(id) {
@@ -1588,10 +1830,10 @@ function excluirReceita(id) {
     showToast('Operação concluída', 'Receita excluída com sucesso');
     verificarAjusteAutomatico();
     atualizarUI();
+    popularRelatorioMeses();
   });
 }
 
-// ====== DESPESAS ======
 function salvarDespesa(e) {
   e.preventDefault();
   
@@ -1612,6 +1854,7 @@ function salvarDespesa(e) {
   showToast('Despesa Adicionada', `R$ ${despesa.valor.toFixed(2)} registrada`);
   verificarAjusteAutomatico();
   atualizarUI();
+  popularRelatorioMeses();
 }
 
 function excluirDespesa(id) {
@@ -1621,31 +1864,48 @@ function excluirDespesa(id) {
     showToast('Operação concluída', 'Despesa excluída com sucesso');
     verificarAjusteAutomatico();
     atualizarUI();
+    popularRelatorioMeses();
   });
 }
 
-// ====== CÁLCULOS E AJUSTE AUTOMÁTICO ======
-function getDadosFiltrados() {
-  let receitas = [...state.receitas];
-  let despesas = [...state.despesas];
+function getDadosMesAtual() {
+  const hoje = new Date();
+  const ano = hoje.getFullYear();
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0');
   
-  if (state.filtro.periodo) {
-    const [ano, mes] = state.filtro.periodo.split('-');
-    receitas = receitas.filter(r => {
-      const [anoR, mesR] = r.data.split('-');
-      return anoR === ano && mesR === mes;
-    });
-    despesas = despesas.filter(d => {
-      const [anoD, mesD] = d.data.split('-');
-      return anoD === ano && mesD === mes;
-    });
-  }
+  const receitas = state.receitas.filter(r => {
+    const [anoR, mesR] = r.data.split('-');
+    return anoR === String(ano) && mesR === mes;
+  });
+  
+  const despesas = state.despesas.filter(d => {
+    const [anoD, mesD] = d.data.split('-');
+    return anoD === String(ano) && mesD === mes;
+  });
   
   return { receitas, despesas };
 }
 
-function calcularTotais() {
-  const { receitas, despesas } = getDadosFiltrados();
+function getDadosMes(anoMes) {
+  if (!anoMes) return { receitas: [], despesas: [] };
+  
+  const [ano, mes] = anoMes.split('-');
+  
+  const receitas = state.receitas.filter(r => {
+    const [anoR, mesR] = r.data.split('-');
+    return anoR === ano && mesR === mes;
+  });
+  
+  const despesas = state.despesas.filter(d => {
+    const [anoD, mesD] = d.data.split('-');
+    return anoD === ano && mesD === mes;
+  });
+  
+  return { receitas, despesas };
+}
+
+function calcularTotaisMes(dados) {
+  const { receitas, despesas } = dados;
   
   const totalReceitas = receitas.reduce((sum, r) => sum + r.valor, 0);
   const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
@@ -1655,13 +1915,30 @@ function calcularTotais() {
     .filter(r => r.tipo === 'Uber' || r.tipo === '99')
     .reduce((sum, r) => sum + r.valor, 0);
   
-  const receitasExtras = receitas
-    .filter(r => r.tipo === 'Salário' || r.tipo === 'Extra')
+  const ganhosUber = receitas
+    .filter(r => r.tipo === 'Uber')
     .reduce((sum, r) => sum + r.valor, 0);
   
-  // Só desconta despesas marcadas como "de corrida"
+  const ganhos99 = receitas
+    .filter(r => r.tipo === '99')
+    .reduce((sum, r) => sum + r.valor, 0);
+  
+  const ganhosSalario = receitas
+    .filter(r => r.tipo === 'Salário')
+    .reduce((sum, r) => sum + r.valor, 0);
+  
+  const ganhosExtras = receitas
+    .filter(r => r.tipo === 'Extra')
+    .reduce((sum, r) => sum + r.valor, 0);
+  
+  const receitasExtras = ganhosSalario + ganhosExtras;
+  
   const despesasCorrida = despesas
     .filter(d => d.despesaCorrida === true)
+    .reduce((sum, d) => sum + d.valor, 0);
+  
+  const despesasPessoais = despesas
+    .filter(d => d.despesaCorrida !== true)
     .reduce((sum, d) => sum + d.valor, 0);
   
   const ganhoLiquidoCorridas = ganhosApp - despesasCorrida;
@@ -1674,9 +1951,14 @@ function calcularTotais() {
     totalDespesas,
     saldoTotal,
     ganhosApp,
+    ganhosUber,
+    ganhos99,
+    ganhosSalario,
+    ganhosExtras,
     receitasExtras,
     ganhoLiquidoCorridas,
     despesasCorrida,
+    despesasPessoais,
     kmTotal,
     ganhoKm
   };
@@ -1687,16 +1969,15 @@ function calcularCaixinhas(base, forcarRecalculo = false) {
     return sum + (base * c.percentual / 100);
   }, 0);
   
-  // Aplicar ajuste automático se saldo negativo
+  const saldoTotal = calcularTotaisMes(getDadosMesAtual()).saldoTotal;
+  
   let valorAjuste = 0;
   let saldoDevedor = 0;
-  const saldoTotal = calcularTotais().saldoTotal;
   
   if (saldoTotal < 0) {
     valorAjuste = Math.abs(saldoTotal);
     
     if (totalCaixinhasOriginal >= valorAjuste) {
-      // Deduz proporcionalmente das caixinhas
       const fatorAjuste = (totalCaixinhasOriginal - valorAjuste) / totalCaixinhasOriginal;
       return state.config.caixinhas.map(caixa => ({
         ...caixa,
@@ -1705,7 +1986,6 @@ function calcularCaixinhas(base, forcarRecalculo = false) {
         ajustado: true
       }));
     } else {
-      // Zerar caixinhas e calcular saldo devedor
       saldoDevedor = valorAjuste - totalCaixinhasOriginal;
       return state.config.caixinhas.map(caixa => ({
         ...caixa,
@@ -1726,7 +2006,7 @@ function calcularCaixinhas(base, forcarRecalculo = false) {
 }
 
 function verificarAjusteAutomatico() {
-  const totais = calcularTotais();
+  const totais = calcularTotaisMes(getDadosMesAtual());
   const saldoTotal = totais.saldoTotal;
   
   if (saldoTotal < 0) {
@@ -1735,7 +2015,6 @@ function verificarAjusteAutomatico() {
     const totalCaixinhas = caixinhas.reduce((sum, c) => sum + c.valor, 0);
     const valorAjuste = Math.abs(saldoTotal);
     
-    // Registrar no histórico se mudou
     if (!state.ultimoAjuste || Math.abs(state.ultimoAjuste.valor - valorAjuste) > 0.01) {
       const ajuste = {
         id: Date.now(),
@@ -1750,7 +2029,6 @@ function verificarAjusteAutomatico() {
       if (state.ajusteHistorico.length > 50) state.ajusteHistorico.pop();
       state.ultimoAjuste = ajuste;
       
-      // Mostrar modal de aviso
       mostrarModalAjuste(ajuste);
       salvarDados();
     }
@@ -1775,19 +2053,22 @@ function mostrarModalAjuste(ajuste) {
   openModal('modalAjuste');
 }
 
-// ====== UI UPDATE ======
+function atualizarLabelMesAtual() {
+  const hoje = new Date();
+  const mesNome = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  document.getElementById('mesAtualLabel').textContent = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+}
+
 function atualizarUI() {
-  const totais = calcularTotais();
+  const totais = calcularTotaisMes(getDadosMesAtual());
   const base = state.config.baseMetas === 'total' ? totais.saldoTotal : totais.ganhoLiquidoCorridas;
   const caixinhas = calcularCaixinhas(base >= 0 ? base : 0);
   const caixinhasTotal = caixinhas.reduce((sum, c) => sum + c.valor, 0);
   
-  // Saldo Total
   const saldoEl = document.getElementById('saldoTotal');
   saldoEl.textContent = formatarMoeda(totais.saldoTotal);
   saldoEl.className = 'card-value' + (totais.saldoTotal < 0 ? ' negative' : '');
   
-  // Saldo Devedor
   const saldoTotal = totais.saldoTotal;
   const saldoDevedorInfo = document.getElementById('saldoDevedorInfo');
   if (saldoTotal < 0) {
@@ -1805,10 +2086,8 @@ function atualizarUI() {
     saldoDevedorInfo.style.display = 'none';
   }
   
-  // Caixinhas Total
   document.getElementById('caixinhasTotal').textContent = formatarMoeda(caixinhasTotal);
   
-  // Ajuste Info
   const ajusteInfo = document.getElementById('ajusteInfo');
   const alertAjuste = document.getElementById('alertAjuste');
   const ajustado = caixinhas.some(c => c.ajustado);
@@ -1839,7 +2118,7 @@ function atualizarUI() {
 }
 
 function renderizarTabelaReceitas() {
-  const { receitas } = getDadosFiltrados();
+  const { receitas } = getDadosMesAtual();
   const tbody = document.getElementById('tbodyReceitas');
   
   if (receitas.length === 0) {
@@ -1878,7 +2157,7 @@ function renderizarTabelaReceitas() {
 }
 
 function renderizarTabelaDespesas() {
-  const { despesas } = getDadosFiltrados();
+  const { despesas } = getDadosMesAtual();
   const tbody = document.getElementById('tbodyDespesas');
   
   if (despesas.length === 0) {
@@ -1917,7 +2196,7 @@ function renderizarTabelaDespesas() {
 }
 
 function renderizarMetas() {
-  const totais = calcularTotais();
+  const totais = calcularTotaisMes(getDadosMesAtual());
   const base = state.config.baseMetas === 'total' ? totais.saldoTotal : totais.ganhoLiquidoCorridas;
   const basePositiva = base >= 0 ? base : 0;
   const baseLabel = state.config.baseMetas === 'total' ? 'Saldo Total' : 'Ganho Líquido Corridas';
@@ -2001,19 +2280,143 @@ function renderizarHistoricoAjustes() {
   `).join('');
 }
 
-// ====== FILTROS ======
-function aplicarFiltro() {
-  state.filtro.periodo = document.getElementById('filterPeriodo').value || null;
-  atualizarUI();
+function preencherSeletoresComparacao() {
+  const meses = getMesesDisponiveis();
+  const select1 = document.getElementById('comparacaoMes1');
+  const select2 = document.getElementById('comparacaoMes2');
+  
+  const options = meses.map(m => `<option value="${m.valor}">${m.label}</option>`).join('');
+  
+  select1.innerHTML = '<option value="">Selecione</option>' + options;
+  select2.innerHTML = '<option value="">Selecione</option>' + options;
 }
 
-function limparFiltro() {
-  state.filtro.periodo = null;
-  document.getElementById('filterPeriodo').value = '';
-  atualizarUI();
+function getMesesDisponiveis() {
+  const mesesSet = new Set();
+  
+  [...state.receitas, ...state.despesas].forEach(item => {
+    const [ano, mes] = item.data.split('-');
+    mesesSet.add(`${ano}-${mes}`);
+  });
+  
+  const meses = Array.from(mesesSet).sort().reverse();
+  
+  return meses.map(am => {
+    const [ano, mes] = am.split('-');
+    const data = new Date(parseInt(ano), parseInt(mes) - 1);
+    const label = data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    return {
+      valor: am,
+      label: label.charAt(0).toUpperCase() + label.slice(1)
+    };
+  });
 }
 
-// ====== METAS TOGGLE ======
+function atualizarComparacao() {
+  const mes1 = document.getElementById('comparacaoMes1').value;
+  const mes2 = document.getElementById('comparacaoMes2').value;
+  
+  const conteudo = document.getElementById('comparacaoConteudo');
+  const vazio = document.getElementById('comparacaoVazia');
+  
+  if (!mes1 || !mes2) {
+    conteudo.style.display = 'none';
+    vazio.style.display = 'block';
+    return;
+  }
+  
+  conteudo.style.display = 'block';
+  vazio.style.display = 'none';
+  
+  const dados1 = calcularTotaisMes(getDadosMes(mes1));
+  const dados2 = calcularTotaisMes(getDadosMes(mes2));
+  
+  const [ano1, m1] = mes1.split('-');
+  const [ano2, m2] = mes2.split('-');
+  const data1 = new Date(parseInt(ano1), parseInt(m1) - 1);
+  const data2 = new Date(parseInt(ano2), parseInt(m2) - 1);
+  const label1 = data1.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+  const label2 = data2.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+  
+  document.getElementById('comp1GanhosLabel').textContent = label1;
+  document.getElementById('comp2GanhosLabel').textContent = label2;
+  
+  document.getElementById('comp1Ganhos').textContent = formatarMoeda(dados1.totalReceitas);
+  document.getElementById('comp2Ganhos').textContent = formatarMoeda(dados2.totalReceitas);
+  
+  const diffGanhos = calcularDiferenca(dados1.totalReceitas, dados2.totalReceitas);
+  const diffGanhosEl = document.getElementById('compDiffGanhos');
+  diffGanhosEl.textContent = diffGanhos.text;
+  diffGanhosEl.className = 'comparison-diff ' + diffGanhos.classe;
+  
+  document.getElementById('comp1Despesas').textContent = formatarMoeda(dados1.totalDespesas);
+  document.getElementById('comp2Despesas').textContent = formatarMoeda(dados2.totalDespesas);
+  
+  const diffDespesas = calcularDiferenca(dados1.totalDespesas, dados2.totalDespesas);
+  const diffDespesasEl = document.getElementById('compDiffDespesas');
+  diffDespesasEl.textContent = diffDespesas.text;
+  diffDespesasEl.className = 'comparison-diff ' + (diffDespesas.valor > 0 ? 'negative' : 'positive');
+  
+  document.getElementById('comp1Lucro').textContent = formatarMoeda(dados1.saldoTotal);
+  document.getElementById('comp2Lucro').textContent = formatarMoeda(dados2.saldoTotal);
+  
+  const diffLucro = calcularDiferenca(dados1.saldoTotal, dados2.saldoTotal);
+  const diffLucroEl = document.getElementById('compDiffLucro');
+  diffLucroEl.textContent = diffLucro.text;
+  diffLucroEl.className = 'comparison-diff ' + diffLucro.classe;
+  
+  document.getElementById('comp1GanhoKm').textContent = formatarMoeda(dados1.ganhoKm);
+  document.getElementById('comp2GanhoKm').textContent = formatarMoeda(dados2.ganhoKm);
+  
+  atualizarGraficoBarras(dados1, dados2);
+}
+
+function calcularDiferenca(valor1, valor2) {
+  if (valor1 === 0) {
+    return { valor: 0, text: 'N/A', classe: '' };
+  }
+  
+  const diferenca = ((valor2 - valor1) / Math.abs(valor1)) * 100;
+  const sinal = diferenca >= 0 ? '+' : '';
+  
+  return {
+    valor: diferenca,
+    text: `${sinal}${diferenca.toFixed(1)}%`,
+    classe: diferenca >= 0 ? 'positive' : 'negative'
+  };
+}
+
+function atualizarGraficoBarras(dados1, dados2) {
+  const maxGanhos = Math.max(dados1.totalReceitas, dados2.totalReceitas) || 1;
+  const maxDespesas = Math.max(dados1.totalDespesas, dados2.totalDespesas) || 1;
+  const maxLucro = Math.max(Math.abs(dados1.saldoTotal), Math.abs(dados2.saldoTotal)) || 1;
+  
+  const bar1Ganhos = document.getElementById('bar1Ganhos');
+  const bar2Ganhos = document.getElementById('bar2Ganhos');
+  bar1Ganhos.style.height = `${(dados1.totalReceitas / maxGanhos) * 100}%`;
+  bar2Ganhos.style.height = `${(dados2.totalReceitas / maxGanhos) * 100}%`;
+  bar1Ganhos.textContent = dados1.totalReceitas > 0 ? formatarMoeda(dados1.totalReceitas) : '';
+  bar2Ganhos.textContent = dados2.totalReceitas > 0 ? formatarMoeda(dados2.totalReceitas) : '';
+  
+  const bar1Despesas = document.getElementById('bar1Despesas');
+  const bar2Despesas = document.getElementById('bar2Despesas');
+  bar1Despesas.style.height = `${(dados1.totalDespesas / maxDespesas) * 100}%`;
+  bar2Despesas.style.height = `${(dados2.totalDespesas / maxDespesas) * 100}%`;
+  bar1Despesas.textContent = dados1.totalDespesas > 0 ? formatarMoeda(dados1.totalDespesas) : '';
+  bar2Despesas.textContent = dados2.totalDespesas > 0 ? formatarMoeda(dados2.totalDespesas) : '';
+  
+  const bar1Lucro = document.getElementById('bar1Lucro');
+  const bar2Lucro = document.getElementById('bar2Lucro');
+  const altura1Lucro = (Math.abs(dados1.saldoTotal) / maxLucro) * 100;
+  const altura2Lucro = (Math.abs(dados2.saldoTotal) / maxLucro) * 100;
+  bar1Lucro.style.height = `${altura1Lucro}%`;
+  bar2Lucro.style.height = `${altura2Lucro}%`;
+  bar1Lucro.style.background = dados1.saldoTotal >= 0 ? 'linear-gradient(180deg, var(--success), #14b8a6)' : 'linear-gradient(180deg, var(--danger), #f87171)';
+  bar2Lucro.style.background = dados2.saldoTotal >= 0 ? 'linear-gradient(180deg, var(--accent), var(--secondary))' : 'linear-gradient(180deg, var(--danger), #f87171)';
+  bar1Lucro.textContent = dados1.saldoTotal !== 0 ? formatarMoeda(dados1.saldoTotal) : '';
+  bar2Lucro.textContent = dados2.saldoTotal !== 0 ? formatarMoeda(dados2.saldoTotal) : '';
+}
+
 function toggleBaseMetas() {
   state.config.baseMetas = document.getElementById('baseMetas').checked ? 'total' : 'liquido';
   salvarDados();
@@ -2027,109 +2430,158 @@ function atualizarLabelToggle() {
     state.config.baseMetas === 'total' ? 'Saldo Total' : 'Ganho Líquido Corridas';
 }
 
-// ====== RELATÓRIO ======
+function popularRelatorioMeses() {
+  const meses = getMesesDisponiveis();
+  const select = document.getElementById('monthSelector');
+  
+  if (meses.length === 0) {
+    select.innerHTML = '<option value="">Nenhum lançamento</option>';
+    return;
+  }
+  
+  select.innerHTML = '<option value="">Selecione o mês</option>' + 
+    meses.map(m => `<option value="${m.valor}">${m.label}</option>`).join('');
+}
+
 function gerarRelatorio() {
-  let receitas = [...state.receitas];
-  let despesas = [...state.despesas];
+  const mes = document.getElementById('monthSelector').value;
   
-  const dataInicio = document.getElementById('relatorioDataInicio').value;
-  const dataFim = document.getElementById('relatorioDataFim').value;
-  
-  if (dataInicio) {
-    receitas = receitas.filter(r => r.data >= dataInicio);
-    despesas = despesas.filter(d => d.data >= dataInicio);
-  }
-  if (dataFim) {
-    receitas = receitas.filter(r => r.data <= dataFim);
-    despesas = despesas.filter(d => d.data <= dataFim);
+  if (!mes) {
+    showToast('Atenção', 'Selecione um mês para gerar o relatório');
+    return;
   }
   
-  const totalReceitas = receitas.reduce((sum, r) => sum + r.valor, 0);
-  const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
-  const saldo = totalReceitas - totalDespesas;
+  const { receitas, despesas } = getDadosMes(mes);
   
-  const despesasCorrida = despesas.filter(d => d.despesaCorrida).reduce((sum, d) => sum + d.valor, 0);
+  if (receitas.length === 0 && despesas.length === 0) {
+    document.getElementById('relatorioConteudo').innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <div>Nenhum dado encontrado para este mês</div>
+      </div>
+    `;
+    return;
+  }
+  
+  const totais = calcularTotaisMes({ receitas, despesas });
+  const [ano, m] = mes.split('-');
+  const data = new Date(parseInt(ano), parseInt(m) - 1);
+  const mesNome = data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const mesFormatado = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+  
+  const todasTransacoes = [
+    ...receitas.map(r => ({
+      data: r.data,
+      tipo: 'Receita',
+      descricao: r.descricao || r.tipo,
+      valor: r.valor,
+      categoria: r.tipo,
+      badge: 'badge-info'
+    })),
+    ...despesas.map(d => ({
+      data: d.data,
+      tipo: 'Despesa',
+      descricao: d.descricao || d.categoria,
+      valor: -d.valor,
+      categoria: d.categoria,
+      badge: 'badge-danger',
+      despesaCorrida: d.despesaCorrida
+    }))
+  ].sort((a, b) => new Date(b.data) - new Date(a.data));
   
   const conteudo = document.getElementById('relatorioConteudo');
   
   conteudo.innerHTML = `
-    <div style="margin-bottom: 2rem;">
-      <h4 style="margin-bottom: 1rem;">Resumo Financeiro</h4>
-      <div class="grid grid-4">
-        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
-          <div style="font-size: 0.875rem; color: var(--text-muted);">Total Receitas</div>
-          <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">${formatarMoeda(totalReceitas)}</div>
-        </div>
-        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
-          <div style="font-size: 0.875rem; color: var(--text-muted);">Total Despesas</div>
-          <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">${formatarMoeda(totalDespesas)}</div>
-        </div>
-        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
-          <div style="font-size: 0.875rem; color: var(--text-muted);">Saldo</div>
-          <div style="font-size: 1.5rem; font-weight: 700; color: ${saldo >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatarMoeda(saldo)}</div>
-        </div>
-        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
-          <div style="font-size: 0.875rem; color: var(--text-muted);">Desp. de Corrida</div>
-          <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);">${formatarMoeda(despesasCorrida)}</div>
-        </div>
+    <div class="relatorio-section">
+      <h4>Seção 1: Lançamentos do Mês - ${mesFormatado}</h4>
+      <div class="table-wrapper" style="margin-bottom: 1.5rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Descrição</th>
+              <th>Valor</th>
+              <th>Categoria</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${todasTransacoes.length > 0 ? todasTransacoes.map(t => `
+              <tr>
+                <td>${formatarData(t.data)}</td>
+                <td><span class="badge ${t.badge}">${t.tipo}</span></td>
+                <td>${t.descricao}</td>
+                <td style="font-weight: 600; color: ${t.valor >= 0 ? 'var(--success)' : 'var(--danger)'};">
+                  ${formatarMoeda(t.valor)}
+                </td>
+                <td style="color: var(--text-muted);">
+                  ${t.categoria}
+                  ${t.despesaCorrida ? ' <span class="badge badge-warning" style="font-size: 0.65rem;">☑️</span>' : ''}
+                </td>
+              </tr>
+            `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhum lançamento no mês</td></tr>'}
+          </tbody>
+        </table>
       </div>
     </div>
     
-    <h4 style="margin: 2rem 0 1rem 0;">Receitas (${receitas.length})</h4>
-    <div class="table-wrapper" style="margin-bottom: 2rem;">
-      <table>
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Tipo</th>
-            <th>Valor</th>
-            <th>KM</th>
-            <th>Descrição</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${receitas.length > 0 ? receitas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(r => `
-            <tr>
-              <td>${formatarData(r.data)}</td>
-              <td>${r.tipo}</td>
-              <td>${formatarMoeda(r.valor)}</td>
-              <td>${r.km || 0}</td>
-              <td>${r.descricao || '-'}</td>
-            </tr>
-          `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhuma receita no período</td></tr>'}
-        </tbody>
-      </table>
+    <div class="relatorio-section">
+      <h4>Seção 2: Totais</h4>
+      <div class="detail-row">
+        <span class="detail-label">Total Ganhos:</span>
+        <span class="detail-value positive">${formatarMoeda(totais.totalReceitas)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Total Despesas:</span>
+        <span class="detail-value negative">${formatarMoeda(totais.totalDespesas)}</span>
+      </div>
+      <div class="detail-row" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1)); border: 2px solid var(--primary);">
+        <span class="detail-label" style="font-weight: 700; color: var(--text);">Saldo do Mês:</span>
+        <span class="detail-value" style="font-size: 1.25rem; color: ${totais.saldoTotal >= 0 ? 'var(--success)' : 'var(--danger)'};">
+          ${formatarMoeda(totais.saldoTotal)}
+        </span>
+      </div>
     </div>
     
-    <h4 style="margin: 2rem 0 1rem 0;">Despesas (${despesas.length})</h4>
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Categoria</th>
-            <th>Valor</th>
-            <th>Tipo</th>
-            <th>Descrição</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${despesas.length > 0 ? despesas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(d => `
-            <tr>
-              <td>${formatarData(d.data)}</td>
-              <td>${d.categoria}</td>
-              <td>${formatarMoeda(d.valor)}</td>
-              <td>${d.despesaCorrida ? '<span class="badge badge-warning">Corrida</span>' : 'Normal'}</td>
-              <td>${d.descricao || '-'}</td>
-            </tr>
-          `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhuma despesa no período</td></tr>'}
-        </tbody>
-      </table>
+    <div class="relatorio-section">
+      <h4>Seção 3: Detalhamento de Relações</h4>
+      <div class="detail-row">
+        <span class="detail-label">Ganhos Uber:</span>
+        <span class="detail-value">${formatarMoeda(totais.ganhosUber)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Ganhos 99:</span>
+        <span class="detail-value">${formatarMoeda(totais.ganhos99)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Ganhos Salário:</span>
+        <span class="detail-value">${formatarMoeda(totais.ganhosSalario)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Ganhos Extras:</span>
+        <span class="detail-value">${formatarMoeda(totais.ganhosExtras)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Despesas Corrida (☑️):</span>
+        <span class="detail-value">${formatarMoeda(totais.despesasCorrida)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Despesas Pessoais (sem ☑️):</span>
+        <span class="detail-value">${formatarMoeda(totais.despesasPessoais)}</span>
+      </div>
+      <div class="detail-row" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(20, 184, 166, 0.1)); border: 2px solid var(--success);">
+        <span class="detail-label" style="font-weight: 700; color: var(--text);">Lucro Líquido Corridas:</span>
+        <span class="detail-value" style="font-size: 1.25rem; color: ${totais.ganhoLiquidoCorridas >= 0 ? 'var(--success)' : 'var(--danger)'};">
+          ${formatarMoeda(totais.ganhoLiquidoCorridas)}
+        </span>
+      </div>
     </div>
   `;
 }
 
-// ====== UTILS ======
 function formatarMoeda(valor) {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -2151,7 +2603,6 @@ function toggleTheme() {
   localStorage.setItem('theme', newTheme);
 }
 
-// Fechar modais ao clicar fora
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) {
@@ -2160,7 +2611,6 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
   });
 });
 
-// Fechar FAB ao clicar fora
 document.addEventListener('click', (e) => {
   if (!e.target.closest('.fab-container') && state.fabOpen) {
     toggleFab();
