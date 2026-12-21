@@ -2022,7 +2022,7 @@ function editarReceita(id) {
   document.getElementById('receitaData').value = receita.data;
   document.getElementById('receitaDescricao').value = receita.descricao || '';
   
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  abrirModalEdicao('formReceita','receitaFormTitle');
 }
 
 function cancelarEdicaoReceita() {
@@ -2030,6 +2030,7 @@ function cancelarEdicaoReceita() {
 }
 
 function resetarFormReceita() {
+  fecharModalEdicao();
   state.editingId = null;
   state.editingType = null;
   
@@ -2096,7 +2097,7 @@ function editarDespesa(id) {
   document.getElementById('despesaDescricao').value = despesa.descricao || '';
   document.getElementById('despesaCorrida').checked = despesa.despesaCorrida;
   
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  abrirModalEdicao('formDespesa','despesaFormTitle');
 }
 
 function cancelarEdicaoDespesa() {
@@ -2104,6 +2105,7 @@ function cancelarEdicaoDespesa() {
 }
 
 function resetarFormDespesa() {
+  fecharModalEdicao();
   state.editingId = null;
   state.editingType = null;
   
@@ -2975,5 +2977,45 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPro
 async function instalarPWA(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}else{alert('No Chrome: menu ⋮ > Instalar app / Adicionar à tela inicial');}}
 </script>
 <button id="btnInstalarPWA" onclick="instalarPWA()" style="display:none;position:fixed;left:16px;bottom:96px;z-index:10000;background:#6c5ce7;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35)">📲 Instalar app</button>
+
+<!-- MODAL DE EDIÇÃO (receita/despesa) -->
+<div id="modalEditar" class="modal-overlay" onclick="if(event.target===this)cancelarEdicaoModal()">
+  <div class="modal">
+    <div id="modalEditarBody"></div>
+  </div>
+</div>
+
+<script>
+// ====== EDITAR EM MODAL NO APP ======
+let _editHome=null;
+function abrirModalEdicao(formId,titleId){
+  const form=document.getElementById(formId), title=document.getElementById(titleId);
+  if(!form||!title) return;
+  if(!_editHome){
+    _editHome={formId,titleId,parent:form.parentNode,next:form.nextSibling};
+    const body=document.getElementById('modalEditarBody');
+    body.appendChild(title); body.appendChild(form);
+  }
+  document.getElementById('modalEditar').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function fecharModalEdicao(){
+  const m=document.getElementById('modalEditar');
+  if(m) m.classList.remove('show');
+  document.body.style.overflow='';
+  if(_editHome){
+    const form=document.getElementById(_editHome.formId), title=document.getElementById(_editHome.titleId);
+    _editHome.parent.insertBefore(title,_editHome.next);
+    _editHome.parent.insertBefore(form,_editHome.next);
+    _editHome=null;
+  }
+}
+function cancelarEdicaoModal(){
+  if(state.editingType==='receita') cancelarEdicaoReceita();
+  else if(state.editingType==='despesa') cancelarEdicaoDespesa();
+  else fecharModalEdicao();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('modalEditar').classList.contains('show'))cancelarEdicaoModal();});
+</script>
 </body>
 </html>
