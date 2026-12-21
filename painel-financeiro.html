@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FinanceFlow | Painel Financeiro</title>
+<title>FinanceFlow v17 | Painel Financeiro</title>
 <style>
 :root {
   --primary: #6366f1;
@@ -137,11 +137,6 @@ header {
   to { transform: scale(1); }
 }
 
-@keyframes rotateIn {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(45deg); }
-}
-
 .grid {
   display: grid;
   gap: 1.5rem;
@@ -209,6 +204,10 @@ header {
   background: linear-gradient(135deg, #8b5cf6, #a855f7);
 }
 
+.card-icon.gradient-orange {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+}
+
 .card-value {
   font-size: 2rem;
   font-weight: 700;
@@ -216,9 +215,29 @@ header {
   margin: 0.5rem 0;
 }
 
+.card-value.negative {
+  color: var(--danger);
+}
+
 .card-subtitle {
   font-size: 0.875rem;
   color: var(--text-muted);
+}
+
+.alert-warning {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(234, 88, 12, 0.1));
+  border: 2px solid var(--warning);
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.alert-warning svg {
+  flex-shrink: 0;
+  color: var(--warning);
 }
 
 .form-group {
@@ -261,6 +280,36 @@ header {
   gap: 1rem;
 }
 
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.checkbox-group:hover {
+  border-color: var(--primary);
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.checkbox-group label {
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+  flex: 1;
+}
+
 .btn {
   padding: 0.75rem 1.5rem;
   border: none;
@@ -294,6 +343,11 @@ header {
 
 .btn-danger {
   background: var(--danger);
+  color: white;
+}
+
+.btn-warning {
+  background: var(--warning);
   color: white;
 }
 
@@ -364,6 +418,11 @@ tbody tr:last-child td {
   color: var(--primary);
 }
 
+.badge-warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--warning);
+}
+
 .filter-bar {
   display: flex;
   gap: 1rem;
@@ -395,6 +454,11 @@ tbody tr:last-child td {
   border-radius: var(--radius);
   flex: 1 1 calc(33.333% - 1rem);
   min-width: 280px;
+}
+
+.meta-card.adjusted {
+  border-color: var(--warning);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(234, 88, 12, 0.1));
 }
 
 .meta-header {
@@ -534,6 +598,33 @@ input:checked + .slider:before {
   justify-content: flex-end;
   margin-top: 1.5rem;
   flex-wrap: wrap;
+}
+
+.modal-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-icon.warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--warning);
+}
+
+.historico-item {
+  padding: 0.75rem;
+  background: var(--bg);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  border-left: 3px solid var(--warning);
+}
+
+.historico-item:last-child {
+  margin-bottom: 0;
 }
 
 .toast {
@@ -812,7 +903,7 @@ input:checked + .slider:before {
         <path d="M12 2L2 7l10 5 10-5-10-5z"/>
         <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
       </svg>
-      <span>FinanceFlow</span>
+      <span>FinanceFlow v17</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" onclick="openConfigModal()" title="Configurar Caixinhas">
@@ -831,6 +922,19 @@ input:checked + .slider:before {
 </header>
 
 <div class="container">
+  <!-- ALERTA DE AJUSTE -->
+  <div id="alertAjuste" style="display: none;" class="alert-warning">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    <div style="flex: 1;">
+      <div style="font-weight: 700; margin-bottom: 0.25rem;">Atenção: Ajuste Automático de Metas</div>
+      <div id="alertAjusteText" style="font-size: 0.875rem;">R$ 0,00 foi usado das metas para cobrir despesas</div>
+    </div>
+  </div>
+
   <!-- DASHBOARD -->
   <div id="dashboard" class="tab-content active">
     <div class="filter-bar">
@@ -849,7 +953,7 @@ input:checked + .slider:before {
     <div class="grid grid-4">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Saldo Geral</span>
+          <span class="card-title">Saldo Total</span>
           <div class="card-icon gradient-blue">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
               <line x1="12" y1="1" x2="12" y2="23"/>
@@ -857,8 +961,23 @@ input:checked + .slider:before {
             </svg>
           </div>
         </div>
-        <div class="card-value" id="saldoGeral">R$ 0,00</div>
-        <div class="card-subtitle">Todas as receitas - despesas</div>
+        <div class="card-value" id="saldoTotal">R$ 0,00</div>
+        <div class="card-subtitle" id="saldoDevedorInfo" style="display: none; color: var(--danger); font-weight: 600;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Caixinhas Total</span>
+          <div class="card-icon gradient-orange">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-value" id="caixinhasTotal">R$ 0,00</div>
+        <div class="card-subtitle" id="ajusteInfo" style="display: none; color: var(--warning);"></div>
       </div>
 
       <div class="card">
@@ -873,20 +992,6 @@ input:checked + .slider:before {
         </div>
         <div class="card-value" id="ganhosApp">R$ 0,00</div>
         <div class="card-subtitle">Uber + 99</div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Despesas Totais</span>
-          <div class="card-icon gradient-red">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
-              <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
-              <polyline points="17 18 23 18 23 12"/>
-            </svg>
-          </div>
-        </div>
-        <div class="card-value" id="despesasTotal">R$ 0,00</div>
-        <div class="card-subtitle">Todas as categorias</div>
       </div>
 
       <div class="card">
@@ -910,7 +1015,7 @@ input:checked + .slider:before {
         <div>
           <p style="color: var(--text-muted); margin-bottom: 0.5rem;">Ganho Líquido Corridas</p>
           <p style="font-size: 1.5rem; font-weight: 700; color: var(--success);" id="ganhoLiquidoCorridas">R$ 0,00</p>
-          <p style="font-size: 0.875rem; color: var(--text-muted);">Apps - Despesas de corrida</p>
+          <p style="font-size: 0.875rem; color: var(--text-muted);">Apps - Despesas de corrida marcadas</p>
         </div>
         <div>
           <p style="color: var(--text-muted); margin-bottom: 0.5rem;">Receitas Extras</p>
@@ -918,6 +1023,16 @@ input:checked + .slider:before {
           <p style="font-size: 0.875rem; color: var(--text-muted);">Salário + Outros</p>
         </div>
       </div>
+    </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+      <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Histórico de Ajustes
+      </h3>
+      <div id="historicoAjustes"></div>
     </div>
   </div>
 
@@ -1017,6 +1132,10 @@ input:checked + .slider:before {
           <label class="form-label">Descrição</label>
           <input type="text" class="form-input" id="despesaDescricao" placeholder="Observações opcionais">
         </div>
+        <div class="checkbox-group" style="margin-bottom: 1.25rem;">
+          <input type="checkbox" id="despesaCorrida">
+          <label for="despesaCorrida">É despesa de corrida (Uber/99) - usar no cálculo do líquido</label>
+        </div>
         <button type="submit" class="btn btn-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"/>
@@ -1036,6 +1155,7 @@ input:checked + .slider:before {
               <th>Data</th>
               <th>Categoria</th>
               <th>Valor</th>
+              <th>Tipo</th>
               <th>Descrição</th>
               <th>Ações</th>
             </tr>
@@ -1057,6 +1177,10 @@ input:checked + .slider:before {
           <span class="slider"></span>
         </label>
         <span>Saldo Total</span>
+      </div>
+      
+      <div id="infoBaseCaixinhas" style="padding: 0.75rem; background: var(--bg); border-radius: 8px; font-size: 0.875rem; color: var(--text-muted);">
+        <strong>Base atual:</strong> <span id="baseAtualValor">R$ 0,00</span> (após ajustes automáticos)
       </div>
     </div>
 
@@ -1098,7 +1222,7 @@ input:checked + .slider:before {
 <!-- FAB MENU -->
 <div class="fab-container">
   <div class="fab-menu" id="fabMenu">
-    <div class="fab-item" onclick="switchTab('dashboard', this)">
+    <div class="fab-item active" onclick="switchTab('dashboard', this)">
       <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="3" width="7" height="7"/>
         <rect x="14" y="3" width="7" height="7"/>
@@ -1210,6 +1334,27 @@ input:checked + .slider:before {
   </div>
 </div>
 
+<!-- MODAL AJUSTE AUTOMÁTICO -->
+<div id="modalAjuste" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon warning">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </div>
+    <div class="modal-header">
+      <h2 class="modal-title">Ajuste Automático de Metas</h2>
+      <p class="modal-subtitle" id="ajusteMessage">Saldo negativo detectado</p>
+    </div>
+    <div id="ajusteDetalhes" style="padding: 1rem; background: var(--bg); border-radius: 8px; margin: 1rem 0;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal('modalAjuste')">Entendi</button>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div id="toast" class="toast">
   <div class="toast-icon">
@@ -1239,7 +1384,9 @@ let state = {
   filtro: {
     periodo: null
   },
-  fabOpen: false
+  fabOpen: false,
+  ajusteHistorico: [],
+  ultimoAjuste: null
 };
 
 // ====== INIT ======
@@ -1262,7 +1409,6 @@ function verificarPrimeiraVez() {
   const configSalva = localStorage.getItem('financeFlow_config');
   const configObj = configSalva ? JSON.parse(configSalva) : null;
   
-  // Verificar se as caixinhas foram configuradas
   const naoConfigurado = !configObj || 
     !configObj.caixinhas || 
     !configObj.caixinhas[0] || 
@@ -1270,14 +1416,11 @@ function verificarPrimeiraVez() {
     configObj.caixinhas[0].nome.trim() === '';
   
   if (naoConfigurado) {
-    // Primeiro acesso: abrir modal de configuração
     setTimeout(() => {
       openModal('modalConfig');
-      // Esconder botão cancelar no primeiro acesso
       document.getElementById('btnCancelarConfig').style.display = 'none';
     }, 300);
   } else {
-    // Já configurado: garantir que dashboard está ativo
     switchTab('dashboard', document.querySelector('.fab-item'));
   }
 }
@@ -1286,10 +1429,12 @@ function carregarDados() {
   const receitas = localStorage.getItem('financeFlow_receitas');
   const despesas = localStorage.getItem('financeFlow_despesas');
   const config = localStorage.getItem('financeFlow_config');
+  const historico = localStorage.getItem('financeFlow_ajuste_historico');
   
   if (receitas) state.receitas = JSON.parse(receitas);
   if (despesas) state.despesas = JSON.parse(despesas);
   if (config) state.config = JSON.parse(config);
+  if (historico) state.ajusteHistorico = JSON.parse(historico);
   
   document.getElementById('baseMetas').checked = state.config.baseMetas === 'total';
   atualizarLabelToggle();
@@ -1299,6 +1444,7 @@ function salvarDados() {
   localStorage.setItem('financeFlow_receitas', JSON.stringify(state.receitas));
   localStorage.setItem('financeFlow_despesas', JSON.stringify(state.despesas));
   localStorage.setItem('financeFlow_config', JSON.stringify(state.config));
+  localStorage.setItem('financeFlow_ajuste_historico', JSON.stringify(state.ajusteHistorico));
 }
 
 // ====== FAB MENU ======
@@ -1325,7 +1471,6 @@ function switchTab(tabName, element) {
     element.classList.add('active');
   }
   
-  // Fechar FAB após selecionar
   if (state.fabOpen) {
     toggleFab();
   }
@@ -1406,13 +1551,10 @@ function salvarConfiguracao(e) {
   closeModal('modalConfig');
   showToast('Configuração Salva', 'Caixinhas atualizadas com sucesso');
   
-  // Após primeiro acesso, ir pro dashboard
   switchTab('dashboard', document.querySelector('.fab-item'));
-  
-  // Mostrar botão cancelar para próximas vezes
   document.getElementById('btnCancelarConfig').style.display = 'inline-flex';
   
-  renderizarMetas();
+  verificarAjusteAutomatico();
   atualizarUI();
 }
 
@@ -1435,6 +1577,7 @@ function salvarReceita(e) {
   document.getElementById('receitaData').value = new Date().toISOString().split('T')[0];
   
   showToast('Receita Adicionada', `R$ ${receita.valor.toFixed(2)} registrada`);
+  verificarAjusteAutomatico();
   atualizarUI();
 }
 
@@ -1443,6 +1586,7 @@ function excluirReceita(id) {
     state.receitas = state.receitas.filter(r => r.id !== id);
     salvarDados();
     showToast('Operação concluída', 'Receita excluída com sucesso');
+    verificarAjusteAutomatico();
     atualizarUI();
   });
 }
@@ -1456,7 +1600,8 @@ function salvarDespesa(e) {
     categoria: document.getElementById('despesaCategoria').value,
     valor: parseFloat(document.getElementById('despesaValor').value),
     data: document.getElementById('despesaData').value,
-    descricao: document.getElementById('despesaDescricao').value
+    descricao: document.getElementById('despesaDescricao').value,
+    despesaCorrida: document.getElementById('despesaCorrida').checked
   };
   
   state.despesas.push(despesa);
@@ -1465,6 +1610,7 @@ function salvarDespesa(e) {
   document.getElementById('despesaData').value = new Date().toISOString().split('T')[0];
   
   showToast('Despesa Adicionada', `R$ ${despesa.valor.toFixed(2)} registrada`);
+  verificarAjusteAutomatico();
   atualizarUI();
 }
 
@@ -1473,11 +1619,12 @@ function excluirDespesa(id) {
     state.despesas = state.despesas.filter(d => d.id !== id);
     salvarDados();
     showToast('Operação concluída', 'Despesa excluída com sucesso');
+    verificarAjusteAutomatico();
     atualizarUI();
   });
 }
 
-// ====== CÁLCULOS ======
+// ====== CÁLCULOS E AJUSTE AUTOMÁTICO ======
 function getDadosFiltrados() {
   let receitas = [...state.receitas];
   let despesas = [...state.despesas];
@@ -1502,7 +1649,7 @@ function calcularTotais() {
   
   const totalReceitas = receitas.reduce((sum, r) => sum + r.valor, 0);
   const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
-  const saldoGeral = totalReceitas - totalDespesas;
+  const saldoTotal = totalReceitas - totalDespesas;
   
   const ganhosApp = receitas
     .filter(r => r.tipo === 'Uber' || r.tipo === '99')
@@ -1512,8 +1659,9 @@ function calcularTotais() {
     .filter(r => r.tipo === 'Salário' || r.tipo === 'Extra')
     .reduce((sum, r) => sum + r.valor, 0);
   
+  // Só desconta despesas marcadas como "de corrida"
   const despesasCorrida = despesas
-    .filter(d => ['Combustível', 'Manutenção', 'Lavagem'].includes(d.categoria))
+    .filter(d => d.despesaCorrida === true)
     .reduce((sum, d) => sum + d.valor, 0);
   
   const ganhoLiquidoCorridas = ganhosApp - despesasCorrida;
@@ -1524,22 +1672,161 @@ function calcularTotais() {
   return {
     totalReceitas,
     totalDespesas,
-    saldoGeral,
+    saldoTotal,
     ganhosApp,
     receitasExtras,
     ganhoLiquidoCorridas,
+    despesasCorrida,
     kmTotal,
     ganhoKm
   };
 }
 
+function calcularCaixinhas(base, forcarRecalculo = false) {
+  const totalCaixinhasOriginal = state.config.caixinhas.reduce((sum, c) => {
+    return sum + (base * c.percentual / 100);
+  }, 0);
+  
+  // Aplicar ajuste automático se saldo negativo
+  let valorAjuste = 0;
+  let saldoDevedor = 0;
+  const saldoTotal = calcularTotais().saldoTotal;
+  
+  if (saldoTotal < 0) {
+    valorAjuste = Math.abs(saldoTotal);
+    
+    if (totalCaixinhasOriginal >= valorAjuste) {
+      // Deduz proporcionalmente das caixinhas
+      const fatorAjuste = (totalCaixinhasOriginal - valorAjuste) / totalCaixinhasOriginal;
+      return state.config.caixinhas.map(caixa => ({
+        ...caixa,
+        valor: (base * caixa.percentual / 100) * fatorAjuste,
+        valorOriginal: base * caixa.percentual / 100,
+        ajustado: true
+      }));
+    } else {
+      // Zerar caixinhas e calcular saldo devedor
+      saldoDevedor = valorAjuste - totalCaixinhasOriginal;
+      return state.config.caixinhas.map(caixa => ({
+        ...caixa,
+        valor: 0,
+        valorOriginal: base * caixa.percentual / 100,
+        ajustado: true,
+        saldoDevedor
+      }));
+    }
+  }
+  
+  return state.config.caixinhas.map(caixa => ({
+    ...caixa,
+    valor: base * caixa.percentual / 100,
+    valorOriginal: base * caixa.percentual / 100,
+    ajustado: false
+  }));
+}
+
+function verificarAjusteAutomatico() {
+  const totais = calcularTotais();
+  const saldoTotal = totais.saldoTotal;
+  
+  if (saldoTotal < 0) {
+    const base = state.config.baseMetas === 'total' ? saldoTotal : totais.ganhoLiquidoCorridas;
+    const caixinhas = calcularCaixinhas(base >= 0 ? base : 0);
+    const totalCaixinhas = caixinhas.reduce((sum, c) => sum + c.valor, 0);
+    const valorAjuste = Math.abs(saldoTotal);
+    
+    // Registrar no histórico se mudou
+    if (!state.ultimoAjuste || Math.abs(state.ultimoAjuste.valor - valorAjuste) > 0.01) {
+      const ajuste = {
+        id: Date.now(),
+        data: new Date().toISOString().split('T')[0],
+        valorAjuste,
+        totalCaixinhasAntes: caixinhas.reduce((sum, c) => sum + c.valorOriginal, 0),
+        totalCaixinhasDepois: totalCaixinhas,
+        saldoDevedor: saldoTotal < 0 && totalCaixinhas < Math.abs(saldoTotal) ? Math.abs(saldoTotal) - totalCaixinhas : 0
+      };
+      
+      state.ajusteHistorico.unshift(ajuste);
+      if (state.ajusteHistorico.length > 50) state.ajusteHistorico.pop();
+      state.ultimoAjuste = ajuste;
+      
+      // Mostrar modal de aviso
+      mostrarModalAjuste(ajuste);
+      salvarDados();
+    }
+  }
+}
+
+function mostrarModalAjuste(ajuste) {
+  document.getElementById('ajusteMessage').textContent = 
+    `Saldo negativo de ${formatarMoeda(ajuste.valorAjuste)} detectado`;
+  
+  let detalhes = `
+    <div style="margin-bottom: 0.5rem;"><strong>Valor do Ajuste:</strong> ${formatarMoeda(ajuste.valorAjuste)}</div>
+    <div style="margin-bottom: 0.5rem;"><strong>Caixinhas Antes:</strong> ${formatarMoeda(ajuste.totalCaixinhasAntes)}</div>
+    <div style="margin-bottom: 0.5rem;"><strong>Caixinhas Depois:</strong> ${formatarMoeda(ajuste.totalCaixinhasDepois)}</div>
+  `;
+  
+  if (ajuste.saldoDevedor > 0) {
+    detalhes += `<div style="color: var(--danger); font-weight: 700; margin-top: 0.5rem;">Saldo Devedor: ${formatarMoeda(ajuste.saldoDevedor)}</div>`;
+  }
+  
+  document.getElementById('ajusteDetalhes').innerHTML = detalhes;
+  openModal('modalAjuste');
+}
+
 // ====== UI UPDATE ======
 function atualizarUI() {
   const totais = calcularTotais();
+  const base = state.config.baseMetas === 'total' ? totais.saldoTotal : totais.ganhoLiquidoCorridas;
+  const caixinhas = calcularCaixinhas(base >= 0 ? base : 0);
+  const caixinhasTotal = caixinhas.reduce((sum, c) => sum + c.valor, 0);
   
-  document.getElementById('saldoGeral').textContent = formatarMoeda(totais.saldoGeral);
+  // Saldo Total
+  const saldoEl = document.getElementById('saldoTotal');
+  saldoEl.textContent = formatarMoeda(totais.saldoTotal);
+  saldoEl.className = 'card-value' + (totais.saldoTotal < 0 ? ' negative' : '');
+  
+  // Saldo Devedor
+  const saldoTotal = totais.saldoTotal;
+  const saldoDevedorInfo = document.getElementById('saldoDevedorInfo');
+  if (saldoTotal < 0) {
+    const baseCaixinhas = state.config.baseMetas === 'total' ? saldoTotal : totais.ganhoLiquidoCorridas;
+    const caixinhasAntes = state.config.caixinhas.reduce((sum, c) => sum + (baseCaixinhas * c.percentual / 100), 0);
+    const saldoDevedor = Math.abs(saldoTotal) > caixinhasAntes ? Math.abs(saldoTotal) - caixinhasAntes : 0;
+    
+    if (saldoDevedor > 0) {
+      saldoDevedorInfo.style.display = 'block';
+      saldoDevedorInfo.textContent = `Saldo Devedor: ${formatarMoeda(saldoDevedor)}`;
+    } else {
+      saldoDevedorInfo.style.display = 'none';
+    }
+  } else {
+    saldoDevedorInfo.style.display = 'none';
+  }
+  
+  // Caixinhas Total
+  document.getElementById('caixinhasTotal').textContent = formatarMoeda(caixinhasTotal);
+  
+  // Ajuste Info
+  const ajusteInfo = document.getElementById('ajusteInfo');
+  const alertAjuste = document.getElementById('alertAjuste');
+  const ajustado = caixinhas.some(c => c.ajustado);
+  
+  if (ajustado && saldoTotal < 0) {
+    const valorAjuste = Math.abs(saldoTotal);
+    ajusteInfo.style.display = 'block';
+    ajusteInfo.textContent = `⚠️ ${formatarMoeda(valorAjuste)} usado das metas`;
+    
+    alertAjuste.style.display = 'flex';
+    document.getElementById('alertAjusteText').textContent = 
+      `${formatarMoeda(valorAjuste)} foi retirado das metas para cobrir despesas`;
+  } else {
+    ajusteInfo.style.display = 'none';
+    alertAjuste.style.display = 'none';
+  }
+  
   document.getElementById('ganhosApp').textContent = formatarMoeda(totais.ganhosApp);
-  document.getElementById('despesasTotal').textContent = formatarMoeda(totais.totalDespesas);
   document.getElementById('ganhoKm').textContent = formatarMoeda(totais.ganhoKm);
   document.getElementById('kmTotal').textContent = `${totais.kmTotal.toFixed(1)} km rodados`;
   document.getElementById('ganhoLiquidoCorridas').textContent = formatarMoeda(totais.ganhoLiquidoCorridas);
@@ -1548,6 +1835,7 @@ function atualizarUI() {
   renderizarTabelaReceitas();
   renderizarTabelaDespesas();
   renderizarMetas();
+  renderizarHistoricoAjustes();
 }
 
 function renderizarTabelaReceitas() {
@@ -1596,7 +1884,7 @@ function renderizarTabelaDespesas() {
   if (despesas.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="5" class="empty-state">
+        <td colspan="6" class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"/>
             <line x1="12" y1="8" x2="12" y2="12"/>
@@ -1614,6 +1902,7 @@ function renderizarTabelaDespesas() {
       <td>${formatarData(d.data)}</td>
       <td><span class="badge badge-danger">${d.categoria}</span></td>
       <td style="font-weight: 600; color: var(--danger);">${formatarMoeda(d.valor)}</td>
+      <td>${d.despesaCorrida ? '<span class="badge badge-warning">Corrida</span>' : '<span class="badge" style="background: var(--bg);">Normal</span>'}</td>
       <td style="color: var(--text-muted);">${d.descricao || '-'}</td>
       <td>
         <button class="btn btn-danger btn-sm" onclick="excluirDespesa(${d.id})">
@@ -1629,8 +1918,12 @@ function renderizarTabelaDespesas() {
 
 function renderizarMetas() {
   const totais = calcularTotais();
-  const base = state.config.baseMetas === 'total' ? totais.saldoGeral : totais.ganhoLiquidoCorridas;
+  const base = state.config.baseMetas === 'total' ? totais.saldoTotal : totais.ganhoLiquidoCorridas;
+  const basePositiva = base >= 0 ? base : 0;
   const baseLabel = state.config.baseMetas === 'total' ? 'Saldo Total' : 'Ganho Líquido Corridas';
+  const caixinhas = calcularCaixinhas(basePositiva);
+  
+  document.getElementById('baseAtualValor').textContent = formatarMoeda(basePositiva);
   
   const grid = document.getElementById('metasGrid');
   
@@ -1649,26 +1942,63 @@ function renderizarMetas() {
     return;
   }
   
-  grid.innerHTML = state.config.caixinhas.map((caixa, i) => {
-    const valor = (base * caixa.percentual) / 100;
+  grid.innerHTML = caixinhas.map((caixa, i) => {
     return `
-      <div class="meta-card">
+      <div class="meta-card ${caixa.ajustado ? 'adjusted' : ''}">
         <div class="meta-header">
           <div class="meta-title">${caixa.nome}</div>
           <div class="meta-percent">${caixa.percentual}%</div>
         </div>
         <div style="font-size: 2rem; font-weight: 700; margin: 1rem 0;">
-          ${formatarMoeda(valor)}
+          ${formatarMoeda(caixa.valor)}
         </div>
+        ${caixa.ajustado ? `
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-decoration: line-through; margin-bottom: 0.5rem;">
+            Valor original: ${formatarMoeda(caixa.valorOriginal)}
+          </div>
+          <div style="font-size: 0.875rem; color: var(--warning); font-weight: 600;">
+            ⚠️ Ajustado automaticamente
+          </div>
+        ` : ''}
         <div class="progress-bar">
-          <div class="progress-fill" style="width: ${Math.min(caixa.percentual, 100)}%"></div>
+          <div class="progress-fill" style="width: ${Math.min((caixa.valor / caixa.valorOriginal) * 100 || 0, 100)}%"></div>
         </div>
         <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.5rem;">
-          Base: ${baseLabel} (${formatarMoeda(base)})
+          Base: ${baseLabel} (${formatarMoeda(basePositiva)})
         </div>
       </div>
     `;
   }).join('');
+}
+
+function renderizarHistoricoAjustes() {
+  const container = document.getElementById('historicoAjustes');
+  
+  if (state.ajusteHistorico.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state" style="padding: 2rem 1rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <div>Nenhum ajuste automático registrado</div>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = state.ajusteHistorico.slice(0, 5).map(ajuste => `
+    <div class="historico-item">
+      <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+        <div style="font-weight: 600;">Ajuste Automático</div>
+        <span class="badge badge-warning">${formatarData(ajuste.data)}</span>
+      </div>
+      <div style="font-size: 0.875rem; color: var(--text-muted);">
+        <div>Valor retirado: ${formatarMoeda(ajuste.valorAjuste)}</div>
+        <div>Caixinhas: ${formatarMoeda(ajuste.totalCaixinhasAntes)} → ${formatarMoeda(ajuste.totalCaixinhasDepois)}</div>
+        ${ajuste.saldoDevedor > 0 ? `<div style="color: var(--danger); font-weight: 600; margin-top: 0.25rem;">Saldo Devedor: ${formatarMoeda(ajuste.saldoDevedor)}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
 }
 
 // ====== FILTROS ======
@@ -1688,7 +2018,8 @@ function toggleBaseMetas() {
   state.config.baseMetas = document.getElementById('baseMetas').checked ? 'total' : 'liquido';
   salvarDados();
   atualizarLabelToggle();
-  renderizarMetas();
+  verificarAjusteAutomatico();
+  atualizarUI();
 }
 
 function atualizarLabelToggle() {
@@ -1717,6 +2048,8 @@ function gerarRelatorio() {
   const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
   const saldo = totalReceitas - totalDespesas;
   
+  const despesasCorrida = despesas.filter(d => d.despesaCorrida).reduce((sum, d) => sum + d.valor, 0);
+  
   const conteudo = document.getElementById('relatorioConteudo');
   
   conteudo.innerHTML = `
@@ -1736,8 +2069,8 @@ function gerarRelatorio() {
           <div style="font-size: 1.5rem; font-weight: 700; color: ${saldo >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatarMoeda(saldo)}</div>
         </div>
         <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
-          <div style="font-size: 0.875rem; color: var(--text-muted);">Registros</div>
-          <div style="font-size: 1.5rem; font-weight: 700;">${receitas.length + despesas.length}</div>
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Desp. de Corrida</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);">${formatarMoeda(despesasCorrida)}</div>
         </div>
       </div>
     </div>
@@ -1776,6 +2109,7 @@ function gerarRelatorio() {
             <th>Data</th>
             <th>Categoria</th>
             <th>Valor</th>
+            <th>Tipo</th>
             <th>Descrição</th>
           </tr>
         </thead>
@@ -1785,9 +2119,10 @@ function gerarRelatorio() {
               <td>${formatarData(d.data)}</td>
               <td>${d.categoria}</td>
               <td>${formatarMoeda(d.valor)}</td>
+              <td>${d.despesaCorrida ? '<span class="badge badge-warning">Corrida</span>' : 'Normal'}</td>
               <td>${d.descricao || '-'}</td>
             </tr>
-          `).join('') : '<tr><td colspan="4" style="text-align: center; padding: 2rem;">Nenhuma despesa no período</td></tr>'}
+          `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhuma despesa no período</td></tr>'}
         </tbody>
       </table>
     </div>
