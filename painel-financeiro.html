@@ -45,7 +45,7 @@ body {
   color: var(--text);
   line-height: 1.6;
   transition: var(--transition);
-  padding-bottom: 80px;
+  padding-bottom: 100px;
 }
 
 .container {
@@ -446,10 +446,20 @@ header {
 }
 
 .btn-icon {
-  padding: 0.5rem;
-  width: 36px;
-  height: 36px;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
   position: relative;
+  border-radius: 8px;
+  transition: var(--transition);
+  color: var(--text);
+}
+
+.btn-icon:hover {
+  background: var(--bg);
 }
 
 .btn-icon:hover::after {
@@ -692,7 +702,7 @@ tbody tr:last-child td {
 
 .toast {
   position: fixed;
-  bottom: 100px;
+  bottom: 120px;
   right: 2rem;
   background: var(--card);
   padding: 1rem 1.5rem;
@@ -764,9 +774,9 @@ tbody tr:last-child td {
 /* FAB MENU */
 .fab-container {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 999;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
 }
 
 .fab-main {
@@ -777,7 +787,7 @@ tbody tr:last-child td {
   border: none;
   color: white;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -786,7 +796,7 @@ tbody tr:last-child td {
 
 .fab-main:hover {
   transform: scale(1.1);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+  box-shadow: 0 12px 32px rgba(99, 102, 241, 0.5);
 }
 
 .fab-main.active {
@@ -978,7 +988,7 @@ tbody tr:last-child td {
   }
   
   body {
-    padding-bottom: 90px;
+    padding-bottom: 110px;
   }
   
   header {
@@ -1021,7 +1031,7 @@ tbody tr:last-child td {
   .toast {
     right: 1rem;
     left: 1rem;
-    bottom: 90px;
+    bottom: 110px;
   }
   
   table {
@@ -1055,8 +1065,8 @@ tbody tr:last-child td {
   }
   
   .fab-container {
-    bottom: 16px;
-    right: 16px;
+    bottom: 24px;
+    right: 20px;
   }
   
   .fab-main {
@@ -1095,7 +1105,7 @@ tbody tr:last-child td {
 }
 
 @media print {
-  header, .fab-container, .filter-bar, .btn, .icon-btn, .toggle-group, .report-actions, .toast {
+  header, .fab-container, .filter-bar, .btn, .icon-btn, .toggle-group, .report-actions, .toast, .alert-warning {
     display: none !important;
   }
   
@@ -1111,6 +1121,10 @@ tbody tr:last-child td {
   }
   
   .tab-content {
+    display: block !important;
+  }
+  
+  #relatorio {
     display: block !important;
   }
 }
@@ -1218,7 +1232,7 @@ tbody tr:last-child td {
           </div>
         </div>
         <div class="card-value" id="ganhoKm">R$ 0,00</div>
-        <div class="card-subtitle" id="kmTotal">0.0 km rodados</div>
+        <div class="card-subtitle" id="kmTotal">Total: 0 km rodados</div>
       </div>
     </div>
 
@@ -1904,8 +1918,14 @@ function showToast(title, message) {
   document.getElementById('toastTitle').textContent = title;
   document.getElementById('toastMessage').textContent = message;
   const toast = document.getElementById('toast');
+  toast.style.display = 'flex';
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 3000);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => {
+      toast.style.display = 'none';
+    }, 300);
+  }, 3000);
 }
 
 // ====== CONFIGURAÇÃO ======
@@ -1956,6 +1976,8 @@ function salvarReceita(e) {
     descricao: document.getElementById('receitaDescricao').value
   };
   
+  console.log('Salvando receita:', dados);
+  
   if (state.editingId && state.editingType === 'receita') {
     atualizarLancamento('receita', state.editingId, dados);
   } else {
@@ -1965,6 +1987,7 @@ function salvarReceita(e) {
     };
     state.receitas.push(receita);
     salvarDados();
+    console.log('Receita salva. Total receitas:', state.receitas.length);
     showToast('Receita Adicionada', `R$ ${receita.valor.toFixed(2)} registrada`);
   }
   
@@ -2155,9 +2178,10 @@ function calcularTotaisMes(dados) {
   const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
   const saldoTotal = totalReceitas - totalDespesas;
   
-  const ganhosApp = receitas
-    .filter(r => r.tipo === 'Uber' || r.tipo === '99')
-    .reduce((sum, r) => sum + r.valor, 0);
+  const receitasApp = receitas.filter(r => r.tipo === 'Uber' || r.tipo === '99');
+  const ganhosApp = receitasApp.reduce((sum, r) => sum + r.valor, 0);
+  const kmTotal = receitasApp.reduce((sum, r) => sum + (r.km || 0), 0);
+  const ganhoKm = kmTotal > 0 ? ganhosApp / kmTotal : 0;
   
   const receitasExtras = receitas
     .filter(r => r.tipo === 'Salário' || r.tipo === 'Extra')
@@ -2168,9 +2192,6 @@ function calcularTotaisMes(dados) {
     .reduce((sum, d) => sum + d.valor, 0);
   
   const ganhoLiquidoCorridas = ganhosApp - despesasCorrida;
-  
-  const kmTotal = receitas.reduce((sum, r) => sum + (r.km || 0), 0);
-  const ganhoKm = kmTotal > 0 ? ganhosApp / kmTotal : 0;
   
   return {
     totalReceitas,
@@ -2296,10 +2317,10 @@ function atualizarUI() {
   const saldoDevedorInfo = document.getElementById('saldoDevedorInfo');
   if (saldoTotal < 0) {
     const baseCaixinhas = state.config.baseMetas === 'total' ? saldoTotal : totais.ganhoLiquidoCorridas;
-    const caixinhasAntes = state.config.caixinhas.reduce((sum, c) => sum + (baseCaixinhas * c.percentual / 100), 0);
-    const saldoDevedor = Math.abs(saldoTotal) > caixinhasAntes ? Math.abs(saldoTotal) - caixinhasAntes : 0;
+    const caixinhasAntes = Math.max(0, state.config.caixinhas.reduce((sum, c) => sum + (baseCaixinhas * c.percentual / 100), 0));
+    const saldoDevedor = Math.abs(saldoTotal) - caixinhasAntes;
     
-    if (saldoDevedor > 0) {
+    if (saldoDevedor > 0.01) {
       saldoDevedorInfo.style.display = 'block';
       saldoDevedorInfo.textContent = `Saldo Devedor: ${formatarMoeda(saldoDevedor)}`;
     } else {
@@ -2330,8 +2351,12 @@ function atualizarUI() {
   
   document.getElementById('ganhosApp').textContent = formatarMoeda(totais.ganhosApp);
   
-  document.getElementById('ganhoKm').textContent = totais.kmTotal > 0 ? formatarMoeda(totais.ganhoKm) : 'R$ 0,00';
-  document.getElementById('kmTotal').textContent = `${totais.kmTotal.toFixed(1)} km rodados`;
+  if (totais.kmTotal > 0) {
+    document.getElementById('ganhoKm').textContent = formatarMoeda(totais.ganhoKm) + ' por km';
+  } else {
+    document.getElementById('ganhoKm').textContent = 'R$ 0,00';
+  }
+  document.getElementById('kmTotal').textContent = `Total: ${totais.kmTotal.toFixed(1)} km rodados`;
   
   document.getElementById('ganhoLiquidoCorridas').textContent = formatarMoeda(totais.ganhoLiquidoCorridas);
   document.getElementById('receitasExtras').textContent = formatarMoeda(totais.receitasExtras);
@@ -2372,16 +2397,16 @@ function renderizarTabelaReceitas() {
       <td style="color: var(--text-muted);">${r.descricao || '-'}</td>
       <td>
         <div class="action-buttons">
-          <button class="btn btn-secondary btn-icon" onclick="editarReceita(${r.id})" title="Editar lançamento">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          <button class="btn-icon" onclick="editarReceita(${r.id})" title="Editar lançamento" style="color: var(--text);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
             </svg>
           </button>
-          <button class="btn btn-danger btn-icon" onclick="excluirReceita(${r.id})" title="Excluir">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          <button class="btn-icon" onclick="excluirReceita(${r.id})" title="Excluir" style="color: var(--danger);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
             </svg>
           </button>
         </div>
@@ -2419,16 +2444,16 @@ function renderizarTabelaDespesas() {
       <td style="color: var(--text-muted);">${d.descricao || '-'}</td>
       <td>
         <div class="action-buttons">
-          <button class="btn btn-secondary btn-icon" onclick="editarDespesa(${d.id})" title="Editar lançamento">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          <button class="btn-icon" onclick="editarDespesa(${d.id})" title="Editar lançamento" style="color: var(--text);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
             </svg>
           </button>
-          <button class="btn btn-danger btn-icon" onclick="excluirDespesa(${d.id})" title="Excluir">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          <button class="btn-icon" onclick="excluirDespesa(${d.id})" title="Excluir" style="color: var(--danger);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
             </svg>
           </button>
         </div>
@@ -2819,7 +2844,6 @@ function gerarRelatorio() {
 }
 
 function imprimirRelatorio() {
-  // Esconder toasts antes de imprimir
   document.querySelectorAll('.toast').forEach(t => {
     t.style.display = 'none';
   });
@@ -2933,6 +2957,7 @@ document.addEventListener('click', (e) => {
   }
 });
 </script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
 <script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
 </body>
 </html>
