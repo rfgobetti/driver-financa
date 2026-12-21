@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Finance Flow">
+  <rect width="512" height="512" rx="96" fill="#6C5CE7"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round" stroke-linecap="round">
+    <!-- camada superior -->
+    <path d="M256 108 L408 184 L256 260 L104 184 Z" fill="#FFFFFF" stroke="none"/>
+    <!-- camada do meio -->
+    <path d="M104 256 L256 332 L408 256"/>
+    <!-- camada inferior -->
+    <path d="M104 328 L256 404 L408 328"/>
+  </g>
+</svg>
