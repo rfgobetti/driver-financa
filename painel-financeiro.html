@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Finance Flow</title>
+<title>Finance Flow - Painel Financeiro</title>
 <style>
 :root {
   --primary: #6366f1;
@@ -675,6 +675,7 @@ input:checked + .slider:before {
   opacity: 0.5;
 }
 
+/* FAB MENU */
 .fab-container {
   position: fixed;
   bottom: 20px;
@@ -866,44 +867,6 @@ input:checked + .slider:before {
   text-align: center;
 }
 
-.relatorio-section {
-  margin-bottom: 2.5rem;
-}
-
-.relatorio-section h4 {
-  font-size: 1.125rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid var(--border);
-}
-
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.75rem 1rem;
-  background: var(--bg);
-  border-radius: 8px;
-  margin-bottom: 0.5rem;
-}
-
-.detail-label {
-  color: var(--text-muted);
-}
-
-.detail-value {
-  font-weight: 700;
-  color: var(--text);
-}
-
-.detail-value.positive {
-  color: var(--success);
-}
-
-.detail-value.negative {
-  color: var(--danger);
-}
-
 @media (max-width: 768px) {
   .container {
     padding: 0.75rem;
@@ -1068,6 +1031,7 @@ input:checked + .slider:before {
 </header>
 
 <div class="container">
+  <!-- ALERTA DE AJUSTE -->
   <div id="alertAjuste" style="display: none;" class="alert-warning">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -1080,6 +1044,7 @@ input:checked + .slider:before {
     </div>
   </div>
 
+  <!-- DASHBOARD -->
   <div id="dashboard" class="tab-content active">
     <div class="card" style="margin-bottom: 1.5rem;">
       <h3 style="margin-bottom: 0.5rem;">Mês Atual: <span id="mesAtualLabel"></span></h3>
@@ -1141,7 +1106,7 @@ input:checked + .slider:before {
           </div>
         </div>
         <div class="card-value" id="ganhoKm">R$ 0,00</div>
-        <div class="card-subtitle" id="kmTotal">0 km rodados</div>
+        <div class="card-subtitle" id="kmTotal">0.0 km rodados</div>
       </div>
     </div>
 
@@ -1286,6 +1251,7 @@ input:checked + .slider:before {
     </div>
   </div>
 
+  <!-- RECEITAS -->
   <div id="receitas" class="tab-content">
     <div class="card">
       <h3 style="margin-bottom: 1.5rem;">Nova Receita</h3>
@@ -1348,6 +1314,7 @@ input:checked + .slider:before {
     </div>
   </div>
 
+  <!-- DESPESAS -->
   <div id="despesas" class="tab-content">
     <div class="card">
       <h3 style="margin-bottom: 1.5rem;">Nova Despesa</h3>
@@ -1414,6 +1381,7 @@ input:checked + .slider:before {
     </div>
   </div>
 
+  <!-- METAS -->
   <div id="metas" class="tab-content">
     <div class="card">
       <div class="toggle-group">
@@ -1434,6 +1402,7 @@ input:checked + .slider:before {
     <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem;" id="metasGrid"></div>
   </div>
 
+  <!-- RELATÓRIO -->
   <div id="relatorio" class="tab-content">
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
@@ -1451,7 +1420,7 @@ input:checked + .slider:before {
       <div class="filter-bar">
         <div class="form-group" style="margin: 0; flex: 1; max-width: 300px;">
           <label class="form-label">Selecione o Mês</label>
-          <select class="form-select" id="monthSelector">
+          <select class="form-select" id="relatorioMes">
             <option value="">Selecione o mês</option>
           </select>
         </div>
@@ -1468,6 +1437,7 @@ input:checked + .slider:before {
   </div>
 </div>
 
+<!-- FAB MENU -->
 <div class="fab-container">
   <div class="fab-menu" id="fabMenu">
     <div class="fab-item active" onclick="switchTab('dashboard', this)">
@@ -1523,6 +1493,7 @@ input:checked + .slider:before {
   </button>
 </div>
 
+<!-- MODAL CONFIGURAÇÃO CAIXINHAS -->
 <div id="modalConfig" class="modal-overlay">
   <div class="modal">
     <div class="modal-header">
@@ -1567,6 +1538,7 @@ input:checked + .slider:before {
   </div>
 </div>
 
+<!-- MODAL CONFIRMAÇÃO -->
 <div id="modalConfirm" class="modal-overlay">
   <div class="modal">
     <div class="modal-header">
@@ -1580,6 +1552,7 @@ input:checked + .slider:before {
   </div>
 </div>
 
+<!-- MODAL AJUSTE AUTOMÁTICO -->
 <div id="modalAjuste" class="modal-overlay">
   <div class="modal">
     <div class="modal-icon warning">
@@ -1600,6 +1573,7 @@ input:checked + .slider:before {
   </div>
 </div>
 
+<!-- TOAST -->
 <div id="toast" class="toast">
   <div class="toast-icon">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -1613,6 +1587,7 @@ input:checked + .slider:before {
 </div>
 
 <script>
+// ====== STATE ======
 let state = {
   receitas: [],
   despesas: [],
@@ -1629,6 +1604,7 @@ let state = {
   ultimoAjuste: null
 };
 
+// ====== INIT ======
 document.addEventListener('DOMContentLoaded', () => {
   carregarDados();
   verificarPrimeiraVez();
@@ -1641,9 +1617,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
   
+  preencherSeletoresMes();
   atualizarLabelMesAtual();
   atualizarUI();
-  popularRelatorioMeses();
 });
 
 function verificarPrimeiraVez() {
@@ -1688,6 +1664,7 @@ function salvarDados() {
   localStorage.setItem('financeFlow_ajuste_historico', JSON.stringify(state.ajusteHistorico));
 }
 
+// ====== FAB MENU ======
 function toggleFab() {
   state.fabOpen = !state.fabOpen;
   const fabMenu = document.getElementById('fabMenu');
@@ -1716,13 +1693,14 @@ function switchTab(tabName, element) {
   }
   
   if (tabName === 'metas') renderizarMetas();
-  if (tabName === 'relatorio') popularRelatorioMeses();
+  if (tabName === 'relatorio') preencherSeletoresMes();
   if (tabName === 'dashboard') {
     atualizarLabelMesAtual();
     preencherSeletoresComparacao();
   }
 }
 
+// ====== MODAIS ======
 function openModal(id) {
   document.getElementById(id).classList.add('show');
 }
@@ -1765,6 +1743,7 @@ function showToast(title, message) {
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
+// ====== CONFIGURAÇÃO ======
 function salvarConfiguracao(e) {
   e.preventDefault();
   
@@ -1800,6 +1779,7 @@ function salvarConfiguracao(e) {
   atualizarUI();
 }
 
+// ====== RECEITAS ======
 function salvarReceita(e) {
   e.preventDefault();
   
@@ -1820,7 +1800,6 @@ function salvarReceita(e) {
   showToast('Receita Adicionada', `R$ ${receita.valor.toFixed(2)} registrada`);
   verificarAjusteAutomatico();
   atualizarUI();
-  popularRelatorioMeses();
 }
 
 function excluirReceita(id) {
@@ -1830,10 +1809,10 @@ function excluirReceita(id) {
     showToast('Operação concluída', 'Receita excluída com sucesso');
     verificarAjusteAutomatico();
     atualizarUI();
-    popularRelatorioMeses();
   });
 }
 
+// ====== DESPESAS ======
 function salvarDespesa(e) {
   e.preventDefault();
   
@@ -1854,7 +1833,6 @@ function salvarDespesa(e) {
   showToast('Despesa Adicionada', `R$ ${despesa.valor.toFixed(2)} registrada`);
   verificarAjusteAutomatico();
   atualizarUI();
-  popularRelatorioMeses();
 }
 
 function excluirDespesa(id) {
@@ -1864,10 +1842,10 @@ function excluirDespesa(id) {
     showToast('Operação concluída', 'Despesa excluída com sucesso');
     verificarAjusteAutomatico();
     atualizarUI();
-    popularRelatorioMeses();
   });
 }
 
+// ====== CÁLCULOS E AJUSTE AUTOMÁTICO ======
 function getDadosMesAtual() {
   const hoje = new Date();
   const ano = hoje.getFullYear();
@@ -1915,34 +1893,17 @@ function calcularTotaisMes(dados) {
     .filter(r => r.tipo === 'Uber' || r.tipo === '99')
     .reduce((sum, r) => sum + r.valor, 0);
   
-  const ganhosUber = receitas
-    .filter(r => r.tipo === 'Uber')
+  const receitasExtras = receitas
+    .filter(r => r.tipo === 'Salário' || r.tipo === 'Extra')
     .reduce((sum, r) => sum + r.valor, 0);
-  
-  const ganhos99 = receitas
-    .filter(r => r.tipo === '99')
-    .reduce((sum, r) => sum + r.valor, 0);
-  
-  const ganhosSalario = receitas
-    .filter(r => r.tipo === 'Salário')
-    .reduce((sum, r) => sum + r.valor, 0);
-  
-  const ganhosExtras = receitas
-    .filter(r => r.tipo === 'Extra')
-    .reduce((sum, r) => sum + r.valor, 0);
-  
-  const receitasExtras = ganhosSalario + ganhosExtras;
   
   const despesasCorrida = despesas
     .filter(d => d.despesaCorrida === true)
     .reduce((sum, d) => sum + d.valor, 0);
   
-  const despesasPessoais = despesas
-    .filter(d => d.despesaCorrida !== true)
-    .reduce((sum, d) => sum + d.valor, 0);
-  
   const ganhoLiquidoCorridas = ganhosApp - despesasCorrida;
   
+  // CORREÇÃO: Ganho por KM é BRUTO (ganhosApp / kmTotal), não líquido
   const kmTotal = receitas.reduce((sum, r) => sum + (r.km || 0), 0);
   const ganhoKm = kmTotal > 0 ? ganhosApp / kmTotal : 0;
   
@@ -1951,14 +1912,9 @@ function calcularTotaisMes(dados) {
     totalDespesas,
     saldoTotal,
     ganhosApp,
-    ganhosUber,
-    ganhos99,
-    ganhosSalario,
-    ganhosExtras,
     receitasExtras,
     ganhoLiquidoCorridas,
     despesasCorrida,
-    despesasPessoais,
     kmTotal,
     ganhoKm
   };
@@ -2053,6 +2009,7 @@ function mostrarModalAjuste(ajuste) {
   openModal('modalAjuste');
 }
 
+// ====== UI UPDATE ======
 function atualizarLabelMesAtual() {
   const hoje = new Date();
   const mesNome = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -2106,8 +2063,11 @@ function atualizarUI() {
   }
   
   document.getElementById('ganhosApp').textContent = formatarMoeda(totais.ganhosApp);
-  document.getElementById('ganhoKm').textContent = formatarMoeda(totais.ganhoKm);
+  
+  // CORREÇÃO: Ganho por KM BRUTO
+  document.getElementById('ganhoKm').textContent = totais.kmTotal > 0 ? formatarMoeda(totais.ganhoKm) : 'R$ 0,00';
   document.getElementById('kmTotal').textContent = `${totais.kmTotal.toFixed(1)} km rodados`;
+  
   document.getElementById('ganhoLiquidoCorridas').textContent = formatarMoeda(totais.ganhoLiquidoCorridas);
   document.getElementById('receitasExtras').textContent = formatarMoeda(totais.receitasExtras);
   
@@ -2280,6 +2240,7 @@ function renderizarHistoricoAjustes() {
   `).join('');
 }
 
+// ====== COMPARAÇÃO MENSAL ======
 function preencherSeletoresComparacao() {
   const meses = getMesesDisponiveis();
   const select1 = document.getElementById('comparacaoMes1');
@@ -2417,6 +2378,7 @@ function atualizarGraficoBarras(dados1, dados2) {
   bar2Lucro.textContent = dados2.saldoTotal !== 0 ? formatarMoeda(dados2.saldoTotal) : '';
 }
 
+// ====== METAS TOGGLE ======
 function toggleBaseMetas() {
   state.config.baseMetas = document.getElementById('baseMetas').checked ? 'total' : 'liquido';
   salvarDados();
@@ -2430,21 +2392,16 @@ function atualizarLabelToggle() {
     state.config.baseMetas === 'total' ? 'Saldo Total' : 'Ganho Líquido Corridas';
 }
 
-function popularRelatorioMeses() {
+// ====== RELATÓRIO ======
+function preencherSeletoresMes() {
   const meses = getMesesDisponiveis();
-  const select = document.getElementById('monthSelector');
-  
-  if (meses.length === 0) {
-    select.innerHTML = '<option value="">Nenhum lançamento</option>';
-    return;
-  }
-  
+  const select = document.getElementById('relatorioMes');
   select.innerHTML = '<option value="">Selecione o mês</option>' + 
     meses.map(m => `<option value="${m.valor}">${m.label}</option>`).join('');
 }
 
 function gerarRelatorio() {
-  const mes = document.getElementById('monthSelector').value;
+  const mes = document.getElementById('relatorioMes').value;
   
   if (!mes) {
     showToast('Atenção', 'Selecione um mês para gerar o relatório');
@@ -2472,116 +2429,86 @@ function gerarRelatorio() {
   const mesNome = data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   const mesFormatado = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
   
-  const todasTransacoes = [
-    ...receitas.map(r => ({
-      data: r.data,
-      tipo: 'Receita',
-      descricao: r.descricao || r.tipo,
-      valor: r.valor,
-      categoria: r.tipo,
-      badge: 'badge-info'
-    })),
-    ...despesas.map(d => ({
-      data: d.data,
-      tipo: 'Despesa',
-      descricao: d.descricao || d.categoria,
-      valor: -d.valor,
-      categoria: d.categoria,
-      badge: 'badge-danger',
-      despesaCorrida: d.despesaCorrida
-    }))
-  ].sort((a, b) => new Date(b.data) - new Date(a.data));
-  
   const conteudo = document.getElementById('relatorioConteudo');
   
   conteudo.innerHTML = `
-    <div class="relatorio-section">
-      <h4>Seção 1: Lançamentos do Mês - ${mesFormatado}</h4>
-      <div class="table-wrapper" style="margin-bottom: 1.5rem;">
-        <table>
-          <thead>
+    <div style="margin-bottom: 2rem;">
+      <h4 style="margin-bottom: 1rem;">Relatório de ${mesFormatado}</h4>
+      <div class="grid grid-4">
+        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Total Receitas</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">${formatarMoeda(totais.totalReceitas)}</div>
+        </div>
+        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Total Despesas</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">${formatarMoeda(totais.totalDespesas)}</div>
+        </div>
+        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Saldo</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: ${totais.saldoTotal >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatarMoeda(totais.saldoTotal)}</div>
+        </div>
+        <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
+          <div style="font-size: 0.875rem; color: var(--text-muted);">Desp. de Corrida</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);">${formatarMoeda(totais.despesasCorrida)}</div>
+        </div>
+      </div>
+    </div>
+    
+    <h4 style="margin: 2rem 0 1rem 0;">Receitas (${receitas.length})</h4>
+    <div class="table-wrapper" style="margin-bottom: 2rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>KM</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${receitas.length > 0 ? receitas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(r => `
             <tr>
-              <th>Data</th>
-              <th>Tipo</th>
-              <th>Descrição</th>
-              <th>Valor</th>
-              <th>Categoria</th>
+              <td>${formatarData(r.data)}</td>
+              <td><span class="badge badge-info">${r.tipo}</span></td>
+              <td style="font-weight: 600; color: var(--success);">${formatarMoeda(r.valor)}</td>
+              <td>${r.km || 0}</td>
+              <td style="color: var(--text-muted);">${r.descricao || '-'}</td>
             </tr>
-          </thead>
-          <tbody>
-            ${todasTransacoes.length > 0 ? todasTransacoes.map(t => `
-              <tr>
-                <td>${formatarData(t.data)}</td>
-                <td><span class="badge ${t.badge}">${t.tipo}</span></td>
-                <td>${t.descricao}</td>
-                <td style="font-weight: 600; color: ${t.valor >= 0 ? 'var(--success)' : 'var(--danger)'};">
-                  ${formatarMoeda(t.valor)}
-                </td>
-                <td style="color: var(--text-muted);">
-                  ${t.categoria}
-                  ${t.despesaCorrida ? ' <span class="badge badge-warning" style="font-size: 0.65rem;">☑️</span>' : ''}
-                </td>
-              </tr>
-            `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhum lançamento no mês</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+          `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhuma receita no mês</td></tr>'}
+        </tbody>
+      </table>
     </div>
     
-    <div class="relatorio-section">
-      <h4>Seção 2: Totais</h4>
-      <div class="detail-row">
-        <span class="detail-label">Total Ganhos:</span>
-        <span class="detail-value positive">${formatarMoeda(totais.totalReceitas)}</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Total Despesas:</span>
-        <span class="detail-value negative">${formatarMoeda(totais.totalDespesas)}</span>
-      </div>
-      <div class="detail-row" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1)); border: 2px solid var(--primary);">
-        <span class="detail-label" style="font-weight: 700; color: var(--text);">Saldo do Mês:</span>
-        <span class="detail-value" style="font-size: 1.25rem; color: ${totais.saldoTotal >= 0 ? 'var(--success)' : 'var(--danger)'};">
-          ${formatarMoeda(totais.saldoTotal)}
-        </span>
-      </div>
-    </div>
-    
-    <div class="relatorio-section">
-      <h4>Seção 3: Detalhamento de Relações</h4>
-      <div class="detail-row">
-        <span class="detail-label">Ganhos Uber:</span>
-        <span class="detail-value">${formatarMoeda(totais.ganhosUber)}</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Ganhos 99:</span>
-        <span class="detail-value">${formatarMoeda(totais.ganhos99)}</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Ganhos Salário:</span>
-        <span class="detail-value">${formatarMoeda(totais.ganhosSalario)}</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Ganhos Extras:</span>
-        <span class="detail-value">${formatarMoeda(totais.ganhosExtras)}</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Despesas Corrida (☑️):</span>
-        <span class="detail-value">${formatarMoeda(totais.despesasCorrida)}</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Despesas Pessoais (sem ☑️):</span>
-        <span class="detail-value">${formatarMoeda(totais.despesasPessoais)}</span>
-      </div>
-      <div class="detail-row" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(20, 184, 166, 0.1)); border: 2px solid var(--success);">
-        <span class="detail-label" style="font-weight: 700; color: var(--text);">Lucro Líquido Corridas:</span>
-        <span class="detail-value" style="font-size: 1.25rem; color: ${totais.ganhoLiquidoCorridas >= 0 ? 'var(--success)' : 'var(--danger)'};">
-          ${formatarMoeda(totais.ganhoLiquidoCorridas)}
-        </span>
-      </div>
+    <h4 style="margin: 2rem 0 1rem 0;">Despesas (${despesas.length})</h4>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Categoria</th>
+            <th>Valor</th>
+            <th>Tipo</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${despesas.length > 0 ? despesas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(d => `
+            <tr>
+              <td>${formatarData(d.data)}</td>
+              <td><span class="badge badge-danger">${d.categoria}</span></td>
+              <td style="font-weight: 600; color: var(--danger);">${formatarMoeda(d.valor)}</td>
+              <td>${d.despesaCorrida ? '<span class="badge badge-warning">Corrida</span>' : 'Normal'}</td>
+              <td style="color: var(--text-muted);">${d.descricao || '-'}</td>
+            </tr>
+          `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhuma despesa no mês</td></tr>'}
+        </tbody>
+      </table>
     </div>
   `;
 }
 
+// ====== UTILS ======
 function formatarMoeda(valor) {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -2603,6 +2530,7 @@ function toggleTheme() {
   localStorage.setItem('theme', newTheme);
 }
 
+// Fechar modais ao clicar fora
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) {
@@ -2611,6 +2539,7 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
   });
 });
 
+// Fechar FAB ao clicar fora
 document.addEventListener('click', (e) => {
   if (!e.target.closest('.fab-container') && state.fabOpen) {
     toggleFab();
