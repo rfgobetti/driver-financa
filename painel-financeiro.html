@@ -356,6 +356,18 @@ header {
   font-size: 0.875rem;
 }
 
+.btn-icon {
+  padding: 0.5rem;
+  width: 36px;
+  height: 36px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
 .table-wrapper {
   overflow-x: auto;
   border-radius: var(--radius);
@@ -1254,7 +1266,7 @@ input:checked + .slider:before {
   <!-- RECEITAS -->
   <div id="receitas" class="tab-content">
     <div class="card">
-      <h3 style="margin-bottom: 1.5rem;">Nova Receita</h3>
+      <h3 style="margin-bottom: 1.5rem;" id="receitaFormTitle">Nova Receita</h3>
       <form id="formReceita" onsubmit="salvarReceita(event)">
         <div class="form-row">
           <div class="form-group">
@@ -1284,13 +1296,18 @@ input:checked + .slider:before {
           <label class="form-label">Descrição</label>
           <input type="text" class="form-input" id="receitaDescricao" placeholder="Observações opcionais">
         </div>
-        <button type="submit" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          Adicionar Receita
-        </button>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary" id="receitaBtnSubmit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span id="receitaBtnText">Adicionar Receita</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="receitaBtnCancel" onclick="cancelarEdicaoReceita()" style="display: none;">
+            Cancelar
+          </button>
+        </div>
       </form>
     </div>
 
@@ -1317,7 +1334,7 @@ input:checked + .slider:before {
   <!-- DESPESAS -->
   <div id="despesas" class="tab-content">
     <div class="card">
-      <h3 style="margin-bottom: 1.5rem;">Nova Despesa</h3>
+      <h3 style="margin-bottom: 1.5rem;" id="despesaFormTitle">Nova Despesa</h3>
       <form id="formDespesa" onsubmit="salvarDespesa(event)">
         <div class="form-row">
           <div class="form-group">
@@ -1351,13 +1368,18 @@ input:checked + .slider:before {
           <input type="checkbox" id="despesaCorrida">
           <label for="despesaCorrida">É despesa de corrida (Uber/99) - usar no cálculo do líquido</label>
         </div>
-        <button type="submit" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          Adicionar Despesa
-        </button>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary" id="despesaBtnSubmit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span id="despesaBtnText">Adicionar Despesa</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="despesaBtnCancel" onclick="cancelarEdicaoDespesa()" style="display: none;">
+            Cancelar
+          </button>
+        </div>
       </form>
     </div>
 
@@ -1601,7 +1623,9 @@ let state = {
   },
   fabOpen: false,
   ajusteHistorico: [],
-  ultimoAjuste: null
+  ultimoAjuste: null,
+  editingId: null,
+  editingType: null
 };
 
 // ====== INIT ======
@@ -1783,8 +1807,7 @@ function salvarConfiguracao(e) {
 function salvarReceita(e) {
   e.preventDefault();
   
-  const receita = {
-    id: Date.now(),
+  const dados = {
     tipo: document.getElementById('receitaTipo').value,
     valor: parseFloat(document.getElementById('receitaValor').value),
     km: parseFloat(document.getElementById('receitaKm').value) || 0,
@@ -1792,14 +1815,56 @@ function salvarReceita(e) {
     descricao: document.getElementById('receitaDescricao').value
   };
   
-  state.receitas.push(receita);
-  salvarDados();
-  document.getElementById('formReceita').reset();
-  document.getElementById('receitaData').value = new Date().toISOString().split('T')[0];
+  if (state.editingId && state.editingType === 'receita') {
+    atualizarLancamento('receita', state.editingId, dados);
+  } else {
+    const receita = {
+      id: Date.now(),
+      ...dados
+    };
+    state.receitas.push(receita);
+    salvarDados();
+    showToast('Receita Adicionada', `R$ ${receita.valor.toFixed(2)} registrada`);
+  }
   
-  showToast('Receita Adicionada', `R$ ${receita.valor.toFixed(2)} registrada`);
+  resetarFormReceita();
   verificarAjusteAutomatico();
   atualizarUI();
+}
+
+function editarReceita(id) {
+  const receita = state.receitas.find(r => r.id === id);
+  if (!receita) return;
+  
+  state.editingId = id;
+  state.editingType = 'receita';
+  
+  document.getElementById('receitaFormTitle').textContent = 'Editar Receita';
+  document.getElementById('receitaBtnText').textContent = 'Atualizar';
+  document.getElementById('receitaBtnCancel').style.display = 'inline-flex';
+  
+  document.getElementById('receitaTipo').value = receita.tipo;
+  document.getElementById('receitaValor').value = receita.valor;
+  document.getElementById('receitaKm').value = receita.km || '';
+  document.getElementById('receitaData').value = receita.data;
+  document.getElementById('receitaDescricao').value = receita.descricao || '';
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelarEdicaoReceita() {
+  resetarFormReceita();
+}
+
+function resetarFormReceita() {
+  state.editingId = null;
+  state.editingType = null;
+  
+  document.getElementById('formReceita').reset();
+  document.getElementById('receitaData').value = new Date().toISOString().split('T')[0];
+  document.getElementById('receitaFormTitle').textContent = 'Nova Receita';
+  document.getElementById('receitaBtnText').textContent = 'Adicionar Receita';
+  document.getElementById('receitaBtnCancel').style.display = 'none';
 }
 
 function excluirReceita(id) {
@@ -1816,8 +1881,7 @@ function excluirReceita(id) {
 function salvarDespesa(e) {
   e.preventDefault();
   
-  const despesa = {
-    id: Date.now(),
+  const dados = {
     categoria: document.getElementById('despesaCategoria').value,
     valor: parseFloat(document.getElementById('despesaValor').value),
     data: document.getElementById('despesaData').value,
@@ -1825,14 +1889,56 @@ function salvarDespesa(e) {
     despesaCorrida: document.getElementById('despesaCorrida').checked
   };
   
-  state.despesas.push(despesa);
-  salvarDados();
-  document.getElementById('formDespesa').reset();
-  document.getElementById('despesaData').value = new Date().toISOString().split('T')[0];
+  if (state.editingId && state.editingType === 'despesa') {
+    atualizarLancamento('despesa', state.editingId, dados);
+  } else {
+    const despesa = {
+      id: Date.now(),
+      ...dados
+    };
+    state.despesas.push(despesa);
+    salvarDados();
+    showToast('Despesa Adicionada', `R$ ${despesa.valor.toFixed(2)} registrada`);
+  }
   
-  showToast('Despesa Adicionada', `R$ ${despesa.valor.toFixed(2)} registrada`);
+  resetarFormDespesa();
   verificarAjusteAutomatico();
   atualizarUI();
+}
+
+function editarDespesa(id) {
+  const despesa = state.despesas.find(d => d.id === id);
+  if (!despesa) return;
+  
+  state.editingId = id;
+  state.editingType = 'despesa';
+  
+  document.getElementById('despesaFormTitle').textContent = 'Editar Despesa';
+  document.getElementById('despesaBtnText').textContent = 'Atualizar';
+  document.getElementById('despesaBtnCancel').style.display = 'inline-flex';
+  
+  document.getElementById('despesaCategoria').value = despesa.categoria;
+  document.getElementById('despesaValor').value = despesa.valor;
+  document.getElementById('despesaData').value = despesa.data;
+  document.getElementById('despesaDescricao').value = despesa.descricao || '';
+  document.getElementById('despesaCorrida').checked = despesa.despesaCorrida;
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelarEdicaoDespesa() {
+  resetarFormDespesa();
+}
+
+function resetarFormDespesa() {
+  state.editingId = null;
+  state.editingType = null;
+  
+  document.getElementById('formDespesa').reset();
+  document.getElementById('despesaData').value = new Date().toISOString().split('T')[0];
+  document.getElementById('despesaFormTitle').textContent = 'Nova Despesa';
+  document.getElementById('despesaBtnText').textContent = 'Adicionar Despesa';
+  document.getElementById('despesaBtnCancel').style.display = 'none';
 }
 
 function excluirDespesa(id) {
@@ -1843,6 +1949,25 @@ function excluirDespesa(id) {
     verificarAjusteAutomatico();
     atualizarUI();
   });
+}
+
+// ====== FUNÇÃO DE UPDATE ======
+function atualizarLancamento(tipo, id, dados) {
+  if (tipo === 'receita') {
+    const index = state.receitas.findIndex(r => r.id === id);
+    if (index !== -1) {
+      state.receitas[index] = { ...state.receitas[index], ...dados };
+      salvarDados();
+      showToast('Receita Atualizada', `R$ ${dados.valor.toFixed(2)} atualizada com sucesso`);
+    }
+  } else if (tipo === 'despesa') {
+    const index = state.despesas.findIndex(d => d.id === id);
+    if (index !== -1) {
+      state.despesas[index] = { ...state.despesas[index], ...dados };
+      salvarDados();
+      showToast('Despesa Atualizada', `R$ ${dados.valor.toFixed(2)} atualizada com sucesso`);
+    }
+  }
 }
 
 // ====== CÁLCULOS E AJUSTE AUTOMÁTICO ======
@@ -2105,12 +2230,20 @@ function renderizarTabelaReceitas() {
       <td>${r.km || 0} km</td>
       <td style="color: var(--text-muted);">${r.descricao || '-'}</td>
       <td>
-        <button class="btn btn-danger btn-sm" onclick="excluirReceita(${r.id})">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-          </svg>
-        </button>
+        <div class="action-buttons">
+          <button class="btn btn-secondary btn-icon" onclick="editarReceita(${r.id})" title="Editar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button class="btn btn-danger btn-icon" onclick="excluirReceita(${r.id})" title="Excluir">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
       </td>
     </tr>
   `).join('');
@@ -2144,12 +2277,20 @@ function renderizarTabelaDespesas() {
       <td>${d.despesaCorrida ? '<span class="badge badge-warning">Corrida</span>' : '<span class="badge" style="background: var(--bg);">Normal</span>'}</td>
       <td style="color: var(--text-muted);">${d.descricao || '-'}</td>
       <td>
-        <button class="btn btn-danger btn-sm" onclick="excluirDespesa(${d.id})">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-          </svg>
-        </button>
+        <div class="action-buttons">
+          <button class="btn btn-secondary btn-icon" onclick="editarDespesa(${d.id})" title="Editar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button class="btn btn-danger btn-icon" onclick="excluirDespesa(${d.id})" title="Excluir">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
       </td>
     </tr>
   `).join('');
