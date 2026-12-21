@@ -1684,38 +1684,13 @@ tbody tr:last-child td {
   <div class="modal">
     <div class="modal-header">
       <h2 class="modal-title">Configurar Caixinhas</h2>
-      <p class="modal-subtitle">Defina os nomes e porcentagens. Total deve ser 100%.</p>
+      <p class="modal-subtitle">Adicione quantas quiser. Se tiver caixinhas, o total deve ser 100%. Pode deixar sem nenhuma.</p>
     </div>
     <form id="formConfig" onsubmit="salvarConfiguracao(event)">
-      <div class="form-group">
-        <label class="form-label">Caixinha 1 - Nome</label>
-        <input type="text" class="form-input" id="caixa1Nome" placeholder="Ex: Reserva Emergência" required>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Caixinha 1 - Porcentagem (%)</label>
-        <input type="number" class="form-input" id="caixa1Percent" min="0" max="100" step="0.1" required>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Caixinha 2 - Nome</label>
-        <input type="text" class="form-input" id="caixa2Nome" placeholder="Ex: Investimentos" required>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Caixinha 2 - Porcentagem (%)</label>
-        <input type="number" class="form-input" id="caixa2Percent" min="0" max="100" step="0.1" required>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Caixinha 3 - Nome</label>
-        <input type="text" class="form-input" id="caixa3Nome" placeholder="Ex: Gastos Pessoais" required>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Caixinha 3 - Porcentagem (%)</label>
-        <input type="number" class="form-input" id="caixa3Percent" min="0" max="100" step="0.1" required>
-      </div>
-
+      <div id="listaCaixinhasConfig"></div>
+      <button type="button" class="btn btn-secondary" style="width:100%;margin:.5rem 0" onclick="adicionarCaixinhaConfig()">+ Adicionar caixinha</button>
+      <div id="configTotal" style="font-weight:700;margin:.5rem 0"></div>
       <div id="configError" style="color: var(--danger); font-size: 0.875rem; margin: 1rem 0; display: none;"></div>
-
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" id="btnCancelarConfig" onclick="closeModal('modalConfig')">Cancelar</button>
         <button type="submit" class="btn btn-primary">Salvar Configuração</button>
@@ -1778,11 +1753,7 @@ let state = {
   receitas: [],
   despesas: [],
   config: {
-    caixinhas: [
-      { nome: '', percentual: 0 },
-      { nome: '', percentual: 0 },
-      { nome: '', percentual: 0 }
-    ],
+    caixinhas: [],
     baseMetas: 'liquido'
   },
   fabOpen: false,
@@ -1811,23 +1782,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function verificarPrimeiraVez() {
-  const configSalva = localStorage.getItem('financeFlow_config');
-  const configObj = configSalva ? JSON.parse(configSalva) : null;
-  
-  const naoConfigurado = !configObj || 
-    !configObj.caixinhas || 
-    !configObj.caixinhas[0] || 
-    !configObj.caixinhas[0].nome ||
-    configObj.caixinhas[0].nome.trim() === '';
-  
-  if (naoConfigurado) {
-    setTimeout(() => {
-      openModal('modalConfig');
-      document.getElementById('btnCancelarConfig').style.display = 'none';
-    }, 300);
-  } else {
-    switchTab('dashboard', document.querySelector('.fab-item'));
-  }
+  switchTab('dashboard', document.querySelector('.fab-item'));
 }
 
 function carregarDados() {
@@ -1896,19 +1851,31 @@ function closeModal(id) {
   document.getElementById(id).classList.remove('show');
 }
 
+function linhaCaixinhaConfig(nome='',percentual=''){
+  const div=document.createElement('div');
+  div.className='caixinha-config-row';
+  div.style.cssText='display:flex;gap:.5rem;align-items:end;margin-bottom:.75rem';
+  div.innerHTML=`<div class="form-group" style="flex:2;margin:0"><label class="form-label">Nome</label><input type="text" class="form-input cx-nome" placeholder="Ex: Manutenção" value="${nome.replace(/"/g,'&quot;')}"></div>
+  <div class="form-group" style="flex:1;margin:0"><label class="form-label">%</label><input type="number" class="form-input cx-percent" min="0" max="100" step="0.1" value="${percentual}" oninput="atualizarTotalConfig()"></div>
+  <button type="button" class="btn btn-secondary" title="Remover caixinha" onclick="this.parentElement.remove();atualizarTotalConfig()">🗑️</button>`;
+  return div;
+}
+function adicionarCaixinhaConfig(nome='',percentual=''){
+  document.getElementById('listaCaixinhasConfig').appendChild(linhaCaixinhaConfig(nome,percentual));
+  atualizarTotalConfig();
+}
+function atualizarTotalConfig(){
+  const total=[...document.querySelectorAll('.cx-percent')].reduce((s,i)=>s+(parseFloat(i.value)||0),0);
+  const el=document.getElementById('configTotal');
+  if(el) el.textContent=document.querySelectorAll('.cx-percent').length?`Total: ${total.toFixed(1)}% de 100%`:'Sem caixinhas';
+}
 function openConfigModal() {
-  const configSalva = localStorage.getItem('financeFlow_config');
-  const jaConfigurado = configSalva && JSON.parse(configSalva).caixinhas[0].nome;
-  
-  if (jaConfigurado) {
-    document.getElementById('caixa1Nome').value = state.config.caixinhas[0].nome;
-    document.getElementById('caixa1Percent').value = state.config.caixinhas[0].percentual;
-    document.getElementById('caixa2Nome').value = state.config.caixinhas[1].nome;
-    document.getElementById('caixa2Percent').value = state.config.caixinhas[1].percentual;
-    document.getElementById('caixa3Nome').value = state.config.caixinhas[2].nome;
-    document.getElementById('caixa3Percent').value = state.config.caixinhas[2].percentual;
-    document.getElementById('btnCancelarConfig').style.display = 'inline-flex';
-  }
+  const lista=document.getElementById('listaCaixinhasConfig');
+  lista.innerHTML='';
+  const atuais=(state.config.caixinhas||[]).filter(c=>c.nome&&c.nome.trim());
+  atuais.forEach(c=>adicionarCaixinhaConfig(c.nome,c.percentual));
+  atualizarTotalConfig();
+  document.getElementById('btnCancelarConfig').style.display='inline-flex';
   openModal('modalConfig');
 }
 
@@ -1940,35 +1907,19 @@ function showToast(title, message) {
 // ====== CONFIGURAÇÃO ======
 function salvarConfiguracao(e) {
   e.preventDefault();
-  
-  const p1 = parseFloat(document.getElementById('caixa1Percent').value) || 0;
-  const p2 = parseFloat(document.getElementById('caixa2Percent').value) || 0;
-  const p3 = parseFloat(document.getElementById('caixa3Percent').value) || 0;
-  
-  const total = p1 + p2 + p3;
-  const errorDiv = document.getElementById('configError');
-  
-  if (Math.abs(total - 100) > 0.01) {
-    errorDiv.textContent = `O total deve ser 100%. Atual: ${total.toFixed(1)}%`;
-    errorDiv.style.display = 'block';
-    return;
-  }
-  
-  errorDiv.style.display = 'none';
-  
-  state.config.caixinhas = [
-    { nome: document.getElementById('caixa1Nome').value, percentual: p1 },
-    { nome: document.getElementById('caixa2Nome').value, percentual: p2 },
-    { nome: document.getElementById('caixa3Nome').value, percentual: p3 }
-  ];
-  
+  const rows=[...document.querySelectorAll('.caixinha-config-row')];
+  const caixinhas=rows.map(r=>({nome:r.querySelector('.cx-nome').value.trim(),percentual:parseFloat(r.querySelector('.cx-percent').value)||0}));
+  const errorDiv=document.getElementById('configError');
+  const mostrarErro=m=>{errorDiv.textContent=m;errorDiv.style.display='block';};
+  if(caixinhas.some(c=>!c.nome)) return mostrarErro('Dê um nome para cada caixinha, ou remova a linha vazia.');
+  if(caixinhas.some(c=>c.percentual<=0)) return mostrarErro('Cada caixinha precisa de uma porcentagem maior que 0%.');
+  const total=caixinhas.reduce((s,c)=>s+c.percentual,0);
+  if(caixinhas.length && Math.abs(total-100)>0.01) return mostrarErro(`O total deve ser 100%. Atual: ${total.toFixed(1)}%`);
+  errorDiv.style.display='none';
+  state.config.caixinhas=caixinhas;
   salvarDados();
   closeModal('modalConfig');
-  showToast('Configuração Salva', 'Caixinhas atualizadas com sucesso');
-  
-  switchTab('dashboard', document.querySelector('.fab-item'));
-  document.getElementById('btnCancelarConfig').style.display = 'inline-flex';
-  
+  showToast('Configuração Salva', caixinhas.length?'Caixinhas atualizadas com sucesso':'Sem caixinhas configuradas');
   verificarAjusteAutomatico();
   atualizarUI();
 }
@@ -2022,7 +1973,7 @@ function editarReceita(id) {
   document.getElementById('receitaData').value = receita.data;
   document.getElementById('receitaDescricao').value = receita.descricao || '';
   
-  abrirModalEdicao('formReceita','receitaFormTitle');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function cancelarEdicaoReceita() {
@@ -2030,7 +1981,6 @@ function cancelarEdicaoReceita() {
 }
 
 function resetarFormReceita() {
-  fecharModalEdicao();
   state.editingId = null;
   state.editingType = null;
   
@@ -2097,7 +2047,7 @@ function editarDespesa(id) {
   document.getElementById('despesaDescricao').value = despesa.descricao || '';
   document.getElementById('despesaCorrida').checked = despesa.despesaCorrida;
   
-  abrirModalEdicao('formDespesa','despesaFormTitle');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function cancelarEdicaoDespesa() {
@@ -2105,7 +2055,6 @@ function cancelarEdicaoDespesa() {
 }
 
 function resetarFormDespesa() {
-  fecharModalEdicao();
   state.editingId = null;
   state.editingType = null;
   
@@ -2486,14 +2435,14 @@ function renderizarMetas() {
   
   const grid = document.getElementById('metasGrid');
   
-  if (!state.config.caixinhas[0].nome) {
+  if (!state.config.caixinhas.length || !state.config.caixinhas.some(c=>c.nome && c.nome.trim())) {
     grid.innerHTML = `
       <div class="card" style="width: 100%;">
         <div class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2v20m-8-8h16M4 6h16M4 16h16"/>
           </svg>
-          <div style="margin-bottom: 1rem;">Configure suas caixinhas primeiro</div>
+          <div style="margin-bottom: 1rem;">Nenhuma caixinha configurada (opcional)</div>
           <button class="btn btn-primary" onclick="openConfigModal()">Configurar Agora</button>
         </div>
       </div>
@@ -2977,45 +2926,5 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPro
 async function instalarPWA(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}else{alert('No Chrome: menu ⋮ > Instalar app / Adicionar à tela inicial');}}
 </script>
 <button id="btnInstalarPWA" onclick="instalarPWA()" style="display:none;position:fixed;left:16px;bottom:96px;z-index:10000;background:#6c5ce7;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35)">📲 Instalar app</button>
-
-<!-- MODAL DE EDIÇÃO (receita/despesa) -->
-<div id="modalEditar" class="modal-overlay" onclick="if(event.target===this)cancelarEdicaoModal()">
-  <div class="modal">
-    <div id="modalEditarBody"></div>
-  </div>
-</div>
-
-<script>
-// ====== EDITAR EM MODAL NO APP ======
-let _editHome=null;
-function abrirModalEdicao(formId,titleId){
-  const form=document.getElementById(formId), title=document.getElementById(titleId);
-  if(!form||!title) return;
-  if(!_editHome){
-    _editHome={formId,titleId,parent:form.parentNode,next:form.nextSibling};
-    const body=document.getElementById('modalEditarBody');
-    body.appendChild(title); body.appendChild(form);
-  }
-  document.getElementById('modalEditar').classList.add('show');
-  document.body.style.overflow='hidden';
-}
-function fecharModalEdicao(){
-  const m=document.getElementById('modalEditar');
-  if(m) m.classList.remove('show');
-  document.body.style.overflow='';
-  if(_editHome){
-    const form=document.getElementById(_editHome.formId), title=document.getElementById(_editHome.titleId);
-    _editHome.parent.insertBefore(title,_editHome.next);
-    _editHome.parent.insertBefore(form,_editHome.next);
-    _editHome=null;
-  }
-}
-function cancelarEdicaoModal(){
-  if(state.editingType==='receita') cancelarEdicaoReceita();
-  else if(state.editingType==='despesa') cancelarEdicaoDespesa();
-  else fecharModalEdicao();
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('modalEditar').classList.contains('show'))cancelarEdicaoModal();});
-</script>
 </body>
 </html>
