@@ -28,6 +28,7 @@ Aplicativos de finanças genéricos não entendem a rotina de quem dirige: o gan
 
 ### 📅 Meta do mês
 - Valor, base à escolha (**faturamento Uber/99**, **lucro Uber/99** ou **saldo total**) e calendário para marcar os dias de trabalho, ou o mês todo. O calendário fica recolhido e só expande ao tocar, para não ocupar a tela.
+- O **feito** é o resultado do mês inteiro na base escolhida, desde o dia 1, mesmo se a meta for criada no meio do mês. Os dias marcados que já passaram são só registro; a divisão usa os **dias restantes**.
 - O valor por dia **recalcula conforme os lançamentos**: rendeu menos, a meta diária sobe; rendeu mais, desce.
 - Na virada do mês: manter a meta anterior ou definir uma nova.
 
@@ -86,7 +87,6 @@ public/icons/               ícones do app (SVG e PNG)
 - Em uso real, com lançamentos diários de corridas, salário e despesas.
 - Evoluindo em versões frequentes a partir do uso: dashboard, meta mensal com calendário, caixinhas com guardar/utilizar/rebalancear e comparação entre meses já estão no ar.
 - Histórico com seletor de mês e busca por observação, para editar ou incluir lançamento em qualquer mês.
-- Leitura automática dos cartões do Uber/99 e sincronização na nuvem foram cogitadas e **não** fazem parte do projeto hoje: os dados seguem só no aparelho, com backup manual em JSON.
 
 ## Autor
 
