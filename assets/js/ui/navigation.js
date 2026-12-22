@@ -43,17 +43,18 @@ function closeModal(id) {
   document.getElementById(id).classList.remove('show');
 }
 
-function linhaCaixinhaConfig(nome='',percentual=''){
+function linhaCaixinhaConfig(nome='',percentual='',valorManual=''){
   const div=document.createElement('div');
   div.className='caixinha-config-row';
   div.style.cssText='display:flex;gap:.5rem;align-items:end;margin-bottom:.75rem';
   div.innerHTML=`<div class="form-group" style="flex:2;margin:0"><label class="form-label">Nome</label><input type="text" class="form-input cx-nome" placeholder="Ex: Manutenção" value="${nome.replace(/"/g,'&quot;')}"></div>
   <div class="form-group" style="flex:1;margin:0"><label class="form-label">%</label><input type="number" class="form-input cx-percent" min="0" max="100" step="0.1" value="${percentual}" data-oninput="atualizarTotalConfig"></div>
+  <div class="form-group" style="flex:1;margin:0"><label class="form-label">R$ manual</label><input type="number" class="form-input cx-manual" min="0" step="0.01" value="${valorManual}"></div>
   <button type="button" class="btn btn-secondary" title="Remover caixinha" data-action="removerCaixinhaConfig">🗑️</button>`;
   return div;
 }
-function adicionarCaixinhaConfig(nome='',percentual=''){
-  document.getElementById('listaCaixinhasConfig').appendChild(linhaCaixinhaConfig(nome,percentual));
+function adicionarCaixinhaConfig(nome='',percentual='',valorManual=''){
+  document.getElementById('listaCaixinhasConfig').appendChild(linhaCaixinhaConfig(nome,percentual,valorManual));
   atualizarTotalConfig();
 }
 function atualizarTotalConfig(){
@@ -65,13 +66,15 @@ function openConfigModal() {
   const lista=document.getElementById('listaCaixinhasConfig');
   lista.innerHTML='';
   const atuais=(state.config.caixinhas||[]).filter(c=>c.nome&&c.nome.trim());
-  atuais.forEach(c=>adicionarCaixinhaConfig(c.nome,c.percentual));
+  atuais.forEach(c=>adicionarCaixinhaConfig(c.nome,c.percentual,c.valorManual||''));
   atualizarTotalConfig();
   const modo=state.config.modoMetas||'caixinhas';
   document.querySelectorAll('input[name="modoMetas"]').forEach(r=>r.checked=r.value===modo);
   document.querySelectorAll('input[name="viradaMes"]').forEach(r=>r.checked=r.value===(state.config.viradaMes||'continuar'));
   document.getElementById('objetivoNome').value=(state.config.objetivo||{}).nome||'';
   document.getElementById('objetivoValor').value=(state.config.objetivo||{}).valor||'';
+  document.getElementById('objetivoManual').value=(state.config.objetivo||{}).valorManual||'';
+  document.querySelectorAll('input[name="distribuicao"]').forEach(r=>r.checked=r.value===(state.config.distribuicao||'automatico'));
   alternarModoConfig();
   document.getElementById('btnCancelarConfig').style.display='inline-flex';
   openModal('modalConfig');
@@ -88,7 +91,12 @@ function showConfirm(title, message, callback) {
   openModal('modalConfirm');
 }
 
-function showToast(title, message) {
+function showToast(title, message, tipo) {
+  const toastEl=document.getElementById('toast');
+  const erro=tipo==='erro'||/sem saldo|atenção|informe|dê um|selecione|precisa|passa do|não há|erro/i.test(title+' '+message);
+  toastEl.classList.toggle('toast-erro',!!erro);
+  const ic=toastEl.querySelector('.toast-icon');
+  if(ic)ic.innerHTML=erro?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
   document.getElementById('toastTitle').textContent = title;
   document.getElementById('toastMessage').textContent = message;
   const toast = document.getElementById('toast');
@@ -120,6 +128,11 @@ document.addEventListener('click',e=>{
   else if(a==='importarDados') document.getElementById('importFile').click();
   else if(a==='fecharModalEditarFora'){if(e.target===el)cancelarEdicaoModal();}
   else if(a==='fecharDetalheFora'){if(e.target===el)closeModal('modalDetalheDash');}
+  else if(a==='toggleDiaMeta') toggleDiaMeta(arg);
+  else if(a==='limparFiltroHistorico') limparFiltroHistorico(arg);
+  else if(a==='toggleMetaExpandida') toggleMetaExpandida();
+  else if(a==='presetDiasMeta') presetDiasMeta(arg);
+  else if(['editarObjetivo','excluirObjetivo','concluirObjetivo','guardarObjetivo','editarCaixinha','excluirCaixinha','guardarCaixinha','setDistCaixinhas','setDistObjetivos','setViradaObjetivos','setTipoCriarCaixinha','abrirResgatar','confirmarExcluirCaixinha','abrirRebalancear','rebalancearIgual','confirmarRebalancear','setGuardarModoTotal','setGuardarModoDist'].includes(a)) window[a](arg);
   else if(typeof window[a]==='function') window[a]();
 });
 document.addEventListener('keydown',e=>{

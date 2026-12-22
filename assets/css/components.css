@@ -331,3 +331,56 @@
   }
 }
 
+
+/* Calendario da meta mensal */
+.cal-grid{display:grid;grid-template-columns:repeat(7,44px);gap:.4rem}
+.cal-semana{text-align:center;font-size:.75rem;color:var(--text-muted);font-weight:700;padding:.2rem 0}
+.cal-dia{width:44px;height:44px;border-radius:.7rem;border:2px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:.95rem;font-weight:600}
+.cal-dia:hover{border-color:var(--primary)}
+.cal-dia.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.cal-dia.passado{opacity:.4}
+.cal-dia.hoje{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--primary)}
+@media(max-width:420px){.cal-grid{grid-template-columns:repeat(7,1fr)}.cal-dia{width:100%}}
+
+@keyframes confete{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+@keyframes popFesta{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+.metas-cards{display:flex;flex-wrap:wrap;gap:1.25rem}
+.metas-cards .meta-card{flex:1 1 280px;min-width:min(280px,100%);width:auto}
+
+.bar{position:relative;overflow:visible}
+.bar{color:var(--text);font-weight:700;font-size:.72rem;display:flex;align-items:flex-start;justify-content:center;padding-top:.35rem;white-space:nowrap}
+.bar.mes1{background:#a78bfa}
+.bar.mes2{background:#7c3aed}
+[data-theme="dark"] .bar{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+html:not([data-theme="dark"]) .bar{color:#1e1b4b}
+.bar-container{align-items:flex-end}
+
+/* v23 grafico legivel nos dois temas */
+.bar-chart{height:auto;min-height:230px;padding:2.2rem 1rem 1rem;background:var(--bg);border:1px solid var(--border)}
+.bar-container{height:160px}
+.bar{position:relative;overflow:visible;min-height:6px;color:transparent!important;text-shadow:none!important;padding:0}
+.bar.mes1{background:#8b5cf6}
+.bar.mes2{background:#5b21b6}
+#bar1Lucro,#bar2Lucro{background:#059669}
+.bar-value{position:absolute;left:50%;bottom:calc(100% + .45rem);transform:translateX(-50%);color:var(--text);font-size:.82rem;font-weight:800;white-space:nowrap;text-shadow:none}
+.bar-label{color:var(--text);font-weight:700;font-size:.82rem}
+.toast-erro{border-left:4px solid var(--danger)!important}
+.toast-erro .toast-icon{background:rgba(239,68,68,.15)!important;color:var(--danger)!important}
+
+@media(max-width:520px){
+ .bar-chart{gap:.6rem;padding:2rem .45rem .8rem}
+ .bar-container{gap:.3rem}
+ .bar-value{font-size:.68rem;letter-spacing:-.02em}
+ .bar-label{font-size:.72rem}
+}
+
+.opcao-card{display:flex;gap:.75rem;align-items:center;padding:.85rem 1rem;border:2px solid var(--border);border-radius:.9rem;cursor:pointer}
+.opcao-card:hover{border-color:var(--primary)}
+.opcao-card:has(input:checked){border-color:var(--primary);background:rgba(124,58,237,.08)}
+.opcao-card input{accent-color:var(--primary);width:1.1rem;height:1.1rem;flex-shrink:0}
+.opcao-card small{display:block;color:var(--text-muted);margin-top:.15rem}
+.opcao-icone{font-size:1.3rem}
+
+/* avisos sempre na frente dos modais */
+.toast,.toast-container,#toastContainer{position:fixed!important;z-index:99999!important}

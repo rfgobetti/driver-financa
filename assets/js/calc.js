@@ -39,7 +39,8 @@ function calcularTotaisMes(dados) {
   const { receitas, despesas } = dados;
   
   const totalReceitas = receitas.reduce((sum, r) => sum + r.valor, 0);
-  const totalDespesas = despesas.reduce((sum, d) => sum + d.valor, 0);
+  const totalDespesas = despesas.filter(d=>!d.pagoComCaixinha).reduce((sum, d) => sum + d.valor, 0);
+  const usoReserva = despesas.filter(d=>d.pagoComCaixinha).reduce((sum, d) => sum + d.valor, 0);
   const saldoTotal = totalReceitas - totalDespesas;
   
   const receitasApp = receitas.filter(r => r.tipo === 'Uber' || r.tipo === '99');
@@ -52,14 +53,14 @@ function calcularTotaisMes(dados) {
     .reduce((sum, r) => sum + r.valor, 0);
   
   const despesasCorrida = despesas
-    .filter(d => d.despesaCorrida === true)
+    .filter(d => d.despesaCorrida === true && !d.pagoComCaixinha)
     .reduce((sum, d) => sum + d.valor, 0);
   
   const ganhoLiquidoCorridas = ganhosApp - despesasCorrida;
   
   return {
     totalReceitas,
-    totalDespesas,
+    totalDespesas, usoReserva,
     saldoTotal,
     ganhosApp,
     receitasExtras,
@@ -70,47 +71,12 @@ function calcularTotaisMes(dados) {
   };
 }
 
-function calcularCaixinhas(base, forcarRecalculo = false) {
-  const totalCaixinhasOriginal = state.config.caixinhas.reduce((sum, c) => {
-    return sum + (base * c.percentual / 100);
-  }, 0);
-  
-  const saldoTotal = calcularTotaisMes(getDadosMesAtual()).saldoTotal;
-  
-  let valorAjuste = 0;
-  let saldoDevedor = 0;
-  
-  if (saldoTotal < 0) {
-    valorAjuste = Math.abs(saldoTotal);
-    
-    if (totalCaixinhasOriginal >= valorAjuste) {
-      const fatorAjuste = (totalCaixinhasOriginal - valorAjuste) / totalCaixinhasOriginal;
-      return state.config.caixinhas.map(caixa => ({
-        ...caixa,
-        valor: (base * caixa.percentual / 100) * fatorAjuste,
-        valorOriginal: base * caixa.percentual / 100,
-        ajustado: true
-      }));
-    } else {
-      saldoDevedor = valorAjuste - totalCaixinhasOriginal;
-      return state.config.caixinhas.map(caixa => ({
-        ...caixa,
-        valor: 0,
-        valorOriginal: base * caixa.percentual / 100,
-        ajustado: true,
-        saldoDevedor
-      }));
-    }
-  }
-  
-  return state.config.caixinhas.map(caixa => ({
-    ...caixa,
-    valor: base * caixa.percentual / 100,
-    valorOriginal: base * caixa.percentual / 100,
-    ajustado: false
-  }));
+function objetivoGuardado(){
+  const obj=state.config.objetivo||{};
+  return (state.config.distribuicaoObjetivos||state.config.distribuicao)==='manual'?(obj.valorManual||0):baseMetasValor();
 }
-
+function tipoCaixinha(c){return c.tipo||((state.config.distribuicaoCaixinhas||state.config.distribuicao)==='manual'?'manual':'automatico');}
+function calcularCaixinhas(base){return (state.config.caixinhas||[]).map(c=>({...c,valor:(c.saldo!=null?c.saldo:(c.valorManual||0)),valorOriginal:(c.saldo!=null?c.saldo:(c.valorManual||0)),ajustado:false}));}
 function verificarAjusteAutomatico() {
   const totais = calcularTotaisMes(getDadosMesAtual());
   const saldoTotal = totais.saldoTotal;
