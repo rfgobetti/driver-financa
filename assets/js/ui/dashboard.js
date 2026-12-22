@@ -1,0 +1,479 @@
+// ====== UI UPDATE ======
+function atualizarLabelMesAtual() {
+  const hoje = new Date();
+  const mesNome = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  document.getElementById('mesAtualLabel').textContent = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+}
+
+function atualizarUI() {
+  const totais = calcularTotaisMes(getDadosMesAtual());
+  const basePositiva = baseMetasValor();
+  const caixinhas = calcularCaixinhas(basePositiva);
+  const caixinhasTotal = caixinhas.reduce((sum, c) => sum + c.valor, 0);
+  
+  const saldoEl = document.getElementById('saldoTotal');
+  saldoEl.textContent = formatarMoeda(totais.saldoTotal);
+  saldoEl.className = 'card-value' + (totais.saldoTotal < 0 ? ' negative' : '');
+  
+  const saldoTotal = totais.saldoTotal;
+  const divEl=document.getElementById('dividaCarregadaInfo');
+  if(divEl){const rest=dividaRestante();
+    divEl.style.display=rest>0.01?'block':'none';
+    divEl.textContent=rest>0.01?('⚠️ Dívida carregada: '+formatarMoeda(rest)+' — abatida dos próximos ganhos antes das metas'):'';}
+  const saldoDevedorInfo = document.getElementById('saldoDevedorInfo');
+  if (saldoTotal < 0) {
+    const baseCaixinhas = state.config.baseMetas === 'total' ? saldoTotal : totais.ganhoLiquidoCorridas;
+    const caixinhasAntes = Math.max(0, state.config.caixinhas.reduce((sum, c) => sum + (baseCaixinhas * c.percentual / 100), 0));
+    const saldoDevedor = Math.abs(saldoTotal) - caixinhasAntes;
+    
+    if (saldoDevedor > 0.01) {
+      saldoDevedorInfo.style.display = 'block';
+      saldoDevedorInfo.textContent = `Saldo Devedor: ${formatarMoeda(saldoDevedor)}`;
+    } else {
+      saldoDevedorInfo.style.display = 'none';
+    }
+  } else {
+    saldoDevedorInfo.style.display = 'none';
+  }
+  
+  const _objMode = state.config.modoMetas==='objetivo';
+  document.getElementById('caixinhasCardTitle').textContent = _objMode ? '🎯 ' + ((state.config.objetivo||{}).nome || 'Objetivo') : 'Caixinhas Total';
+  document.getElementById('caixinhasTotal').textContent = formatarMoeda(_objMode ? Math.min(baseMetasValor(), (state.config.objetivo||{}).valor||0) : caixinhas.reduce((s,c)=>s+c.valor,0) && state.config.viradaMes==='continuar' ? calcularCaixinhas(baseMetasValor()).reduce((s,c)=>s+c.valor,0) : caixinhasTotal);
+  
+  const ajusteInfo = document.getElementById('ajusteInfo');
+  const alertAjuste = document.getElementById('alertAjuste');
+  const ajustado = caixinhas.some(c => c.ajustado);
+  
+  if (ajustado && saldoTotal < 0) {
+    const valorAjuste = Math.abs(saldoTotal);
+    ajusteInfo.style.display = 'block';
+    ajusteInfo.textContent = `⚠️ ${formatarMoeda(valorAjuste)} usado das metas`;
+    
+    alertAjuste.style.display = 'flex';
+    document.getElementById('alertAjusteText').textContent = 
+      `${formatarMoeda(valorAjuste)} foi retirado das metas para cobrir despesas`;
+  } else {
+    ajusteInfo.style.display = 'none';
+    alertAjuste.style.display = 'none';
+  }
+  
+  document.getElementById('ganhosApp').textContent = formatarMoeda(totais.ganhosApp);
+  const despEl=document.getElementById('despesasTotalDash');
+  if(despEl){despEl.textContent=formatarMoeda(totais.totalDespesas);
+    document.getElementById('despesasDetalheDash').textContent='Corrida '+formatarMoeda(totais.despesasCorrida)+' · toque p/ detalhar';}
+  if(typeof renderProgressoDash==='function') renderProgressoDash();
+  
+  if (totais.kmTotal > 0) {
+    document.getElementById('ganhoKm').textContent = formatarMoeda(totais.ganhoKm) + ' por km';
+  } else {
+    document.getElementById('ganhoKm').textContent = 'R$ 0,00';
+  }
+  document.getElementById('kmTotal').textContent = `Total: ${totais.kmTotal.toFixed(1)} km rodados`;
+  
+  document.getElementById('ganhoLiquidoCorridas').textContent = formatarMoeda(totais.ganhoLiquidoCorridas);
+  document.getElementById('receitasExtras').textContent = formatarMoeda(totais.receitasExtras);
+  
+  renderizarTabelaReceitas();
+  renderizarTabelaDespesas();
+  renderizarMetas();
+  renderizarHistoricoAjustes();
+  atualizarToggleBase();
+}
+
+function renderizarTabelaReceitas() {
+  const { receitas } = getDadosMesAtual();
+  const tbody = document.getElementById('tbodyReceitas');
+  
+  if (receitas.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div>Nenhuma receita registrada</div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  tbody.innerHTML = receitas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(r => `
+    <tr>
+      <td>${formatarData(r.data)}</td>
+      <td><span class="badge badge-info">${escapeHtml(r.tipo)}</span></td>
+      <td style="font-weight: 600; color: var(--success);">${formatarMoeda(r.valor)}</td>
+      <td>${r.km || 0} km</td>
+      <td style="color: var(--text-muted);">${escapeHtml(r.descricao || '-')}</td>
+      <td>
+        <div class="action-buttons">
+          <button class="btn-icon" data-action="editarReceita" data-arg="${r.id}" title="Editar lançamento" style="color: var(--text);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </button>
+          <button class="btn-icon" data-action="excluirReceita" data-arg="${r.id}" title="Excluir" style="color: var(--danger);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderizarTabelaDespesas() {
+  const { despesas } = getDadosMesAtual();
+  const tbody = document.getElementById('tbodyDespesas');
+  
+  if (despesas.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div>Nenhuma despesa registrada</div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  tbody.innerHTML = despesas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(d => `
+    <tr>
+      <td>${formatarData(d.data)}</td>
+      <td><span class="badge badge-danger">${escapeHtml(d.categoria)}</span></td>
+      <td style="font-weight: 600; color: var(--danger);">${formatarMoeda(d.valor)}</td>
+      <td>${d.despesaCorrida ? '<span class="badge badge-warning">Corrida</span>' : '<span class="badge" style="background: var(--bg);">Normal</span>'}</td>
+      <td style="color: var(--text-muted);">${escapeHtml(d.descricao || '-')}</td>
+      <td>
+        <div class="action-buttons">
+          <button class="btn-icon" data-action="editarDespesa" data-arg="${d.id}" title="Editar lançamento" style="color: var(--text);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </button>
+          <button class="btn-icon" data-action="excluirDespesa" data-arg="${d.id}" title="Excluir" style="color: var(--danger);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+
+
+function coberturaMetasMes(totais){
+  const base=state.config.baseMetas==='total'?totais.saldoTotal:totais.ganhoLiquidoCorridas;
+  const basePos=Math.max(0,base);
+  if(state.config.modoMetas==='objetivo') return Math.min(basePos,(state.config.objetivo||{}).valor||0);
+  return (state.config.caixinhas||[]).reduce((s,c)=>s+basePos*(c.percentual||0)/100,0);
+}
+function dividaCarregada(){
+  const hoje=new Date(), atual=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
+  const meses=[...new Set([...state.receitas,...state.despesas].map(x=>(x.data||'').slice(0,7)).filter(m=>m&&m<atual))].sort();
+  let divida=0;
+  meses.forEach(m=>{
+    const t=calcularTotaisMes(getDadosMes(m));
+    if(t.saldoTotal>=0) divida=Math.max(0,divida-t.saldoTotal);
+    else divida+=Math.max(0,Math.abs(t.saldoTotal)-coberturaMetasMes(t));
+  });
+  return divida;
+}
+function dividaRestante(){
+  const t=calcularTotaisMes(getDadosMesAtual());
+  return Math.max(0,dividaCarregada()-Math.max(0,t.saldoTotal));
+}
+function baseMetasValor(){
+  const baseDe=d=>{const t=calcularTotaisMes(d);return state.config.baseMetas==='total'?t.saldoTotal:t.ganhoLiquidoCorridas;};
+  if(state.config.viradaMes==='reset') return Math.max(0,baseDe(getDadosMesAtual())-dividaCarregada());
+  const hoje=new Date(), atual=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
+  const meses=new Set();
+  [...state.receitas,...state.despesas].forEach(x=>{const m=(x.data||'').slice(0,7); if(m&&m<=atual) meses.add(m);});
+  let soma=0; meses.forEach(m=>{soma+=baseDe(getDadosMes(m));});
+  return Math.max(0,soma-dividaCarregada());
+}
+function alternarModoConfig(){
+  const modo=document.querySelector('input[name="modoMetas"]:checked')?.value||'caixinhas';
+  document.getElementById('blocoObjetivo').style.display=modo==='objetivo'?'block':'none';
+  document.getElementById('blocoCaixinhas').style.display=modo==='objetivo'?'none':'block';
+}
+function renderizarMetas() {
+  const totais = calcularTotaisMes(getDadosMesAtual());
+  const base = baseMetasValor();
+  const basePositiva = base >= 0 ? base : 0;
+  const baseLabel = state.config.baseMetas === 'total' ? '💰 Saldo Total' : '🚗 Lucro Uber/99';
+  const caixinhas = calcularCaixinhas(basePositiva);
+  
+  document.getElementById('baseValorGrande').textContent = formatarMoeda(basePositiva);
+  document.getElementById('baseBadgeText').textContent = baseLabel;
+  document.getElementById('baseBadgeIcon').textContent = state.config.baseMetas === 'total' ? '💰' : '🚗';
+  
+  const grid = document.getElementById('metasGrid');
+
+  if (state.config.modoMetas === 'objetivo') {
+    const obj = state.config.objetivo || { nome: '', valor: 0 };
+    if (!obj.nome || !(obj.valor > 0)) {
+      grid.innerHTML = `<div class="card" style="width:100%"><div class="empty-state">
+        <div style="margin-bottom:1rem">Nenhum objetivo configurado (opcional)</div>
+        <button class="btn btn-primary" data-action="openConfigModal">Configurar Agora</button></div></div>`;
+      return;
+    }
+    const pct = Math.min(100, basePositiva / obj.valor * 100);
+    const falta = Math.max(0, obj.valor - basePositiva);
+    grid.innerHTML = `
+      <div class="meta-card" style="width:100%">
+        <div class="meta-header"><div class="meta-title">🎯 ${escapeHtml(obj.nome)}</div><div class="meta-percent">${pct.toFixed(1)}%</div></div>
+        <div style="font-size:2rem;font-weight:700;margin:1rem 0">${formatarMoeda(Math.min(basePositiva,obj.valor))} <span style="font-size:1rem;color:var(--text-muted)">de ${formatarMoeda(obj.valor)}</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem">
+          ${falta>0 ? 'Faltam '+formatarMoeda(falta) : '🎉 Objetivo atingido!'} ·
+          Base: ${baseLabel} · ${state.config.viradaMes!=='reset'?'acumulando mês a mês':'reseta todo mês'}
+        </div>
+      </div>`;
+    return;
+  }
+  
+  if (!state.config.caixinhas.length || !state.config.caixinhas.some(c=>c.nome && c.nome.trim())) {
+    grid.innerHTML = `
+      <div class="card" style="width: 100%;">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20m-8-8h16M4 6h16M4 16h16"/>
+          </svg>
+          <div style="margin-bottom: 1rem;">Nenhuma caixinha configurada (opcional)</div>
+          <button class="btn btn-primary" data-action="openConfigModal">Configurar Agora</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+  
+  grid.innerHTML = caixinhas.map((caixa, i) => {
+    return `
+      <div class="meta-card ${caixa.ajustado ? 'adjusted' : ''}">
+        <div class="meta-header">
+          <div class="meta-title">${escapeHtml(caixa.nome)}</div>
+          <div class="meta-percent">${caixa.percentual}%</div>
+        </div>
+        <div style="font-size: 2rem; font-weight: 700; margin: 1rem 0;">
+          ${formatarMoeda(caixa.valor)}
+        </div>
+        ${caixa.ajustado ? `
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-decoration: line-through; margin-bottom: 0.5rem;">
+            Valor original: ${formatarMoeda(caixa.valorOriginal)}
+          </div>
+          <div style="font-size: 0.875rem; color: var(--warning); font-weight: 600;">
+            ⚠️ Ajustado automaticamente
+          </div>
+        ` : ''}
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: ${Math.min((caixa.valor / caixa.valorOriginal) * 100 || 0, 100)}%"></div>
+        </div>
+        <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.5rem;">
+          Base: ${baseLabel} (${formatarMoeda(basePositiva)}) · ${state.config.viradaMes!=='reset'?'acumulando mês a mês':'reseta todo mês'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderizarHistoricoAjustes() {
+  const container = document.getElementById('historicoAjustes');
+  const btnLimpar = document.getElementById('btnLimparHistorico');
+  
+  if (state.ajusteHistorico.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state" style="padding: 2rem 1rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <div>Nenhum ajuste automático registrado</div>
+      </div>
+    `;
+    btnLimpar.style.display = 'none';
+    return;
+  }
+  
+  btnLimpar.style.display = 'inline-flex';
+  
+  container.innerHTML = state.ajusteHistorico.slice(0, 5).map(ajuste => `
+    <div class="historico-item">
+      <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+        <div style="font-weight: 600;">Ajuste Automático</div>
+        <span class="badge badge-warning">${formatarData(ajuste.data)}</span>
+      </div>
+      <div style="font-size: 0.875rem; color: var(--text-muted);">
+        <div>Valor retirado: ${formatarMoeda(ajuste.valorAjuste)}</div>
+        <div>Caixinhas: ${formatarMoeda(ajuste.totalCaixinhasAntes)} → ${formatarMoeda(ajuste.totalCaixinhasDepois)}</div>
+        ${ajuste.saldoDevedor > 0 ? `<div style="color: var(--danger); font-weight: 600; margin-top: 0.25rem;">Saldo Devedor: ${formatarMoeda(ajuste.saldoDevedor)}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function limparHistoricoAjustes() {
+  showConfirm(
+    'Limpar Histórico',
+    'Remover registro de ajustes automáticos? Esta ação não pode ser desfeita.',
+    () => {
+      state.ajusteHistorico = [];
+      state.ultimoAjuste = null;
+      salvarDados();
+      showToast('Histórico Limpo', 'Todos os registros de ajuste foram removidos');
+      atualizarUI();
+    }
+  );
+}
+
+// ====== COMPARAÇÃO MENSAL ======
+function preencherSeletoresComparacao() {
+  const meses = getMesesDisponiveis();
+  const select1 = document.getElementById('comparacaoMes1');
+  const select2 = document.getElementById('comparacaoMes2');
+  
+  const options = meses.map(m => `<option value="${m.valor}">${m.label}</option>`).join('');
+  
+  select1.innerHTML = '<option value="">Selecione</option>' + options;
+  select2.innerHTML = '<option value="">Selecione</option>' + options;
+}
+
+function getMesesDisponiveis() {
+  const mesesSet = new Set();
+  
+  [...state.receitas, ...state.despesas].forEach(item => {
+    const [ano, mes] = item.data.split('-');
+    mesesSet.add(`${ano}-${mes}`);
+  });
+  
+  const meses = Array.from(mesesSet).sort().reverse();
+  
+  return meses.map(am => {
+    const [ano, mes] = am.split('-');
+    const data = new Date(parseInt(ano), parseInt(mes) - 1);
+    const label = data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    return {
+      valor: am,
+      label: label.charAt(0).toUpperCase() + label.slice(1)
+    };
+  });
+}
+
+function atualizarComparacao() {
+  const mes1 = document.getElementById('comparacaoMes1').value;
+  const mes2 = document.getElementById('comparacaoMes2').value;
+  
+  const conteudo = document.getElementById('comparacaoConteudo');
+  const vazio = document.getElementById('comparacaoVazia');
+  
+  if (!mes1 || !mes2) {
+    conteudo.style.display = 'none';
+    vazio.style.display = 'block';
+    return;
+  }
+  
+  conteudo.style.display = 'block';
+  vazio.style.display = 'none';
+  
+  const dados1 = calcularTotaisMes(getDadosMes(mes1));
+  const dados2 = calcularTotaisMes(getDadosMes(mes2));
+  
+  const [ano1, m1] = mes1.split('-');
+  const [ano2, m2] = mes2.split('-');
+  const data1 = new Date(parseInt(ano1), parseInt(m1) - 1);
+  const data2 = new Date(parseInt(ano2), parseInt(m2) - 1);
+  const label1 = data1.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+  const label2 = data2.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+  
+  document.getElementById('comp1GanhosLabel').textContent = label1;
+  document.getElementById('comp2GanhosLabel').textContent = label2;
+  
+  document.getElementById('comp1Ganhos').textContent = formatarMoeda(dados1.totalReceitas);
+  document.getElementById('comp2Ganhos').textContent = formatarMoeda(dados2.totalReceitas);
+  
+  const diffGanhos = calcularDiferenca(dados1.totalReceitas, dados2.totalReceitas);
+  const diffGanhosEl = document.getElementById('compDiffGanhos');
+  diffGanhosEl.textContent = diffGanhos.text;
+  diffGanhosEl.className = 'comparison-diff ' + diffGanhos.classe;
+  
+  document.getElementById('comp1Despesas').textContent = formatarMoeda(dados1.totalDespesas);
+  document.getElementById('comp2Despesas').textContent = formatarMoeda(dados2.totalDespesas);
+  
+  const diffDespesas = calcularDiferenca(dados1.totalDespesas, dados2.totalDespesas);
+  const diffDespesasEl = document.getElementById('compDiffDespesas');
+  diffDespesasEl.textContent = diffDespesas.text;
+  diffDespesasEl.className = 'comparison-diff ' + (diffDespesas.valor > 0 ? 'negative' : 'positive');
+  
+  document.getElementById('comp1Lucro').textContent = formatarMoeda(dados1.saldoTotal);
+  document.getElementById('comp2Lucro').textContent = formatarMoeda(dados2.saldoTotal);
+  
+  const diffLucro = calcularDiferenca(dados1.saldoTotal, dados2.saldoTotal);
+  const diffLucroEl = document.getElementById('compDiffLucro');
+  diffLucroEl.textContent = diffLucro.text;
+  diffLucroEl.className = 'comparison-diff ' + diffLucro.classe;
+  
+  document.getElementById('comp1GanhoKm').textContent = formatarMoeda(dados1.ganhoKm);
+  document.getElementById('comp2GanhoKm').textContent = formatarMoeda(dados2.ganhoKm);
+  
+  atualizarGraficoBarras(dados1, dados2);
+}
+
+function calcularDiferenca(valor1, valor2) {
+  if (valor1 === 0) {
+    return { valor: 0, text: 'N/A', classe: '' };
+  }
+  
+  const diferenca = ((valor2 - valor1) / Math.abs(valor1)) * 100;
+  const sinal = diferenca >= 0 ? '+' : '';
+  
+  return {
+    valor: diferenca,
+    text: `${sinal}${diferenca.toFixed(1)}%`,
+    classe: diferenca >= 0 ? 'positive' : 'negative'
+  };
+}
+
+function atualizarGraficoBarras(dados1, dados2) {
+  const maxGanhos = Math.max(dados1.totalReceitas, dados2.totalReceitas) || 1;
+  const maxDespesas = Math.max(dados1.totalDespesas, dados2.totalDespesas) || 1;
+  const maxLucro = Math.max(Math.abs(dados1.saldoTotal), Math.abs(dados2.saldoTotal)) || 1;
+  
+  const bar1Ganhos = document.getElementById('bar1Ganhos');
+  const bar2Ganhos = document.getElementById('bar2Ganhos');
+  bar1Ganhos.style.height = `${(dados1.totalReceitas / maxGanhos) * 100}%`;
+  bar2Ganhos.style.height = `${(dados2.totalReceitas / maxGanhos) * 100}%`;
+  bar1Ganhos.textContent = dados1.totalReceitas > 0 ? formatarMoeda(dados1.totalReceitas) : '';
+  bar2Ganhos.textContent = dados2.totalReceitas > 0 ? formatarMoeda(dados2.totalReceitas) : '';
+  
+  const bar1Despesas = document.getElementById('bar1Despesas');
+  const bar2Despesas = document.getElementById('bar2Despesas');
+  bar1Despesas.style.height = `${(dados1.totalDespesas / maxDespesas) * 100}%`;
+  bar2Despesas.style.height = `${(dados2.totalDespesas / maxDespesas) * 100}%`;
+  bar1Despesas.textContent = dados1.totalDespesas > 0 ? formatarMoeda(dados1.totalDespesas) : '';
+  bar2Despesas.textContent = dados2.totalDespesas > 0 ? formatarMoeda(dados2.totalDespesas) : '';
+  
+  const bar1Lucro = document.getElementById('bar1Lucro');
+  const bar2Lucro = document.getElementById('bar2Lucro');
+  const altura1Lucro = (Math.abs(dados1.saldoTotal) / maxLucro) * 100;
+  const altura2Lucro = (Math.abs(dados2.saldoTotal) / maxLucro) * 100;
+  bar1Lucro.style.height = `${altura1Lucro}%`;
+  bar2Lucro.style.height = `${altura2Lucro}%`;
+  bar1Lucro.style.background = dados1.saldoTotal >= 0 ? 'linear-gradient(180deg, var(--success), #14b8a6)' : 'linear-gradient(180deg, var(--danger), #f87171)';
+  bar2Lucro.style.background = dados2.saldoTotal >= 0 ? 'linear-gradient(180deg, var(--accent), var(--secondary))' : 'linear-gradient(180deg, var(--danger), #f87171)';
+  bar1Lucro.textContent = dados1.saldoTotal !== 0 ? formatarMoeda(dados1.saldoTotal) : '';
+  bar2Lucro.textContent = dados2.saldoTotal !== 0 ? formatarMoeda(dados2.saldoTotal) : '';
+}
+

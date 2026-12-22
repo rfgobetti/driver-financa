@@ -1,0 +1,14 @@
+@media print {
+  header, .fab-container, .filter-bar, .btn, .icon-btn, .toggle-group, .report-actions, .toast, .alert-warning,
+  .modal-overlay, #btnInstalarPWA, #alertAjuste {
+    display: none !important;
+  }
+  body { background: white; padding: 0 !important; margin: 0 !important; }
+  .container { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  /* Só o relatório imprime: as outras abas ficam fora do PDF */
+  .tab-content { display: none !important; }
+  #relatorio { display: block !important; }
+  .card { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+}
