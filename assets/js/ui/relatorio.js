@@ -110,10 +110,10 @@ function gerarRelatorio() {
           ${receitas.length > 0 ? receitas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(r => `
             <tr>
               <td>${formatarData(r.data)}</td>
-              <td><span class="badge badge-info">${r.tipo}</span></td>
+              <td><span class="badge badge-info">${escapeHtml(r.tipo)}</span></td>
               <td style="font-weight: 600; color: var(--success);">${formatarMoeda(r.valor)}</td>
               <td>${r.km || 0}</td>
-              <td style="color: var(--text-muted);">${r.descricao || '-'}</td>
+              <td style="color: var(--text-muted);">${escapeHtml(r.descricao || '-')}</td>
             </tr>
           `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhuma receita no mês</td></tr>'}
         </tbody>
@@ -136,10 +136,10 @@ function gerarRelatorio() {
           ${despesas.length > 0 ? despesas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(d => `
             <tr>
               <td>${formatarData(d.data)}</td>
-              <td><span class="badge badge-danger">${d.categoria}</span></td>
+              <td><span class="badge badge-danger">${escapeHtml(d.categoria)}</span></td>
               <td style="font-weight: 600; color: var(--danger);">${formatarMoeda(d.valor)}</td>
               <td>${d.despesaCorrida ? '<span class="badge badge-warning">Corrida</span>' : 'Normal'}</td>
-              <td style="color: var(--text-muted);">${d.descricao || '-'}</td>
+              <td style="color: var(--text-muted);">${escapeHtml(d.descricao || '-')}</td>
             </tr>
           `).join('') : '<tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhuma despesa no mês</td></tr>'}
         </tbody>

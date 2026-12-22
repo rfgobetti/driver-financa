@@ -1,3 +1,4 @@
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // ====== UTILS ======
 function formatarMoeda(valor) {
   return new Intl.NumberFormat('pt-BR', {

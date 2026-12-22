@@ -103,19 +103,19 @@ function renderizarTabelaReceitas() {
   tbody.innerHTML = receitas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(r => `
     <tr>
       <td>${formatarData(r.data)}</td>
-      <td><span class="badge badge-info">${r.tipo}</span></td>
+      <td><span class="badge badge-info">${escapeHtml(r.tipo)}</span></td>
       <td style="font-weight: 600; color: var(--success);">${formatarMoeda(r.valor)}</td>
       <td>${r.km || 0} km</td>
-      <td style="color: var(--text-muted);">${r.descricao || '-'}</td>
+      <td style="color: var(--text-muted);">${escapeHtml(r.descricao || '-')}</td>
       <td>
         <div class="action-buttons">
-          <button class="btn-icon" onclick="editarReceita(${r.id})" title="Editar lançamento" style="color: var(--text);">
+          <button class="btn-icon" data-action="editarReceita" data-arg="${r.id}" title="Editar lançamento" style="color: var(--text);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
             </svg>
           </button>
-          <button class="btn-icon" onclick="excluirReceita(${r.id})" title="Excluir" style="color: var(--danger);">
+          <button class="btn-icon" data-action="excluirReceita" data-arg="${r.id}" title="Excluir" style="color: var(--danger);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -150,19 +150,19 @@ function renderizarTabelaDespesas() {
   tbody.innerHTML = despesas.sort((a, b) => new Date(b.data) - new Date(a.data)).map(d => `
     <tr>
       <td>${formatarData(d.data)}</td>
-      <td><span class="badge badge-danger">${d.categoria}</span></td>
+      <td><span class="badge badge-danger">${escapeHtml(d.categoria)}</span></td>
       <td style="font-weight: 600; color: var(--danger);">${formatarMoeda(d.valor)}</td>
       <td>${d.despesaCorrida ? '<span class="badge badge-warning">Corrida</span>' : '<span class="badge" style="background: var(--bg);">Normal</span>'}</td>
-      <td style="color: var(--text-muted);">${d.descricao || '-'}</td>
+      <td style="color: var(--text-muted);">${escapeHtml(d.descricao || '-')}</td>
       <td>
         <div class="action-buttons">
-          <button class="btn-icon" onclick="editarDespesa(${d.id})" title="Editar lançamento" style="color: var(--text);">
+          <button class="btn-icon" data-action="editarDespesa" data-arg="${d.id}" title="Editar lançamento" style="color: var(--text);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
             </svg>
           </button>
-          <button class="btn-icon" onclick="excluirDespesa(${d.id})" title="Excluir" style="color: var(--danger);">
+          <button class="btn-icon" data-action="excluirDespesa" data-arg="${d.id}" title="Excluir" style="color: var(--danger);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -213,7 +213,7 @@ function alternarModoConfig(){
 }
 function renderizarMetas() {
   const totais = calcularTotaisMes(getDadosMesAtual());
-  const base = state.config.baseMetas === 'total' ? totais.saldoTotal : totais.ganhoLiquidoCorridas;
+  const base = baseMetasValor();
   const basePositiva = base >= 0 ? base : 0;
   const baseLabel = state.config.baseMetas === 'total' ? '💰 Saldo Total' : '🚗 Lucro Uber/99';
   const caixinhas = calcularCaixinhas(basePositiva);
@@ -229,14 +229,14 @@ function renderizarMetas() {
     if (!obj.nome || !(obj.valor > 0)) {
       grid.innerHTML = `<div class="card" style="width:100%"><div class="empty-state">
         <div style="margin-bottom:1rem">Nenhum objetivo configurado (opcional)</div>
-        <button class="btn btn-primary" onclick="openConfigModal()">Configurar Agora</button></div></div>`;
+        <button class="btn btn-primary" data-action="openConfigModal">Configurar Agora</button></div></div>`;
       return;
     }
     const pct = Math.min(100, basePositiva / obj.valor * 100);
     const falta = Math.max(0, obj.valor - basePositiva);
     grid.innerHTML = `
       <div class="meta-card" style="width:100%">
-        <div class="meta-header"><div class="meta-title">🎯 ${obj.nome}</div><div class="meta-percent">${pct.toFixed(1)}%</div></div>
+        <div class="meta-header"><div class="meta-title">🎯 ${escapeHtml(obj.nome)}</div><div class="meta-percent">${pct.toFixed(1)}%</div></div>
         <div style="font-size:2rem;font-weight:700;margin:1rem 0">${formatarMoeda(Math.min(basePositiva,obj.valor))} <span style="font-size:1rem;color:var(--text-muted)">de ${formatarMoeda(obj.valor)}</span></div>
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div style="font-size:.875rem;color:var(--text-muted);margin-top:.5rem">
@@ -255,7 +255,7 @@ function renderizarMetas() {
             <path d="M12 2v20m-8-8h16M4 6h16M4 16h16"/>
           </svg>
           <div style="margin-bottom: 1rem;">Nenhuma caixinha configurada (opcional)</div>
-          <button class="btn btn-primary" onclick="openConfigModal()">Configurar Agora</button>
+          <button class="btn btn-primary" data-action="openConfigModal">Configurar Agora</button>
         </div>
       </div>
     `;
@@ -266,7 +266,7 @@ function renderizarMetas() {
     return `
       <div class="meta-card ${caixa.ajustado ? 'adjusted' : ''}">
         <div class="meta-header">
-          <div class="meta-title">${caixa.nome}</div>
+          <div class="meta-title">${escapeHtml(caixa.nome)}</div>
           <div class="meta-percent">${caixa.percentual}%</div>
         </div>
         <div style="font-size: 2rem; font-weight: 700; margin: 1rem 0;">

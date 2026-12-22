@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/print.css" media="print">
 <link rel="manifest" href="manifest.json">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="description" content="Finance Flow: organize salário, contas, ganhos de Uber e 99, km rodados e metas.">
+<meta property="og:title" content="Finance Flow">
+<meta property="og:description" content="Organize salário, contas, ganhos de Uber e 99, km e metas.">
+<meta property="og:image" content="public/icons/icon-512.png">
 <meta name="theme-color" content="#6c5ce7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,15 +30,15 @@
         <path d="M12 2L2 7l10 5 10-5-10-5z"/>
         <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
       </svg>
-      <span>Finance Flow</span>
+      <h1 style="font-size:inherit;margin:0">Finance Flow</h1>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" onclick="openConfigModal()" title="Definir Meta">
+      <button class="icon-btn" data-action="openConfigModal" data-arg="" title="Definir Meta">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
         </svg>
       </button>
-      <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema">
+      <button class="icon-btn" data-action="toggleTheme" data-arg="" title="Alternar tema">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
@@ -78,7 +83,7 @@
         <div class="card-subtitle" id="saldoDevedorInfo" style="display: none; color: var(--danger); font-weight: 600;"></div>
       </div>
 
-      <div class="card" style="cursor:pointer" onclick="abrirDetalheDash('caixinhas')" title="Ver caixinhas">
+      <div class="card" style="cursor:pointer" role="button" tabindex="0" aria-label="Ver detalhes" data-action="abrirDetalheDash" data-arg="caixinhas" title="Ver caixinhas">
         <div class="card-header">
           <span class="card-title" id="caixinhasCardTitle">Caixinhas Total</span>
           <div class="card-icon gradient-orange">
@@ -93,7 +98,7 @@
         <div class="card-subtitle" id="ajusteInfo" style="display: none; color: var(--warning);"></div>
       </div>
 
-      <div class="card" style="cursor:pointer" onclick="abrirDetalheDash('ganhos')" title="Ver ganhos por categoria">
+      <div class="card" style="cursor:pointer" role="button" tabindex="0" aria-label="Ver detalhes" data-action="abrirDetalheDash" data-arg="ganhos" title="Ver ganhos por categoria">
         <div class="card-header">
           <span class="card-title">Ganhos App</span>
           <div class="card-icon gradient-green">
@@ -120,7 +125,7 @@
         <div class="card-value" id="ganhoKm">R$ 0,00</div>
         <div class="card-subtitle" id="kmTotal">Total: 0 km rodados</div>
       </div>
-      <div class="card" style="cursor:pointer" onclick="abrirDetalheDash('despesas')" title="Ver despesas por categoria">
+      <div class="card" style="cursor:pointer" role="button" tabindex="0" aria-label="Ver detalhes" data-action="abrirDetalheDash" data-arg="despesas" title="Ver despesas por categoria">
         <div class="card-header">
           <span class="card-title">Despesas</span>
           <div class="card-icon" style="background:linear-gradient(135deg,#ef4444,#f97316)">
@@ -161,13 +166,13 @@
       <div class="form-row" style="margin-bottom: 1.5rem;">
         <div class="form-group" style="margin: 0;">
           <label class="form-label">Mês 1</label>
-          <select class="form-select" id="comparacaoMes1" onchange="atualizarComparacao()">
+          <select class="form-select" id="comparacaoMes1" data-onchange="atualizarComparacao">
             <option value="">Selecione</option>
           </select>
         </div>
         <div class="form-group" style="margin: 0;">
           <label class="form-label">Mês 2</label>
-          <select class="form-select" id="comparacaoMes2" onchange="atualizarComparacao()">
+          <select class="form-select" id="comparacaoMes2" data-onchange="atualizarComparacao">
             <option value="">Selecione</option>
           </select>
         </div>
@@ -271,7 +276,7 @@
           </svg>
           Histórico de Ajustes
         </h3>
-        <button class="clear-history-btn" onclick="limparHistoricoAjustes()" id="btnLimparHistorico" style="display: none;">
+        <button class="clear-history-btn" data-action="limparHistoricoAjustes" data-arg="" id="btnLimparHistorico" style="display: none;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="3 6 5 6 21 6"/>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -287,7 +292,7 @@
   <div id="receitas" class="tab-content">
     <div class="card">
       <h3 style="margin-bottom: 1.5rem;" id="receitaFormTitle">Nova Receita</h3>
-      <form id="formReceita" onsubmit="salvarReceita(event)">
+      <form id="formReceita" data-onsubmit="salvarReceita">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Tipo *</label>
@@ -324,7 +329,7 @@
             </svg>
             <span id="receitaBtnText">Adicionar Receita</span>
           </button>
-          <button type="button" class="btn btn-secondary" id="receitaBtnCancel" onclick="cancelarEdicaoReceita()" style="display: none;">
+          <button type="button" class="btn btn-secondary" id="receitaBtnCancel" data-action="cancelarEdicaoReceita" data-arg="" style="display: none;">
             Cancelar
           </button>
         </div>
@@ -355,7 +360,7 @@
   <div id="despesas" class="tab-content">
     <div class="card">
       <h3 style="margin-bottom: 1.5rem;" id="despesaFormTitle">Nova Despesa</h3>
-      <form id="formDespesa" onsubmit="salvarDespesa(event)">
+      <form id="formDespesa" data-onsubmit="salvarDespesa">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Categoria *</label>
@@ -396,7 +401,7 @@
             </svg>
             <span id="despesaBtnText">Adicionar Despesa</span>
           </button>
-          <button type="button" class="btn btn-secondary" id="despesaBtnCancel" onclick="cancelarEdicaoDespesa()" style="display: none;">
+          <button type="button" class="btn btn-secondary" id="despesaBtnCancel" data-action="cancelarEdicaoDespesa" data-arg="" style="display: none;">
             Cancelar
           </button>
         </div>
@@ -441,11 +446,11 @@
         Suas caixinhas usam este valor
       </div>
       <div class="base-toggle-group">
-        <button class="base-btn" id="btnBaseLucro" onclick="setBaseMetas('liquido')">
+        <button class="base-btn" id="btnBaseLucro" data-action="setBaseMetas" data-arg="liquido">
           <span>🚗</span>
           <span>Lucro Uber/99</span>
         </button>
-        <button class="base-btn" id="btnBaseTotal" onclick="setBaseMetas('total')">
+        <button class="base-btn" id="btnBaseTotal" data-action="setBaseMetas" data-arg="total">
           <span>💰</span>
           <span>Saldo Total</span>
         </button>
@@ -461,7 +466,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <h3>Relatório Mensal</h3>
         <div class="report-actions">
-          <button class="btn btn-primary" onclick="exportarDados()">
+          <button class="btn btn-primary" data-action="exportarDados" data-arg="">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/>
@@ -470,7 +475,7 @@
             Exportar Dados
           </button>
           <div class="file-input-wrapper">
-            <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">
+            <button class="btn btn-secondary" data-action="importarDados">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="17 8 12 3 7 8"/>
@@ -478,9 +483,9 @@
               </svg>
               Importar Dados
             </button>
-            <input type="file" id="importFile" accept=".json" onchange="importarDados(event)">
+            <input type="file" id="importFile" accept=".json" data-onchange="importarDados">
           </div>
-          <button class="btn btn-primary" onclick="imprimirRelatorio()">
+          <button class="btn btn-primary" data-action="imprimirRelatorio" data-arg="">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="6 9 6 2 18 2 18 9"/>
               <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
@@ -498,7 +503,7 @@
             <option value="">Selecione o mês</option>
           </select>
         </div>
-        <button class="btn btn-primary" onclick="gerarRelatorio()">
+        <button class="btn btn-primary" data-action="gerarRelatorio" data-arg="">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
           </svg>
@@ -514,7 +519,7 @@
 <!-- FAB MENU -->
 <div class="fab-container">
   <div class="fab-menu" id="fabMenu">
-    <div class="fab-item active" onclick="switchTab('dashboard', this)">
+    <div class="fab-item active" data-action="switchTab" data-arg="dashboard">
       <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="3" width="7" height="7"/>
         <rect x="14" y="3" width="7" height="7"/>
@@ -523,14 +528,14 @@
       </svg>
       <span class="fab-label">Dashboard</span>
     </div>
-    <div class="fab-item" onclick="switchTab('receitas', this)">
+    <div class="fab-item" data-action="switchTab" data-arg="receitas">
       <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="12" y1="1" x2="12" y2="23"/>
         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
       </svg>
       <span class="fab-label">Receitas</span>
     </div>
-    <div class="fab-item" onclick="switchTab('despesas', this)">
+    <div class="fab-item" data-action="switchTab" data-arg="despesas">
       <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <line x1="22" y1="12" x2="18" y2="12"/>
@@ -540,7 +545,7 @@
       </svg>
       <span class="fab-label">Despesas</span>
     </div>
-    <div class="fab-item" onclick="switchTab('metas', this)">
+    <div class="fab-item" data-action="switchTab" data-arg="metas">
       <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <circle cx="12" cy="12" r="6"/>
@@ -548,7 +553,7 @@
       </svg>
       <span class="fab-label">Metas</span>
     </div>
-    <div class="fab-item" onclick="switchTab('relatorio', this)">
+    <div class="fab-item" data-action="switchTab" data-arg="relatorio">
       <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
         <polyline points="14 2 14 8 20 8"/>
@@ -559,7 +564,7 @@
       <span class="fab-label">Relatório</span>
     </div>
   </div>
-  <button class="fab-main" id="fabMain" onclick="toggleFab()">
+  <button class="fab-main" id="fabMain" data-action="toggleFab" data-arg="">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <line x1="12" y1="5" x2="12" y2="19"/>
       <line x1="5" y1="12" x2="19" y2="12"/>
@@ -574,12 +579,12 @@
       <h2 class="modal-title">Configurar Metas</h2>
       <p class="modal-subtitle">Adicione quantas quiser. Se tiver caixinhas, o total deve ser 100%. Pode deixar sem nenhuma.</p>
     </div>
-    <form id="formConfig" onsubmit="salvarConfiguracao(event)">
+    <form id="formConfig" data-onsubmit="salvarConfiguracao">
 
       <div class="form-group">
         <label class="form-label">Tipo de meta</label>
-        <label style="display:block;margin:.35rem 0"><input type="radio" name="modoMetas" value="caixinhas" onchange="alternarModoConfig()"> 🗂️ Por caixinhas (dividir em %)</label>
-        <label style="display:block;margin:.35rem 0"><input type="radio" name="modoMetas" value="objetivo" onchange="alternarModoConfig()"> 🎯 Por objetivo (um valor alvo)</label>
+        <label style="display:block;margin:.35rem 0"><input type="radio" name="modoMetas" value="caixinhas" data-onchange="alternarModoConfig"> 🗂️ Por caixinhas (dividir em %)</label>
+        <label style="display:block;margin:.35rem 0"><input type="radio" name="modoMetas" value="objetivo" data-onchange="alternarModoConfig"> 🎯 Por objetivo (um valor alvo)</label>
       </div>
       <div id="blocoObjetivo" style="display:none">
         <div class="form-group"><label class="form-label">Objetivo</label>
@@ -589,7 +594,7 @@
       </div>
       <div id="blocoCaixinhas">
       <div id="listaCaixinhasConfig"></div>
-      <button type="button" class="btn btn-secondary" style="width:100%;margin:.5rem 0" onclick="adicionarCaixinhaConfig()">+ Adicionar caixinha</button>
+      <button type="button" class="btn btn-secondary" style="width:100%;margin:.5rem 0" data-action="adicionarCaixinhaConfig" data-arg="">+ Adicionar caixinha</button>
       <div id="configTotal" style="font-weight:700;margin:.5rem 0"></div>
       </div>
       <div class="form-group">
@@ -599,7 +604,7 @@
       </div>
       <div id="configError" style="color: var(--danger); font-size: 0.875rem; margin: 1rem 0; display: none;"></div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="btnCancelarConfig" onclick="closeModal('modalConfig')">Cancelar</button>
+        <button type="button" class="btn btn-secondary" id="btnCancelarConfig" data-action="closeModal" data-arg="modalConfig">Cancelar</button>
         <button type="submit" class="btn btn-primary">Salvar Configuração</button>
       </div>
     </form>
@@ -614,7 +619,7 @@
       <p class="modal-subtitle" id="confirmMessage">Tem certeza que deseja continuar?</p>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal('modalConfirm')">Cancelar</button>
+      <button class="btn btn-secondary" data-action="closeModal" data-arg="modalConfirm">Cancelar</button>
       <button class="btn btn-danger" id="confirmButton">Confirmar</button>
     </div>
   </div>
@@ -636,7 +641,7 @@
     </div>
     <div id="ajusteDetalhes" style="padding: 1rem; background: var(--bg); border-radius: 8px; margin: 1rem 0;"></div>
     <div class="modal-footer">
-      <button class="btn btn-primary" onclick="closeModal('modalAjuste')">Entendi</button>
+      <button class="btn btn-primary" data-action="closeModal" data-arg="modalAjuste">Entendi</button>
     </div>
   </div>
 </div>
@@ -654,15 +659,15 @@
   </div>
 </div>
 
-<div id="modalEditar" class="modal-overlay" style="z-index:2000" onclick="if(event.target===this)cancelarEdicaoModal()">
+<div id="modalEditar" class="modal-overlay" style="z-index:2000" data-action="fecharModalEditarFora">
   <div class="modal"><div id="modalEditarBody"></div></div>
 </div>
 
-<div id="modalDetalheDash" class="modal-overlay" style="z-index:2000" onclick="if(event.target===this)closeModal('modalDetalheDash')">
+<div id="modalDetalheDash" class="modal-overlay" style="z-index:2000" data-action="fecharDetalheFora">
   <div class="modal">
     <div class="modal-header"><h2 class="modal-title" id="detalheDashTitulo">Detalhes</h2></div>
     <div id="detalheDashBody"></div>
-    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modalDetalheDash')">Fechar</button></div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-action="closeModal" data-arg="modalDetalheDash">Fechar</button></div>
   </div>
 </div>
 <script src="assets/js/state.js"></script>

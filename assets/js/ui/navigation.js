@@ -48,8 +48,8 @@ function linhaCaixinhaConfig(nome='',percentual=''){
   div.className='caixinha-config-row';
   div.style.cssText='display:flex;gap:.5rem;align-items:end;margin-bottom:.75rem';
   div.innerHTML=`<div class="form-group" style="flex:2;margin:0"><label class="form-label">Nome</label><input type="text" class="form-input cx-nome" placeholder="Ex: Manutenção" value="${nome.replace(/"/g,'&quot;')}"></div>
-  <div class="form-group" style="flex:1;margin:0"><label class="form-label">%</label><input type="number" class="form-input cx-percent" min="0" max="100" step="0.1" value="${percentual}" oninput="atualizarTotalConfig()"></div>
-  <button type="button" class="btn btn-secondary" title="Remover caixinha" onclick="this.parentElement.remove();atualizarTotalConfig()">🗑️</button>`;
+  <div class="form-group" style="flex:1;margin:0"><label class="form-label">%</label><input type="number" class="form-input cx-percent" min="0" max="100" step="0.1" value="${percentual}" data-oninput="atualizarTotalConfig"></div>
+  <button type="button" class="btn btn-secondary" title="Remover caixinha" data-action="removerCaixinhaConfig">🗑️</button>`;
   return div;
 }
 function adicionarCaixinhaConfig(nome='',percentual=''){
@@ -102,3 +102,35 @@ function showToast(title, message) {
   }, 3000);
 }
 
+
+// delegacao de acoes (sem onclick inline)
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]'); if(!el) return;
+  const a=el.dataset.action, arg=el.dataset.arg;
+  const num=v=>/^-?\d+$/.test(v||'')?Number(v):v;
+  if(a==='switchTab') switchTab(arg,el);
+  else if(a==='closeModal') closeModal(arg);
+  else if(a==='abrirDetalheDash') abrirDetalheDash(arg);
+  else if(a==='setBaseMetas') setBaseMetas(arg);
+  else if(a==='editarReceita') editarReceita(num(arg));
+  else if(a==='excluirReceita') excluirReceita(num(arg));
+  else if(a==='editarDespesa') editarDespesa(num(arg));
+  else if(a==='excluirDespesa') excluirDespesa(num(arg));
+  else if(a==='removerCaixinhaConfig'){el.parentElement.remove();atualizarTotalConfig();}
+  else if(a==='importarDados') document.getElementById('importFile').click();
+  else if(a==='fecharModalEditarFora'){if(e.target===el)cancelarEdicaoModal();}
+  else if(a==='fecharDetalheFora'){if(e.target===el)closeModal('modalDetalheDash');}
+  else if(typeof window[a]==='function') window[a]();
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-action][role="button"]')){e.preventDefault();e.target.click();}
+  if(e.key==='Escape')document.querySelectorAll('.modal-overlay.show').forEach(m=>{if(m.id==='modalEditar')cancelarEdicaoModal();else closeModal(m.id);});
+},true);
+
+// eventos de formulario (sem on* inline, compativel com CSP)
+['change','input','submit'].forEach(tipo=>{
+  document.addEventListener(tipo,e=>{
+    const fn=e.target.dataset&&e.target.dataset['on'+tipo];
+    if(fn&&typeof window[fn]==='function') window[fn](e);
+  });
+});
