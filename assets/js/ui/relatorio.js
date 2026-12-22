@@ -80,7 +80,7 @@ function gerarRelatorio() {
         </div>
         <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
           <div style="font-size: 0.875rem; color: var(--text-muted);">Total Despesas</div>
-          <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">${formatarMoeda(totais.totalDespesas)}</div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">${formatarMoeda(totais.totalDespesas)}</div>${totais.usoReserva>0?'<div style="font-size:.8rem;color:var(--text-muted)">Uso de reserva (caixinha): '+formatarMoeda(totais.usoReserva)+'</div>':''}
         </div>
         <div style="padding: 1rem; background: var(--bg); border-radius: 8px;">
           <div style="font-size: 0.875rem; color: var(--text-muted);">Saldo</div>

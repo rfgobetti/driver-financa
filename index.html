@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Finance Flow - Painel Financeiro</title>
-<link rel="stylesheet" href="assets/css/base.css">
-<link rel="stylesheet" href="assets/css/components.css">
-<link rel="stylesheet" href="assets/css/print.css" media="print">
+<link rel="stylesheet" href="assets/css/base.css?v=40">
+<link rel="stylesheet" href="assets/css/components.css?v=40">
+<link rel="stylesheet" href="assets/css/print.css?v=40" media="print">
 <link rel="manifest" href="manifest.json">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="description" content="Finance Flow: organize salário, contas, ganhos de Uber e 99, km rodados e metas.">
@@ -33,16 +33,8 @@
       <h1 style="font-size:inherit;margin:0">Finance Flow</h1>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" data-action="openConfigModal" data-arg="" title="Definir Meta">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
-        </svg>
-      </button>
-      <button class="icon-btn" data-action="toggleTheme" data-arg="" title="Alternar tema">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      </button>
+      
+      <button class="icon-btn" data-action="toggleTheme" data-arg="" title="Alternar tema"><span id="themeIcon" aria-hidden="true" style="display:flex;align-items:center;justify-content:center"></span></button>
     </div>
   </div>
 </header>
@@ -68,10 +60,11 @@
       <p style="color: var(--text-muted); font-size: 0.875rem;">Dados do mês atual sempre visíveis</p>
     </div>
 
+    <div class="card" id="metaMensalDash" style="margin-bottom:1.5rem"></div>
     <div class="grid grid-4">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Saldo Total</span>
+          <span class="card-title">Resultado</span>
           <div class="card-icon gradient-blue">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
               <line x1="12" y1="1" x2="12" y2="23"/>
@@ -79,13 +72,19 @@
             </svg>
           </div>
         </div>
-        <div class="card-value" id="saldoTotal">R$ 0,00</div>
+        <div class="card-value" id="saldoTotal">R$ 0,00</div><div class="card-subtitle" id="resultadoDetalhe">Receitas − Despesas</div>
         <div class="card-subtitle" id="saldoDevedorInfo" style="display: none; color: var(--danger); font-weight: 600;"></div>
       </div>
 
+      <div class="card" style="cursor:pointer" data-action="abrirDetalheDash" data-arg="ganhos" title="Toque para detalhar">
+        <div class="card-header"><span class="card-title">Receitas do Mês</span>
+        <div class="card-icon gradient-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div></div>
+        <div class="card-value" id="receitasMesTotal">R$ 0,00</div>
+        <div class="card-subtitle" id="receitasMesDetalhe">Uber/99 R$ 0,00 · Extra/Salário R$ 0,00</div>
+      </div>
       <div class="card" style="cursor:pointer" role="button" tabindex="0" aria-label="Ver detalhes" data-action="abrirDetalheDash" data-arg="caixinhas" title="Ver caixinhas">
         <div class="card-header">
-          <span class="card-title" id="caixinhasCardTitle">Caixinhas Total</span>
+          <span class="card-title" id="caixinhasCardTitle">Metas</span>
           <div class="card-icon gradient-orange">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
@@ -95,12 +94,13 @@
           </div>
         </div>
         <div class="card-value" id="caixinhasTotal">R$ 0,00</div>
+        <div class="card-subtitle" id="metasCardSub"></div>
         <div class="card-subtitle" id="ajusteInfo" style="display: none; color: var(--warning);"></div>
       </div>
 
-      <div class="card" style="cursor:pointer" role="button" tabindex="0" aria-label="Ver detalhes" data-action="abrirDetalheDash" data-arg="ganhos" title="Ver ganhos por categoria">
+      <div class="card" style="cursor:pointer" data-action="abrirDetalheDash" data-arg="corridas" title="Toque para detalhar">
         <div class="card-header">
-          <span class="card-title">Ganhos App</span>
+          <span class="card-title">Corridas do Mês</span>
           <div class="card-icon gradient-green">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
               <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
@@ -109,7 +109,7 @@
           </div>
         </div>
         <div class="card-value" id="ganhosApp">R$ 0,00</div>
-        <div class="card-subtitle">Uber + 99 · toque p/ detalhar</div>
+        <div class="card-subtitle" id="ganhosAppDetalhe">Uber + 99 (bruto das corridas)</div>
       </div>
 
       <div class="card">
@@ -137,24 +137,14 @@
         <div class="card-value" id="despesasTotalDash">R$ 0,00</div>
         <div class="card-subtitle" id="despesasDetalheDash">toque p/ detalhar</div>
       </div>
-    </div>
-<div class="card" style="margin-top: 1.5rem;">
-      <h3 style="margin-bottom: 1rem;">Resumo do Período</h3>
-      <div class="grid grid-2">
-        <div>
-          <p style="color: var(--text-muted); margin-bottom: 0.5rem;">Ganho Líquido Corridas</p>
-          <p style="font-size: 1.5rem; font-weight: 700; color: var(--success);" id="ganhoLiquidoCorridas">R$ 0,00</p>
-          <p style="font-size: 0.875rem; color: var(--text-muted);">Apps - Despesas de corrida marcadas</p>
-        </div>
-        <div>
-          <p style="color: var(--text-muted); margin-bottom: 0.5rem;">Receitas Extras</p>
-          <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary);" id="receitasExtras">R$ 0,00</p>
-          <p style="font-size: 0.875rem; color: var(--text-muted);">Salário + Outros</p>
-        </div>
+    <div class="card" style="cursor:pointer" data-action="abrirDetalheDash" data-arg="extras" title="Toque para detalhar">
+        <div class="card-header"><span class="card-title">Receitas Extras</span>
+        <div class="card-icon gradient-purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div></div>
+        <div class="card-value" id="receitasExtras">R$ 0,00</div>
+        <div class="card-subtitle">toque p/ detalhar</div>
       </div>
     </div>
-
-    <div class="card" style="margin-top: 1.5rem;">
+<div class="card" style="margin-top: 1.5rem;">
       <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="20" x2="18" y2="10"/>
@@ -230,7 +220,11 @@
           </div>
         </div>
         
-        <div style="margin-top: 1.5rem;">
+        <div class="comparison-row"><div class="comparison-label">KM Rodado</div>
+<div><div class="comparison-value" id="comp1Km">0 km</div></div>
+<div><div class="comparison-value" id="comp2Km">0 km</div>
+<div style="margin-top: 0.25rem;"><span class="comparison-diff" id="compDiffKm">0%</span></div></div></div>
+<div style="margin-top: 1.5rem;">
           <h4 style="margin-bottom: 1rem; font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase;">Gráfico Comparativo</h4>
           <div class="bar-chart" id="barChart">
             <div class="bar-group">
@@ -337,7 +331,7 @@
     </div>
 
     <div class="card" style="margin-top: 1.5rem;">
-      <h3 style="margin-bottom: 1rem;">Histórico de Receitas</h3>
+      <h3 style="margin-bottom: 1rem;">Histórico de Receitas</h3><div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem"><input type="month" class="form-input" id="histMesReceitas" style="max-width:190px" aria-label="Mês do histórico"><input type="search" class="form-input" id="histBuscaReceitas" placeholder="🔎 Buscar na observação..." style="flex:1;min-width:180px" aria-label="Buscar na observação"><button type="button" class="btn btn-secondary" data-action="limparFiltroHistorico" data-arg="receitas">Limpar</button></div>
       <div class="table-wrapper">
         <table id="tabelaReceitas">
           <thead>
@@ -409,7 +403,7 @@
     </div>
 
     <div class="card" style="margin-top: 1.5rem;">
-      <h3 style="margin-bottom: 1rem;">Histórico de Despesas</h3>
+      <h3 style="margin-bottom: 1rem;">Histórico de Despesas</h3><div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem"><input type="month" class="form-input" id="histMesDespesas" style="max-width:190px" aria-label="Mês do histórico"><input type="search" class="form-input" id="histBuscaDespesas" placeholder="🔎 Buscar na observação..." style="flex:1;min-width:180px" aria-label="Buscar na observação"><button type="button" class="btn btn-secondary" data-action="limparFiltroHistorico" data-arg="despesas">Limpar</button></div>
       <div class="table-wrapper">
         <table id="tabelaDespesas">
           <thead>
@@ -432,10 +426,7 @@
   <div id="metas" class="tab-content">
     <div class="base-card">
       <div class="base-card-title">Base Atual das Metas</div>
-      <div class="base-badge" id="baseBadge">
-        <span id="baseBadgeIcon">🚗</span>
-        <span id="baseBadgeText">Lucro Uber/99</span>
-      </div>
+      
       <div class="base-value" id="baseValorGrande">R$ 0,00</div>
       <div class="base-info">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -457,7 +448,10 @@
       </div>
     </div>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem;" id="metasGrid"></div>
+    <div class="card" style="margin-top:1.5rem" id="metaMensalCard"></div>
+    <div class="card" style="margin-top:1.5rem" id="caixinhasCard"></div>
+    
+    
   </div>
 
   <!-- RELATÓRIO -->
@@ -586,11 +580,18 @@
         <label style="display:block;margin:.35rem 0"><input type="radio" name="modoMetas" value="caixinhas" data-onchange="alternarModoConfig"> 🗂️ Por caixinhas (dividir em %)</label>
         <label style="display:block;margin:.35rem 0"><input type="radio" name="modoMetas" value="objetivo" data-onchange="alternarModoConfig"> 🎯 Por objetivo (um valor alvo)</label>
       </div>
+      <div class="form-group">
+        <label class="form-label">Como preencher</label>
+        <label style="display:block;margin:.35rem 0"><input type="radio" name="distribuicao" value="automatico"> 🤖 Automático — o app distribui pela base escolhida</label>
+        <label style="display:block;margin:.35rem 0"><input type="radio" name="distribuicao" value="manual"> ✍️ Manual — eu digo quanto tem em cada uma</label>
+      </div>
       <div id="blocoObjetivo" style="display:none">
         <div class="form-group"><label class="form-label">Objetivo</label>
         <input type="text" class="form-input" id="objetivoNome" placeholder="Ex: Trocar o celular"></div>
         <div class="form-group"><label class="form-label">Valor alvo (R$)</label>
         <input type="number" class="form-input" id="objetivoValor" min="0" step="0.01" placeholder="Ex: 3000"></div>
+        <div class="form-group"><label class="form-label">Já guardado — só no manual (R$)</label>
+        <input type="number" class="form-input" id="objetivoManual" min="0" step="0.01" placeholder="Ex: 500"></div>
       </div>
       <div id="blocoCaixinhas">
       <div id="listaCaixinhasConfig"></div>
@@ -670,15 +671,109 @@
     <div class="modal-footer"><button class="btn btn-secondary" data-action="closeModal" data-arg="modalDetalheDash">Fechar</button></div>
   </div>
 </div>
-<script src="assets/js/state.js"></script>
-<script src="assets/js/format.js"></script>
-<script src="assets/js/calc.js"></script>
-<script src="assets/js/ui/navigation.js"></script>
-<script src="assets/js/ui/metas.js"></script>
-<script src="assets/js/ui/receitas.js"></script>
-<script src="assets/js/ui/despesas.js"></script>
-<script src="assets/js/ui/dashboard.js"></script>
-<script src="assets/js/ui/relatorio.js"></script>
-<script src="assets/js/ui/extras.js"></script>
+<script src="assets/js/state.js?v=40"></script>
+<script src="assets/js/format.js?v=40"></script>
+<script src="assets/js/calc.js?v=40"></script>
+<script src="assets/js/ui/navigation.js?v=40"></script>
+<script src="assets/js/ui/metas.js?v=40"></script>
+<script src="assets/js/ui/receitas.js?v=40"></script>
+<script src="assets/js/ui/despesas.js?v=40"></script>
+<script src="assets/js/ui/dashboard.js?v=40"></script>
+<script src="assets/js/ui/relatorio.js?v=40"></script>
+<script src="assets/js/ui/extras.js?v=40"></script>
+<script src="assets/js/ui/meta-mensal.js?v=40"></script>
+<div id="modalEditarMeta" class="modal-overlay" style="z-index:2500">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title" id="editarMetaTitulo">Editar</h2></div>
+    <div class="form-group"><label class="form-label">Nome</label><input class="form-input" id="emNome"></div>
+    <div class="form-group" id="emValorWrap"><label class="form-label" id="emValorLabel">Valor alvo (R$)</label><input type="number" class="form-input" id="emValor" min="0" step="0.01"></div>
+    <div class="form-group" id="emPercentWrap"><label class="form-label">% (automático)</label><input type="number" class="form-input" id="emPercent" min="0" max="100" step="0.1"></div>
+    <div class="form-group" id="emManualWrap"><label class="form-label">Já guardado manual (R$)</label><input type="number" class="form-input" id="emManual" min="0" step="0.01"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-action="closeModal" data-arg="modalEditarMeta">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-action="salvarEditarMeta">Salvar</button>
+    </div>
+  </div>
+</div>
+<div id="modalConfigCaixinhas" class="modal-overlay" style="z-index:2500">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">⚙️ Configuração das caixinhas</h2></div>
+    <div id="configCaixinhasBody"></div>
+    <div class="modal-footer"><button type="button" class="btn btn-primary" data-action="closeModal" data-arg="modalConfigCaixinhas">Fechar</button></div>
+  </div>
+</div>
+<div id="modalConfigObjetivos" class="modal-overlay" style="z-index:2500">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title">⚙️ Configuração dos objetivos</h2></div>
+    <div id="configObjetivosBody"></div>
+    <div class="modal-footer"><button type="button" class="btn btn-primary" data-action="closeModal" data-arg="modalConfigObjetivos">Fechar</button></div>
+  </div>
+</div>
+<div id="modalCriarMeta" class="modal-overlay" style="z-index:2500"><div class="modal">
+<div class="modal-header"><h2 class="modal-title" id="criarMetaTitulo">Adicionar</h2></div>
+<p id="criarMetaSaldo" style="color:var(--text-muted);margin-bottom:1rem"></p>
+<div class="form-group"><label class="form-label">Nome</label><input class="form-input" id="cmNome"></div>
+<div class="form-group" id="cmTipoWrap"><label class="form-label">Tipo da caixinha</label>
+<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="cmTipoAuto" data-action="setTipoCriarCaixinha" data-arg="automatico">🤖 Automática (%)</button>
+<button type="button" class="btn btn-secondary" id="cmTipoManual" data-action="setTipoCriarCaixinha" data-arg="manual">✍️ Manual (R$)</button></div>
+<p style="color:#f59e0b;margin-top:.5rem">⚠️ Depois de criada, não é possível trocar entre automática e manual.</p></div>
+<div class="form-group" id="cmPercentWrap"><label class="form-label">% do saldo escolhido</label><input type="number" class="form-input" id="cmPercent" min="0" max="100" step="0.1"></div>
+<div class="form-group" id="cmValorWrap"><label class="form-label" id="cmValorLabel">Valor alvo (R$)</label><input type="number" class="form-input" id="cmValor" min="0" step="0.01"></div>
+<div class="form-group" id="cmManualWrap"><label class="form-label" id="cmManualLabel">R$ já guardado (manual)</label><input type="number" class="form-input" id="cmManual" min="0" step="0.01"></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-action="closeModal" data-arg="modalCriarMeta">Cancelar</button>
+<button type="button" class="btn btn-primary" data-action="confirmarCriarMeta">Adicionar</button></div></div></div>
+<div id="modalRebalancear" class="modal-overlay" style="z-index:2500"><div class="modal">
+<div class="modal-header"><h2 class="modal-title">⚖️ Rebalancear caixinhas</h2></div>
+<p id="rebalancearInfo" style="color:var(--text-muted);margin-bottom:1rem"></p>
+<div id="rebalancearLista"></div>
+<p id="rebalancearPreview" style="color:var(--text-muted);margin-top:.75rem"></p>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-action="rebalancearIgual">Dividir igual</button>
+<button type="button" class="btn btn-secondary" data-action="closeModal" data-arg="modalRebalancear">Cancelar</button>
+<button type="button" class="btn btn-primary" data-action="confirmarRebalancear">Aplicar</button></div></div></div>
+<div id="modalExcluirCaixinha" class="modal-overlay" style="z-index:2500"><div class="modal">
+<div class="modal-header"><h2 class="modal-title">🗑️ Deletar caixinha</h2></div>
+<p id="excluirCxInfo" style="color:var(--text-muted);margin-bottom:1rem"></p>
+<div id="excluirCxOpcoes" style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1rem"></div>
+<div class="form-group" id="excluirCxTransferirWrap"><label class="form-label">Pra qual caixinha</label><select class="form-select" id="excluirCxDestinoSelect"></select></div>
+<div class="form-group" id="excluirCxNovaWrap" style="display:none"><label class="form-label">Nome da caixinha nova</label><input class="form-input" id="excluirCxNomeNova"></div>
+<div class="form-group" id="excluirCxDescWrap" style="display:none"><label class="form-label">Descrição do uso *</label><input class="form-input" id="excluirCxDescricao" placeholder="Ex: paguei o celular"></div>
+
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-action="closeModal" data-arg="modalExcluirCaixinha">Cancelar</button>
+<button type="button" class="btn btn-primary" data-action="confirmarExcluirCaixinha">Continuar</button></div></div></div>
+<div id="modalGuardarDist" class="modal-overlay" style="z-index:2500"><div class="modal">
+<div class="modal-header"><h2 class="modal-title">💰 Guardar dinheiro</h2></div>
+<p id="guardarInfo" style="color:var(--text-muted);margin-bottom:1rem"></p>
+<div style="display:flex;gap:.5rem;margin-bottom:.75rem"><button type="button" class="btn btn-primary" id="btnGTValor" data-action="setGuardarModoTotal" data-arg="valor">R$</button>
+<button type="button" class="btn btn-secondary" id="btnGTPercent" data-action="setGuardarModoTotal" data-arg="percent">% do disponível</button></div>
+<div class="form-group"><label class="form-label" id="guardarTotalLabel">Quanto guardar (R$)</label>
+<input type="number" class="form-input" id="guardarTotal" min="0" step="0.01"></div>
+<div style="display:flex;gap:.5rem;align-items:center;margin:1rem 0 .75rem"><span style="color:var(--text-muted)">Distribuir em:</span>
+<button type="button" class="btn btn-secondary" id="btnGDValor" data-action="setGuardarModoDist" data-arg="valor">R$</button>
+<button type="button" class="btn btn-primary" id="btnGDPercent" data-action="setGuardarModoDist" data-arg="percent">% do total</button></div>
+<div id="guardarDist"></div>
+<p id="guardarPreview" style="color:var(--text-muted);margin-top:.75rem"></p>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-action="closeModal" data-arg="modalGuardarDist">Cancelar</button>
+<button type="button" class="btn btn-primary" data-action="confirmarGuardarDist">Guardar</button></div></div></div>
+<div id="modalResgatar" class="modal-overlay" style="z-index:2500"><div class="modal">
+<div class="modal-header"><h2 class="modal-title">↩️ Utilizar saldo da caixinha</h2></div>
+<div class="form-group"><label class="form-label">Sair primeiro de</label><select class="form-select" id="resgatarCaixinha"></select></div>
+<div class="form-group"><label class="form-label">Valor (R$)</label><input type="number" class="form-input" id="resgatarValor" min="0" step="0.01"></div>
+<p id="resgatarPreview" style="color:var(--text-muted);margin-bottom:1rem"></p>
+<div class="form-group"><label class="form-label">Motivo / nome da despesa *</label><input class="form-input" id="resgatarNome" placeholder="Ex: Celular novo"></div>
+<div class="form-group"><label class="form-label">Data</label><input type="date" class="form-input" id="resgatarData"></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-action="closeModal" data-arg="modalResgatar">Cancelar</button>
+<button type="button" class="btn btn-primary" data-action="confirmarResgate">Utilizar saldo</button></div></div></div>
+<div id="modalGuardar" class="modal-overlay" style="z-index:2500">
+  <div class="modal">
+    <div class="modal-header"><h2 class="modal-title" id="guardarTitulo">Guardar dinheiro</h2></div>
+    <p id="guardarSaldo" style="color:var(--text-muted);margin-bottom:1rem"></p>
+    <div class="form-group"><label class="form-label">Quanto quer guardar? (R$)</label>
+    <input type="number" class="form-input" id="guardarValor" min="0" step="0.01"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-action="closeModal" data-arg="modalGuardar">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-action="confirmarGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

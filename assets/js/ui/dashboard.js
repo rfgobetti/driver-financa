@@ -6,6 +6,7 @@ function atualizarLabelMesAtual() {
 }
 
 function atualizarUI() {
+  if(typeof renderMetaMensalDash==='function') renderMetaMensalDash();
   const totais = calcularTotaisMes(getDadosMesAtual());
   const basePositiva = baseMetasValor();
   const caixinhas = calcularCaixinhas(basePositiva);
@@ -37,8 +38,8 @@ function atualizarUI() {
   }
   
   const _objMode = state.config.modoMetas==='objetivo';
-  document.getElementById('caixinhasCardTitle').textContent = _objMode ? '🎯 ' + ((state.config.objetivo||{}).nome || 'Objetivo') : 'Caixinhas Total';
-  document.getElementById('caixinhasTotal').textContent = formatarMoeda(_objMode ? Math.min(baseMetasValor(), (state.config.objetivo||{}).valor||0) : caixinhas.reduce((s,c)=>s+c.valor,0) && state.config.viradaMes==='continuar' ? calcularCaixinhas(baseMetasValor()).reduce((s,c)=>s+c.valor,0) : caixinhasTotal);
+  document.getElementById('caixinhasCardTitle').textContent = 'Metas';
+  document.getElementById('caixinhasTotal').textContent = formatarMoeda(caixinhasTotal);
   
   const ajusteInfo = document.getElementById('ajusteInfo');
   const alertAjuste = document.getElementById('alertAjuste');
@@ -58,9 +59,13 @@ function atualizarUI() {
   }
   
   document.getElementById('ganhosApp').textContent = formatarMoeda(totais.ganhosApp);
+  const _rd=document.getElementById('resultadoDetalhe');if(_rd)_rd.textContent='Receita total − Despesas total';
+  const _rt=document.getElementById('receitasMesTotal');if(_rt){_rt.textContent=formatarMoeda(totais.totalReceitas);
+   document.getElementById('receitasMesDetalhe').textContent='toque p/ detalhar';}
+  const _gd=document.getElementById('ganhosAppDetalhe');if(_gd)_gd.textContent='toque p/ detalhar';
   const despEl=document.getElementById('despesasTotalDash');
   if(despEl){despEl.textContent=formatarMoeda(totais.totalDespesas);
-    document.getElementById('despesasDetalheDash').textContent='Corrida '+formatarMoeda(totais.despesasCorrida)+' · toque p/ detalhar';}
+    document.getElementById('despesasDetalheDash').textContent='toque p/ detalhar';}
   if(typeof renderProgressoDash==='function') renderProgressoDash();
   
   if (totais.kmTotal > 0) {
@@ -70,7 +75,7 @@ function atualizarUI() {
   }
   document.getElementById('kmTotal').textContent = `Total: ${totais.kmTotal.toFixed(1)} km rodados`;
   
-  document.getElementById('ganhoLiquidoCorridas').textContent = formatarMoeda(totais.ganhoLiquidoCorridas);
+  const _gl=document.getElementById('ganhoLiquidoCorridas');if(_gl)_gl.textContent=formatarMoeda(totais.ganhoLiquidoCorridas);
   document.getElementById('receitasExtras').textContent = formatarMoeda(totais.receitasExtras);
   
   renderizarTabelaReceitas();
@@ -81,7 +86,7 @@ function atualizarUI() {
 }
 
 function renderizarTabelaReceitas() {
-  const { receitas } = getDadosMesAtual();
+  const { receitas } = historicoDados('receitas');
   const tbody = document.getElementById('tbodyReceitas');
   
   if (receitas.length === 0) {
@@ -128,7 +133,7 @@ function renderizarTabelaReceitas() {
 }
 
 function renderizarTabelaDespesas() {
-  const { despesas } = getDadosMesAtual();
+  const { despesas } = historicoDados('despesas');
   const tbody = document.getElementById('tbodyDespesas');
   
   if (despesas.length === 0) {
@@ -176,12 +181,7 @@ function renderizarTabelaDespesas() {
 
 
 
-function coberturaMetasMes(totais){
-  const base=state.config.baseMetas==='total'?totais.saldoTotal:totais.ganhoLiquidoCorridas;
-  const basePos=Math.max(0,base);
-  if(state.config.modoMetas==='objetivo') return Math.min(basePos,(state.config.objetivo||{}).valor||0);
-  return (state.config.caixinhas||[]).reduce((s,c)=>s+basePos*(c.percentual||0)/100,0);
-}
+function coberturaMetasMes(totais){return (state.config.caixinhas||[]).reduce((s,c)=>s+(c.saldo!=null?c.saldo:(c.valorManual||0)),0);}
 function dividaCarregada(){
   const hoje=new Date(), atual=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
   const meses=[...new Set([...state.receitas,...state.despesas].map(x=>(x.data||'').slice(0,7)).filter(m=>m&&m<atual))].sort();
@@ -198,13 +198,9 @@ function dividaRestante(){
   return Math.max(0,dividaCarregada()-Math.max(0,t.saldoTotal));
 }
 function baseMetasValor(){
-  const baseDe=d=>{const t=calcularTotaisMes(d);return state.config.baseMetas==='total'?t.saldoTotal:t.ganhoLiquidoCorridas;};
-  if(state.config.viradaMes==='reset') return Math.max(0,baseDe(getDadosMesAtual())-dividaCarregada());
-  const hoje=new Date(), atual=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
-  const meses=new Set();
-  [...state.receitas,...state.despesas].forEach(x=>{const m=(x.data||'').slice(0,7); if(m&&m<=atual) meses.add(m);});
-  let soma=0; meses.forEach(m=>{soma+=baseDe(getDadosMes(m));});
-  return Math.max(0,soma-dividaCarregada());
+  const t=calcularTotaisMes(getDadosMesAtual());
+  const base=state.config.baseMetas==='total'?t.saldoTotal:t.ganhoLiquidoCorridas;
+  return Math.max(0,base-dividaCarregada());
 }
 function alternarModoConfig(){
   const modo=document.querySelector('input[name="modoMetas"]:checked')?.value||'caixinhas';
@@ -212,6 +208,7 @@ function alternarModoConfig(){
   document.getElementById('blocoCaixinhas').style.display=modo==='objetivo'?'none':'block';
 }
 function renderizarMetas() {
+  if(typeof renderMetaMensal==='function') renderMetaMensal(); if(typeof renderObjetivos==='function') renderObjetivos(); if(typeof renderCaixinhas==='function') renderCaixinhas();
   const totais = calcularTotaisMes(getDadosMesAtual());
   const base = baseMetasValor();
   const basePositiva = base >= 0 ? base : 0;
@@ -219,10 +216,8 @@ function renderizarMetas() {
   const caixinhas = calcularCaixinhas(basePositiva);
   
   document.getElementById('baseValorGrande').textContent = formatarMoeda(basePositiva);
-  document.getElementById('baseBadgeText').textContent = baseLabel;
-  document.getElementById('baseBadgeIcon').textContent = state.config.baseMetas === 'total' ? '💰' : '🚗';
   
-  const grid = document.getElementById('metasGrid');
+  const grid = document.getElementById('metasGrid'); if(!grid) return;
 
   if (state.config.modoMetas === 'objetivo') {
     const obj = state.config.objetivo || { nome: '', valor: 0 };
@@ -427,6 +422,10 @@ function atualizarComparacao() {
   
   document.getElementById('comp1GanhoKm').textContent = formatarMoeda(dados1.ganhoKm);
   document.getElementById('comp2GanhoKm').textContent = formatarMoeda(dados2.ganhoKm);
+  const _k1=document.getElementById('comp1Km');if(_k1){_k1.textContent=dados1.kmTotal.toFixed(1).replace('.',',')+' km';
+   document.getElementById('comp2Km').textContent=dados2.kmTotal.toFixed(1).replace('.',',')+' km';
+   const diffKm=calcularDiferenca(dados1.kmTotal,dados2.kmTotal);
+   const dk=document.getElementById('compDiffKm');dk.textContent=diffKm.text;dk.className='comparison-diff '+diffKm.classe;}
   
   atualizarGraficoBarras(dados1, dados2);
 }
@@ -455,15 +454,15 @@ function atualizarGraficoBarras(dados1, dados2) {
   const bar2Ganhos = document.getElementById('bar2Ganhos');
   bar1Ganhos.style.height = `${(dados1.totalReceitas / maxGanhos) * 100}%`;
   bar2Ganhos.style.height = `${(dados2.totalReceitas / maxGanhos) * 100}%`;
-  bar1Ganhos.textContent = dados1.totalReceitas > 0 ? formatarMoeda(dados1.totalReceitas) : '';
-  bar2Ganhos.textContent = dados2.totalReceitas > 0 ? formatarMoeda(dados2.totalReceitas) : '';
+  bar1Ganhos.innerHTML = dados1.totalReceitas > 0 ? '<span class="bar-value" title="'+formatarMoeda(dados1.totalReceitas)+'">'+formatarCompacto(dados1.totalReceitas)+'</span>' : '';
+  bar2Ganhos.innerHTML = dados2.totalReceitas > 0 ? '<span class="bar-value" title="'+formatarMoeda(dados2.totalReceitas)+'">'+formatarCompacto(dados2.totalReceitas)+'</span>' : '';
   
   const bar1Despesas = document.getElementById('bar1Despesas');
   const bar2Despesas = document.getElementById('bar2Despesas');
   bar1Despesas.style.height = `${(dados1.totalDespesas / maxDespesas) * 100}%`;
   bar2Despesas.style.height = `${(dados2.totalDespesas / maxDespesas) * 100}%`;
-  bar1Despesas.textContent = dados1.totalDespesas > 0 ? formatarMoeda(dados1.totalDespesas) : '';
-  bar2Despesas.textContent = dados2.totalDespesas > 0 ? formatarMoeda(dados2.totalDespesas) : '';
+  bar1Despesas.innerHTML = dados1.totalDespesas > 0 ? '<span class="bar-value" title="'+formatarMoeda(dados1.totalDespesas)+'">'+formatarCompacto(dados1.totalDespesas)+'</span>' : '';
+  bar2Despesas.innerHTML = dados2.totalDespesas > 0 ? '<span class="bar-value" title="'+formatarMoeda(dados2.totalDespesas)+'">'+formatarCompacto(dados2.totalDespesas)+'</span>' : '';
   
   const bar1Lucro = document.getElementById('bar1Lucro');
   const bar2Lucro = document.getElementById('bar2Lucro');
@@ -471,9 +470,37 @@ function atualizarGraficoBarras(dados1, dados2) {
   const altura2Lucro = (Math.abs(dados2.saldoTotal) / maxLucro) * 100;
   bar1Lucro.style.height = `${altura1Lucro}%`;
   bar2Lucro.style.height = `${altura2Lucro}%`;
-  bar1Lucro.style.background = dados1.saldoTotal >= 0 ? 'linear-gradient(180deg, var(--success), #14b8a6)' : 'linear-gradient(180deg, var(--danger), #f87171)';
-  bar2Lucro.style.background = dados2.saldoTotal >= 0 ? 'linear-gradient(180deg, var(--accent), var(--secondary))' : 'linear-gradient(180deg, var(--danger), #f87171)';
-  bar1Lucro.textContent = dados1.saldoTotal !== 0 ? formatarMoeda(dados1.saldoTotal) : '';
-  bar2Lucro.textContent = dados2.saldoTotal !== 0 ? formatarMoeda(dados2.saldoTotal) : '';
+  bar1Lucro.style.background = dados1.saldoTotal >= 0 ? '#10b981' : 'linear-gradient(180deg, var(--danger), #f87171)';
+  bar2Lucro.style.background = dados2.saldoTotal >= 0 ? '#047857' : 'linear-gradient(180deg, var(--danger), #f87171)';
+  bar1Lucro.innerHTML = dados1.saldoTotal !== 0 ? '<span class="bar-value" title="'+formatarMoeda(dados1.saldoTotal)+'">'+formatarCompacto(dados1.saldoTotal)+'</span>' : '';
+  bar2Lucro.innerHTML = dados2.saldoTotal !== 0 ? '<span class="bar-value" title="'+formatarMoeda(dados2.saldoTotal)+'">'+formatarCompacto(dados2.saldoTotal)+'</span>' : '';
 }
 
+
+// v40: seletor de mes e busca por observacao no historico (so exibicao)
+function historicoDados(tipo){
+ const mesEl=document.getElementById(tipo==='receitas'?'histMesReceitas':'histMesDespesas');
+ const buscaEl=document.getElementById(tipo==='receitas'?'histBuscaReceitas':'histBuscaDespesas');
+ if(mesEl&&!mesEl.dataset.iniciado){mesEl.dataset.iniciado='1';mesEl.value=mesAtualStr();}
+ const mes=mesEl?mesEl.value:'';
+ const termo=(buscaEl?buscaEl.value:'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const lista=(tipo==='receitas'?state.receitas:state.despesas).filter(x=>{
+  if(mes&&(x.data||'').slice(0,7)!==mes)return false;
+  if(!termo)return true;
+  const texto=((x.descricao||'')+' '+(x.tipo||'')+' '+(x.categoria||''))
+   .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return texto.includes(termo);
+ });
+ return tipo==='receitas'?{receitas:lista}:{despesas:lista};
+}
+function limparFiltroHistorico(tipo){
+ const mesEl=document.getElementById(tipo==='receitas'?'histMesReceitas':'histMesDespesas');
+ const buscaEl=document.getElementById(tipo==='receitas'?'histBuscaReceitas':'histBuscaDespesas');
+ if(mesEl)mesEl.value=mesAtualStr();
+ if(buscaEl)buscaEl.value='';
+ if(tipo==='receitas')renderizarTabelaReceitas();else renderizarTabelaDespesas();
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='histMesReceitas'||e.target.id==='histBuscaReceitas')renderizarTabelaReceitas();
+ if(e.target.id==='histMesDespesas'||e.target.id==='histBuscaDespesas')renderizarTabelaDespesas();
+});
