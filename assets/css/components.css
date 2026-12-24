@@ -428,3 +428,9 @@ input,select,textarea{max-width:100%}
 [data-theme="light"] .meta-barra-trilha{background:rgba(15,23,42,.12)}
 [data-theme="light"] .meta-chip{background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(124,58,237,.18)}
 [data-theme="light"] .meta-chip-destaque{background:rgba(124,58,237,.16)}
+
+/* v49: campo de data nao estoura no PWA */
+.form-group{min-width:0}
+input[type="date"].form-input{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:16px}
+input[type="date"]::-webkit-date-and-time-value{text-align:left}
+.card{overflow:hidden}
