@@ -1052,3 +1052,58 @@ function confirmarResgate(){
 const _abrirResgatarV35=abrirResgatar;
 abrirResgatar=function(arg){_abrirResgatarV35(arg);
  const inp=document.getElementById('resgatarValor');if(inp)inp.max=totalGuardado();};
+
+// v45: card Metas bonito, com mini barrinhas das caixinhas
+const _renderMetaMensalDashV45=renderMetaMensalDash;
+renderMetaMensalDash=function(){
+ _renderMetaMensalDashV45();
+ const sub=document.getElementById('metasCardSub');
+ const totalEl=document.getElementById('caixinhasTotal');
+ if(!sub)return;
+ migrarV21();
+ const cxs=(state.config.caixinhas||[]).filter(c=>c.nome&&c.nome.trim());
+ const total=totalGuardado();
+ if(totalEl)totalEl.textContent=formatarMoeda(total);
+ if(!cxs.length){
+  sub.innerHTML='🗂️ Nenhuma caixinha ainda<br><span style="opacity:.85">crie na aba Metas pra guardar</span>';
+  return;
+ }
+ const cores=['#f59e0b','#7c3aed','#10b981','#2563eb','#ec4899'];
+ const linhas=cxs.slice(0,3).map((c,i)=>{
+  const saldo=saldoCaixinha(c);
+  const pct=c.alvo>0?Math.min(100,saldo/c.alvo*100):(total>0?saldo/total*100:0);
+  return '<div style="margin-top:.45rem">'
+   +'<div style="display:flex;justify-content:space-between;gap:.5rem"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(c.nome)+'</span><strong>'+formatarMoeda(saldo)+'</strong></div>'
+   +'<div style="height:5px;background:var(--bg-secondary,#374151);border-radius:99px;margin-top:.25rem;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+cores[i%cores.length]+';border-radius:99px"></div></div></div>';
+ }).join('');
+ sub.innerHTML='<span style="opacity:.85">guardado em '+cxs.length+' caixinha(s)</span>'+linhas
+  +(cxs.length>3?'<div style="margin-top:.35rem;opacity:.85">+'+(cxs.length-3)+' outra(s) · toque p/ detalhar</div>'
+                 :'<div style="margin-top:.35rem;opacity:.85">toque p/ detalhar</div>');
+};
+
+// v46: Meta do mes como card destaque
+const _renderMetaMensalDashV46=renderMetaMensalDash;
+renderMetaMensalDash=function(){
+ _renderMetaMensalDashV46();
+ const el=document.getElementById('metaMensalDash');
+ if(!el||el.style.display==='none')return;
+ const r=metaMensalResumo();
+ const atingida=r.falta<=0;
+ const cor=atingida?'#10b981':'#7c3aed';
+ el.style.background='linear-gradient(135deg,rgba(124,58,237,.16),rgba(37,99,235,.08))';
+ el.style.border='1px solid rgba(124,58,237,.35)';
+ el.innerHTML=
+  '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">'
+  +'<strong style="letter-spacing:.04em;font-size:.8rem;text-transform:uppercase">📅 Meta do mês</strong>'
+  +'<span style="background:'+cor+';color:#fff;font-weight:700;font-size:.8rem;padding:.2rem .6rem;border-radius:99px">'+r.pct.toFixed(1).replace('.',',')+'%</span></div>'
+  +'<div style="margin-top:.55rem;font-size:1.45rem;font-weight:800;line-height:1.1">'+formatarMoeda(r.feito)
+  +' <span style="font-size:.95rem;font-weight:500;color:var(--text-muted)">/ '+formatarMoeda(r.cfg.valor)+'</span></div>'
+  +'<div class="meta-barra-trilha">'
+  +'<div style="height:100%;width:'+Math.min(100,r.pct)+'%;background:linear-gradient(90deg,#7c3aed,#2563eb);border-radius:99px;transition:width .4s"></div></div>'
+  +(atingida
+    ?'<div style="margin-top:.65rem;font-weight:700;color:#10b981">🎉 Meta atingida! Tudo acima agora é excedente.</div>'
+    :'<div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.65rem;font-size:.82rem">'
+     +'<span class="meta-chip">Faltam <strong>'+formatarMoeda(r.falta)+'</strong></span>'
+     +'<span class="meta-chip"><strong>'+r.restantes+'</strong> dia(s) restantes</span>'
+     +'<span class="meta-chip meta-chip-destaque"><strong>'+formatarMoeda(r.porDia)+'</strong> por dia</span></div>');
+};

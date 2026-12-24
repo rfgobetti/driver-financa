@@ -62,7 +62,7 @@ function atualizarUI() {
   const _rd=document.getElementById('resultadoDetalhe');if(_rd)_rd.textContent='Receita total − Despesas total';
   const _rt=document.getElementById('receitasMesTotal');if(_rt){_rt.textContent=formatarMoeda(totais.totalReceitas);
    document.getElementById('receitasMesDetalhe').textContent='toque p/ detalhar';}
-  const _gd=document.getElementById('ganhosAppDetalhe');if(_gd)_gd.textContent='toque p/ detalhar';
+  const _gd=document.getElementById('ganhosAppDetalhe');if(_gd)atualizarFaturamentoCard();
   const despEl=document.getElementById('despesasTotalDash');
   if(despEl){despEl.textContent=formatarMoeda(totais.totalDespesas);
     document.getElementById('despesasDetalheDash').textContent='toque p/ detalhar';}
@@ -81,7 +81,7 @@ function atualizarUI() {
   renderizarTabelaReceitas();
   renderizarTabelaDespesas();
   renderizarMetas();
-  renderizarHistoricoAjustes();
+  
   atualizarToggleBase();
 }
 
@@ -504,3 +504,40 @@ document.addEventListener('input',e=>{
  if(e.target.id==='histMesReceitas'||e.target.id==='histBuscaReceitas')renderizarTabelaReceitas();
  if(e.target.id==='histMesDespesas'||e.target.id==='histBuscaDespesas')renderizarTabelaDespesas();
 });
+
+// v42: Faturamento do Motorista configuravel
+const TIPOS_MOTORISTA=['Uber','99','Entregas','Corrida Particular'];
+function configFaturamento(){
+ state.config.faturamentoVisivel=state.config.faturamentoVisivel||{dia:false,ontem:false};
+ return state.config.faturamentoVisivel;
+}
+function resumoCorridasPeriodo(pred){
+ const lista=state.receitas.filter(r=>TIPOS_MOTORISTA.includes(r.tipo)&&pred(r.data||''));
+ return {qtd:lista.length,valor:lista.reduce((s,r)=>s+r.valor,0),km:lista.reduce((s,r)=>s+(r.km||0),0)};
+}
+function atualizarFaturamentoCard(){
+ const el=document.getElementById('ganhosAppDetalhe');if(!el)return;
+ const cfg=configFaturamento(),hoje=new Date();
+ const iso=d=>d.toISOString().split('T')[0];
+ const ontem=new Date(hoje);ontem.setDate(hoje.getDate()-1);
+ const mes=mesAtualStr();
+ const linhas=[];
+ if(cfg.dia){const r=resumoCorridasPeriodo(d=>d===iso(hoje));
+  linhas.push('Hoje: '+formatarMoeda(r.valor)+' · '+r.km.toFixed(0)+' km'+(r.km>0?' · '+formatarMoeda(r.valor/r.km)+'/km':''));}
+ if(cfg.ontem){const r=resumoCorridasPeriodo(d=>d===iso(ontem));
+  linhas.push('Ontem: '+formatarMoeda(r.valor)+' · '+r.km.toFixed(0)+' km'+(r.km>0?' · '+formatarMoeda(r.valor/r.km)+'/km':''));}
+ el.innerHTML=(linhas.length?linhas.join('<br>')+'<br>':'')+'toque p/ detalhar';
+}
+function abrirConfigFaturamento(){
+ const cfg=configFaturamento();
+ document.getElementById('fatVisDia').checked=!!cfg.dia;
+ document.getElementById('fatVisOntem').checked=!!cfg.ontem;
+ openModal('modalConfigFaturamento');
+}
+function salvarConfigFaturamento(){
+ state.config.faturamentoVisivel={
+  dia:document.getElementById('fatVisDia').checked,
+  ontem:document.getElementById('fatVisOntem').checked};
+ salvarDados();closeModal('modalConfigFaturamento');atualizarFaturamentoCard();
+ showToast('Faturamento do Motorista','Configuração salva.');
+}

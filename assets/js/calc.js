@@ -43,7 +43,7 @@ function calcularTotaisMes(dados) {
   const usoReserva = despesas.filter(d=>d.pagoComCaixinha).reduce((sum, d) => sum + d.valor, 0);
   const saldoTotal = totalReceitas - totalDespesas;
   
-  const receitasApp = receitas.filter(r => r.tipo === 'Uber' || r.tipo === '99');
+  const receitasApp = receitas.filter(r => ['Uber','99','Entregas','Corrida Particular'].includes(r.tipo));
   const ganhosApp = receitasApp.reduce((sum, r) => sum + r.valor, 0);
   const kmTotal = receitasApp.reduce((sum, r) => sum + (r.km || 0), 0);
   const ganhoKm = kmTotal > 0 ? ganhosApp / kmTotal : 0;
