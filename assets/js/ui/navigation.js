@@ -129,8 +129,8 @@ document.addEventListener('click',e=>{
   else if(a==='fecharModalEditarFora'){if(e.target===el)cancelarEdicaoModal();}
   else if(a==='fecharDetalheFora'){if(e.target===el)closeModal('modalDetalheDash');}
   else if(a==='toggleDiaMeta') toggleDiaMeta(arg);
-  else if(a==='limparFiltroHistorico') limparFiltroHistorico(arg);
-  else if(a==='toggleMetaExpandida') toggleMetaExpandida();
+  else if(a==='abrirConfigFaturamento') abrirConfigFaturamento();
+  else if(a==='salvarConfigFaturamento') salvarConfigFaturamento();
   else if(a==='presetDiasMeta') presetDiasMeta(arg);
   else if(['editarObjetivo','excluirObjetivo','concluirObjetivo','guardarObjetivo','editarCaixinha','excluirCaixinha','guardarCaixinha','setDistCaixinhas','setDistObjetivos','setViradaObjetivos','setTipoCriarCaixinha','abrirResgatar','confirmarExcluirCaixinha','abrirRebalancear','rebalancearIgual','confirmarRebalancear','setGuardarModoTotal','setGuardarModoDist'].includes(a)) window[a](arg);
   else if(typeof window[a]==='function') window[a]();

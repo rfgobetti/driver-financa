@@ -25,9 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('receitaData').value = hoje;
   document.getElementById('despesaData').value = hoje;
   
-  if (localStorage.getItem('theme') === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
+  document.documentElement.setAttribute('data-theme',
+    localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+  atualizarIconeTema();
   
   preencherSeletoresMes();
   atualizarLabelMesAtual();

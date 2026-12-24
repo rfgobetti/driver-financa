@@ -165,13 +165,15 @@ function abrirDetalheDash(tipo){
  if(tipo==='ganhos'){
   titulo='💰 Receitas do mês';
   const linhas=[['🚗','Uber',somaRec('Uber'),'#7c3aed'],['🟡','99',somaRec('99'),'#f59e0b'],
-   ['💼','Salário',somaRec('Salário'),'#2563eb'],['✨','Extra',somaRec('Extra'),'#10b981']].filter(x=>x[2]>0);
+   ['💼','Salário',somaRec('Salário'),'#2563eb'],['✨','Extra',somaRec('Extra'),'#10b981'],['📦','Entregas',somaRec('Entregas'),'#06b6d4'],['🤝','Corrida Particular',somaRec('Corrida Particular'),'#ec4899']].filter(x=>x[2]>0);
   html=linhas.length?linhas.map(x=>detalheLinha(x[0],x[1],x[2],totais.totalReceitas,x[3])).join('')
    +detalheTotal('Total de receitas',totais.totalReceitas,'#7c3aed'):'<p style="color:var(--text-muted)">Sem receitas no mês.</p>';
  }else if(tipo==='corridas'){
-  titulo='🚗 Corridas do mês';
+  titulo='🚗 Faturamento do Motorista';
   html=detalheLinha('🚗','Uber',somaRec('Uber'),totais.ganhosApp,'#7c3aed')
    +detalheLinha('🟡','99',somaRec('99'),totais.ganhosApp,'#f59e0b')
+   +(somaRec('Entregas')>0?detalheLinha('📦','Entregas',somaRec('Entregas'),totais.ganhosApp,'#06b6d4'):'')
+   +(somaRec('Corrida Particular')>0?detalheLinha('🤝','Corrida Particular',somaRec('Corrida Particular'),totais.ganhosApp,'#ec4899'):'')
    +detalheLinha('⛽','Despesas de corrida',totais.despesasCorrida,totais.ganhosApp,'#ef4444','desconta do bruto Uber/99')
    +detalheTotal('Líquido das corridas',totais.ganhoLiquidoCorridas,'#10b981');
  }else if(tipo==='extras'){

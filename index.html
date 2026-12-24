@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Finance Flow - Painel Financeiro</title>
-<link rel="stylesheet" href="assets/css/base.css?v=40">
-<link rel="stylesheet" href="assets/css/components.css?v=40">
-<link rel="stylesheet" href="assets/css/print.css?v=40" media="print">
+<link rel="stylesheet" href="assets/css/base.css?v=48">
+<link rel="stylesheet" href="assets/css/components.css?v=48">
+<link rel="stylesheet" href="assets/css/print.css?v=48" media="print">
 <link rel="manifest" href="manifest.json">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="description" content="Finance Flow: organize salário, contas, ganhos de Uber e 99, km rodados e metas.">
@@ -100,7 +100,7 @@
 
       <div class="card" style="cursor:pointer" data-action="abrirDetalheDash" data-arg="corridas" title="Toque para detalhar">
         <div class="card-header">
-          <span class="card-title">Corridas do Mês</span>
+          <span class="card-title">Faturamento do Motorista</span><button type="button" class="btn-icon" data-action="abrirConfigFaturamento" title="Configurar o que aparece no card" aria-label="Configurar Faturamento do Motorista" style="color:var(--text-muted);font-size:1.05rem">⚙️</button>
           <div class="card-icon gradient-green">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
               <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
@@ -114,7 +114,7 @@
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Ganho por KM</span>
+          <span class="card-title">Ganho por KM Mensal</span>
           <div class="card-icon gradient-purple">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
               <circle cx="12" cy="12" r="10"/>
@@ -211,7 +211,7 @@
         </div>
         
         <div class="comparison-row">
-          <div class="comparison-label">Ganho por KM</div>
+          <div class="comparison-label">Ganho por KM Mensal</div>
           <div>
             <div class="comparison-value" id="comp1GanhoKm">R$ 0,00</div>
           </div>
@@ -262,25 +262,7 @@
       </div>
     </div>
 
-    <div class="card" style="margin-top: 1.5rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
-        <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-          </svg>
-          Histórico de Ajustes
-        </h3>
-        <button class="clear-history-btn" data-action="limparHistoricoAjustes" data-arg="" id="btnLimparHistorico" style="display: none;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-          </svg>
-          Limpar histórico
-        </button>
-      </div>
-      <div id="historicoAjustes"></div>
     </div>
-  </div>
 
   <!-- RECEITAS -->
   <div id="receitas" class="tab-content">
@@ -295,7 +277,7 @@
               <option value="Uber">Uber</option>
               <option value="99">99 Pop</option>
               <option value="Salário">Salário</option>
-              <option value="Extra">Extra</option>
+              <option value="Extra">Extra</option><option value="Entregas">Entregas</option><option value="Corrida Particular">Corrida Particular</option>
             </select>
           </div>
           <div class="form-group">
@@ -664,6 +646,13 @@
   <div class="modal"><div id="modalEditarBody"></div></div>
 </div>
 
+<div id="modalConfigFaturamento" class="modal-overlay" style="z-index:2500"><div class="modal">
+<div class="modal-header"><h2 class="modal-title">⚙️ Faturamento do Motorista</h2></div>
+<p style="color:var(--text-muted);margin-bottom:1rem">O que fica visível no card? A escolha fica salva. Tocando no card, o detalhe continua mostrando o mês todo.</p>
+<label class="opcao-card" style="margin-bottom:.6rem"><input type="checkbox" id="fatVisDia"><span><strong>Corridas do dia</strong><small>Valor e km de hoje</small></span></label>
+<label class="opcao-card" style="margin-bottom:1rem"><input type="checkbox" id="fatVisOntem"><span><strong>Corridas do dia anterior</strong><small>Valor e km de ontem</small></span></label>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-action="closeModal" data-arg="modalConfigFaturamento">Cancelar</button>
+<button type="button" class="btn btn-primary" data-action="salvarConfigFaturamento">Salvar</button></div></div></div>
 <div id="modalDetalheDash" class="modal-overlay" style="z-index:2000" data-action="fecharDetalheFora">
   <div class="modal">
     <div class="modal-header"><h2 class="modal-title" id="detalheDashTitulo">Detalhes</h2></div>
@@ -671,17 +660,17 @@
     <div class="modal-footer"><button class="btn btn-secondary" data-action="closeModal" data-arg="modalDetalheDash">Fechar</button></div>
   </div>
 </div>
-<script src="assets/js/state.js?v=40"></script>
-<script src="assets/js/format.js?v=40"></script>
-<script src="assets/js/calc.js?v=40"></script>
-<script src="assets/js/ui/navigation.js?v=40"></script>
-<script src="assets/js/ui/metas.js?v=40"></script>
-<script src="assets/js/ui/receitas.js?v=40"></script>
-<script src="assets/js/ui/despesas.js?v=40"></script>
-<script src="assets/js/ui/dashboard.js?v=40"></script>
-<script src="assets/js/ui/relatorio.js?v=40"></script>
-<script src="assets/js/ui/extras.js?v=40"></script>
-<script src="assets/js/ui/meta-mensal.js?v=40"></script>
+<script src="assets/js/state.js?v=48"></script>
+<script src="assets/js/format.js?v=48"></script>
+<script src="assets/js/calc.js?v=48"></script>
+<script src="assets/js/ui/navigation.js?v=48"></script>
+<script src="assets/js/ui/metas.js?v=48"></script>
+<script src="assets/js/ui/receitas.js?v=48"></script>
+<script src="assets/js/ui/despesas.js?v=48"></script>
+<script src="assets/js/ui/dashboard.js?v=48"></script>
+<script src="assets/js/ui/relatorio.js?v=48"></script>
+<script src="assets/js/ui/extras.js?v=48"></script>
+<script src="assets/js/ui/meta-mensal.js?v=48"></script>
 <div id="modalEditarMeta" class="modal-overlay" style="z-index:2500">
   <div class="modal">
     <div class="modal-header"><h2 class="modal-title" id="editarMetaTitulo">Editar</h2></div>
